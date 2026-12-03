@@ -31,7 +31,7 @@ const LEADERS = [
   },
   {
     name: "Angélique",
-    role: "Leader de squad, Animation",
+    role: "Leader de squad, Support IT",
     photo: "angelique.webp",
     width: 1200,
     height: 1200,
@@ -52,6 +52,14 @@ const LEADERS = [
     width: 1024,
     height: 950,
     heightScale: 0.85,
+  },
+  {
+    name: "Floriane",
+    role: "Leader de squad, Animation",
+    photo: "floriane.webp",
+    width: 800,
+    height: 800,
+    heightScale: 0.7,
   },
   {
     name: "Jacqueline",

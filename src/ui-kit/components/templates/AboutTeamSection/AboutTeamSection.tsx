@@ -54,8 +54,8 @@ const SQUAD_LEADERS = [
   },
   {
     domain: "Animation",
-    name: "Angélique",
-    linkedin: "https://www.linkedin.com/in/angelique-henry/",
+    name: "Floriane",
+    linkedin: "https://www.linkedin.com/in/floriane-poupeney-69800696/",
   },
   {
     domain: "Mentorat",
@@ -72,6 +72,11 @@ const SQUAD_LEADERS = [
     name: "David",
     linkedin: "https://www.linkedin.com/in/david-d%C3%A9rigent-3220981/",
   },
+  {
+    domain: "Support IT",
+    name: "Angélique",
+    linkedin: "https://www.linkedin.com/in/angelique-henry/",
+  },
 ] as const;
 
 export const AboutTeamSection = () => {
@@ -85,7 +90,7 @@ export const AboutTeamSection = () => {
         <p className="about-team-section__lead">
           Houleymatou, fondatrice et directrice générale de l'association, est
           salariée depuis avril 2026. Elle est épaulée dans le développement de
-          Yeeso par 4 membres du Bureau, 8 Leaders de Squads et 8 Leaders
+          Yeeso par 4 membres du Bureau, 9 Leaders de Squads et 8 Leaders
           d'antennes, ainsi que par une quinzaine de bénévoles.
         </p>
 
@@ -110,7 +115,7 @@ export const AboutTeamSection = () => {
           ))}
         </ul>
 
-        <h3 className="about-team-section__subtitle">8 Leaders de Squads</h3>
+        <h3 className="about-team-section__subtitle">9 Leaders de Squads</h3>
         <dl className="about-team-list">
           {SQUAD_LEADERS.map((leader) => (
             <div key={leader.domain}>
