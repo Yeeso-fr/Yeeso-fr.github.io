@@ -70,13 +70,6 @@
   padding-left: 1.25rem;
   margin: 0 0 1.5rem;
 }
-
-.join-transmit-section__tagline {
-  font-weight: 800;
-  color: var(--color-primary-strong);
-  margin: 0 0 1.5rem;
-}
-
 .join-transmit-section__cta {
   display: flex;
   flex-wrap: wrap;

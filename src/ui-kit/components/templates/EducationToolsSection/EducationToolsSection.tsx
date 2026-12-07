@@ -48,7 +48,7 @@ const TOOLS: {
     icon: faYoutube,
     title: "Sensibilisation digitale",
     description:
-      "Notre chaîne YouTube et nos campagnes de rôles modèles sur LinkedIn et TikTok diffusent des contenus inspirants pour comprendre et agir en faveur d'une tech plus inclusive.",
+      "Notre chaîne YouTube et nos campagnes de rôles modèles sur LinkedIn et TikTok diffusent des portraits et des témoignages pour comprendre et agir en faveur d'une tech plus inclusive.",
     modifier: "education-tool-card--coral",
     links: [
       {

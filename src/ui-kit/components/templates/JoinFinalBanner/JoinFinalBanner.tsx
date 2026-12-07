@@ -11,10 +11,7 @@ export const JoinFinalBanner = () => {
           Adhérer • Donner • Participer • Transmettre
         </p>
         <p className="join-final-banner__lead">
-          Il n'existe pas une seule façon de faire avancer la mixité dans la
-          Tech.
-          <br />
-          Trouvez la vôtre.
+          Choisissez ce qui vous ressemble, à votre rythme.
         </p>
         <div className="join-final-banner__cta">
           <StyledLink href={MEMBERSHIP_URL} filled brandColor="mint">

@@ -12,7 +12,7 @@ type MentionsLegalesPageProps = {
 export const MentionsLegalesPage = ({ qaScores }: MentionsLegalesPageProps) => {
   return (
     <>
-      <PageHeader title="Mentions Légales" />
+      <PageHeader title="Mentions légales" />
       <main id="maincontent" tabIndex={-1} className="legal-page">
         <div className="legal-page__container">
           <section className="legal-page__section">

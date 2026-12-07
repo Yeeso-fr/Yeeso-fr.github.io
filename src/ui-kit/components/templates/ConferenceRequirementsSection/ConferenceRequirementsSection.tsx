@@ -47,7 +47,7 @@ export const ConferenceRequirementsSection = () => {
             « La force d'un collectif, ce sont les personnes qui le composent,
             mais aussi une belle équipe qui le gère ! »
           </p>
-          <footer>Houleymatou Baldé, cofondatrice</footer>
+          <footer>Houleymatou Baldé, fondatrice</footer>
         </blockquote>
 
         <h3 className="conference-requirements-section__values-title">

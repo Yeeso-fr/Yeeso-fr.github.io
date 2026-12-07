@@ -27,7 +27,7 @@ export const JoinTransmitSection = () => {
             src={`${basePath}/img/photos/houleymatou-balde-conference.webp`}
             srcSet={`${basePath}/img/photos/houleymatou-balde-conference-sm.webp 744w, ${basePath}/img/photos/houleymatou-balde-conference.webp 1142w`}
             sizes="(min-width: 768px) 50vw, 100vw"
-            alt="Houleymatou Balde lors d'une conférence"
+            alt="Houleymatou Baldé lors d'une conférence"
             width={1142}
             height={856}
           />
@@ -52,11 +52,8 @@ export const JoinTransmitSection = () => {
           </ul>
           <p className="join-transmit-section__highlight">
             Transmettre fait aussi grandir : raconter son parcours, vulgariser
-            son métier et prendre la parole développent aussi de nouvelles
+            son métier et prendre la parole développent de nouvelles
             compétences.
-          </p>
-          <p className="join-transmit-section__tagline">
-            Transmettre • Sensibiliser • Inspirer
           </p>
           <div className="join-transmit-section__cta">
             <StyledLink href={MEMBERSHIP_URL} filled brandColor="mint">

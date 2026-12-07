@@ -102,7 +102,7 @@ export const Footer = ({ qaScores }: FooterProps) => {
             className="footer__legal-link"
             prefetch={false}
           >
-            Mentions Légales
+            Mentions légales
           </StyledLink>
           <StyledLink
             href="/faq"

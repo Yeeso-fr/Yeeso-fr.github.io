@@ -20,9 +20,9 @@ export const HistorySection = () => {
             <p>
               Née dans un petit village du nord de la Guinée, confrontée très
               tôt aux inégalités, je n'ai jamais douté de moi. Au travers de la
-              série 24h Chrono, je découvre le personnage de Chloé qui résout
-              les enquêtes derrière son ordinateur : si elle peut le faire, je
-              peux le faire !
+              série 24 heures chrono, je découvre le personnage de Chloé qui
+              résout les enquêtes derrière son ordinateur : si elle peut le
+              faire, je peux le faire !
             </p>
             <footer>Houleymatou Baldé</footer>
           </blockquote>
@@ -34,8 +34,8 @@ export const HistorySection = () => {
               l'annuaire 2024 « Le top 100 acteurs du numérique ».
             </p>
             <p>
-              « Je suis une preuve que la compétence n'a ni de genre, ni de
-              classe sociale, ni couleur de peau. »
+              « Je suis une preuve que la compétence n'a ni genre, ni classe
+              sociale, ni couleur de peau. »
             </p>
             <StyledLink href="/a-propos#histoire" filled={true}>
               Découvrir toute son histoire{" "}

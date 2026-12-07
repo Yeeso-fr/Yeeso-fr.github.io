@@ -50,7 +50,7 @@ export const ConferenceBenefitsSection = () => {
         <figure className="conference-benefits-section__photo">
           <img
             src={`${basePath}/img/photos/houleymatou-balde-conference.webp`}
-            alt="Houleymatou Balde, fondatrice de Yeeso, prenant la parole lors d'une conférence"
+            alt="Houleymatou Baldé, fondatrice de Yeeso, prenant la parole lors d'une conférence"
             width={1400}
             height={1050}
           />

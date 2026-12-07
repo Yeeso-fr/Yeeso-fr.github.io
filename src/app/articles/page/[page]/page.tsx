@@ -61,7 +61,7 @@ export async function generateMetadata({
   const currentPage = Number(page);
 
   return buildPageMetadata({
-    title: currentPage === 1 ? "Articles" : `Articles – page ${currentPage}`,
+    title: currentPage === 1 ? "Articles" : `Articles, page ${currentPage}`,
     description:
       "Le blog de Yeeso : articles rédigés par la communauté autour de l'IT, de la diversité et de l'inclusion dans la tech.",
     path: currentPage === 1 ? "/articles" : `/articles/page/${currentPage}`,

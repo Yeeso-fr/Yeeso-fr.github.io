@@ -40,13 +40,6 @@ export const JoinVoiceSection = () => {
               </li>
             ))}
           </ul>
-          <p className="join-voice-section__formats" aria-hidden="true">
-            Portraits & campagnes • Livre Yeeso • YouTube • Articles & contenus
-            • Conférences & IT Women Talks
-          </p>
-          <p className="join-voice-section__tagline">
-            Partager • Être visible • Inspirer
-          </p>
           <div className="join-voice-section__cta">
             <StyledLink href={MEMBERSHIP_URL} filled brandColor="mint">
               J'adhère à Yeeso

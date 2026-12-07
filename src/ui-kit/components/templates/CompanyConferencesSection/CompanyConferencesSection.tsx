@@ -31,12 +31,12 @@ export const CompanyConferencesSection = () => {
                 <OfferBlock
                   modifier="offer-block--purple"
                   kicker="Conférence • Keynote"
-                  title="Une histoire qui inspire et fédère. Un message qui reste."
-                  description="Des keynotes inspirantes, engagées et interactives, nourries du parcours d'une femme partie de zéro, aujourd'hui leader reconnue de la Tech. Une approche authentique et fédératrice, avec humour et sans culpabiliser, pour embarquer tous les publics et faire bouger les lignes."
+                  title="Le parcours de Houleymatou, raconté pour faire bouger votre entreprise."
+                  description="Des keynotes interactives, tirées du parcours d'une femme partie de zéro, aujourd'hui leader reconnue de la Tech. Avec humour, sans culpabiliser."
                   bulletsIntro="Vous bénéficiez de :"
                   bullets={[
                     "une keynote sur mesure, adaptée à vos enjeux et votre public",
-                    "une prise de parole fédératrice qui embarque tous les publics",
+                    "une prise de parole qui parle à tout le monde",
                     "un temps d'échange interactif",
                   ]}
                   idealFor="conventions, séminaires et temps forts autour de la mixité, diversité & inclusion, leadership, sexisme & stéréotypes, IA, cybersécurité et métiers de la Tech."
@@ -53,8 +53,8 @@ export const CompanyConferencesSection = () => {
                 <OfferBlock
                   modifier="offer-block--coral"
                   kicker="Conférence • Table ronde"
-                  title="Une expertise qui nourrit le débat. Une voix qui fait avancer la discussion."
-                  description="Un regard à la croisée de la Tech, de la mixité et du leadership, nourri d'une expérience d'ingénieure, de dirigeante de Yeeso et du terrain. Une prise de parole accessible et fédératrice pour partager du vécu, challenger les idées reçues et enrichir les échanges sans culpabiliser."
+                  title="Une ingénieure et dirigeante associative pour nourrir vos débats."
+                  description="Un regard à la croisée de la Tech, de la mixité et du leadership, appuyé sur une expérience d'ingénieure, de dirigeante de Yeeso et du terrain. Une prise de parole accessible pour partager du vécu, challenger les idées reçues et enrichir les échanges sans culpabiliser."
                   idealFor="tables rondes, panels et débats en entreprise autour de la mixité, du leadership et de la Tech."
                   valorisation="possibilité de valoriser la collaboration en amont et à l'issue de l'événement sur les canaux de Yeeso."
                   ctaLabel="Demander un devis ou plus d'infos"
@@ -69,7 +69,7 @@ export const CompanyConferencesSection = () => {
                 <OfferBlock
                   modifier="offer-block--noir"
                   kicker="Conférence • Conception"
-                  title="De l'idée au jour J, construisons une conférence qui marque."
+                  title="Nous construisons votre conférence avec vous, de l'idée au jour J."
                   description="Yeeso vous accompagne de A à Z dans la conception éditoriale de votre conférence : fil rouge, format, programmation, intervenantes, préparation des prises de parole et animation."
                   bulletsIntro="Vous bénéficiez de :"
                   bullets={[

@@ -11,14 +11,14 @@ const TIMELINE = [
     step: "Le point de départ",
     title: "Un parcours qui devient une mission",
     description:
-      "Née dans un petit village du nord de la Guinée, Houleymatou Baldé se construit face à l'excision, au patriarcat, aux inégalités sociales, au racisme et au sexisme, sans jamais douter d'elle-même. Un rôle modèle croisé à l'écran (Chloé, dans la série 24 h Chrono) oriente sa vocation vers l'informatique.",
+      "Née dans un petit village du nord de la Guinée, Houleymatou Baldé se construit face à l'excision, au patriarcat, aux inégalités sociales, au racisme et au sexisme, sans jamais douter d'elle-même. Un rôle modèle croisé à l'écran (Chloé, dans la série 24 heures chrono) oriente sa vocation vers l'informatique.",
     tone: "green",
   },
   {
     step: "La conviction",
     title: "Le déclic « si elle peut le faire, je peux le faire »",
     description:
-      "Baccalauréat scientifique, puis études d'informatique, puis une carrière d'ingénieure études et développement logiciel. Le constat s'impose : ce qui a manqué, ce n'était pas la capacité, c'était la représentation.",
+      "Baccalauréat scientifique, puis études d'informatique, puis une carrière d'ingénieure études et développement logiciel. Ce qui lui a manqué, ce sont des modèles, pas des capacités.",
     tone: "purple",
   },
   {

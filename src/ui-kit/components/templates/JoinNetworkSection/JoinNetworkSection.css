@@ -61,13 +61,6 @@
     color: var(--color-primary-strong);
   }
 }
-
-.join-network-section__tagline {
-  font-weight: 800;
-  color: var(--color-primary-strong);
-  margin: 0 0 1.5rem;
-}
-
 .join-network-section__cta {
   display: flex;
   flex-wrap: wrap;

@@ -50,9 +50,6 @@ export const JoinNetworkSection = () => {
               </li>
             ))}
           </ul>
-          <p className="join-network-section__tagline">
-            Rencontrer • Échanger • Créer des liens
-          </p>
           <div className="join-network-section__cta">
             <StyledLink href={MEMBERSHIP_URL} filled brandColor="mint">
               J'adhère à Yeeso

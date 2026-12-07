@@ -27,7 +27,7 @@ export const TrainingSection = () => {
                   modifier="offer-block--noir"
                   kicker="Formation • Prise de parole en public"
                   title="Trouver sa voix. Porter son message. Marquer les esprits."
-                  description="Une formation pratique et interactive pour gagner en confiance, structurer ses idées et prendre la parole avec impact, nourrie d'une expérience concrète de la scène et de l'accompagnement d'intervenants."
+                  description="Une formation pratique et interactive pour gagner en confiance, structurer ses idées et prendre la parole avec assurance, tirée d'une expérience concrète de la scène et de l'accompagnement d'intervenants."
                   bulletsIntro="Vous bénéficiez de :"
                   bullets={[
                     "une formation sur mesure",

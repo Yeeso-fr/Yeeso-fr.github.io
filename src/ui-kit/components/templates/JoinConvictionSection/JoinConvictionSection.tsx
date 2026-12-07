@@ -50,9 +50,6 @@ export const JoinConvictionSection = () => {
           </span>
         </p>
 
-        <p className="join-conviction-section__tagline">
-          Soutenir • Agir • Faire avancer
-        </p>
         <div className="join-conviction-section__cta">
           <StyledLink href={MEMBERSHIP_URL} filled brandColor="mint">
             J'adhère à Yeeso

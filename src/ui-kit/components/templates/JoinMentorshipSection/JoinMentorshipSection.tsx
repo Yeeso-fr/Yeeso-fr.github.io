@@ -39,12 +39,6 @@ export const JoinMentorshipSection = () => {
               </li>
             ))}
           </ul>
-          <p className="join-mentorship-section__formats" aria-hidden="true">
-            Mentorat • Masterclass • Partage d'expertise
-          </p>
-          <p className="join-mentorship-section__tagline">
-            Apprendre • Partager • Progresser
-          </p>
           <div className="join-mentorship-section__cta">
             <StyledLink href={MEMBERSHIP_URL} filled brandColor="mint">
               J'adhère à Yeeso

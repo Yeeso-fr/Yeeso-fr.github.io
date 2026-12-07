@@ -8,7 +8,7 @@ const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const POINTS = [
   "Rejoindre une équipe ou une Squad Yeeso.",
-  "Contribuer à des projets porteurs de sens.",
+  "Contribuer à des projets utiles.",
   "Organiser ou coordonner des événements et des actions.",
   "Développer vos compétences en gestion de projet, communication, animation ou prise de parole.",
   "Expérimenter de nouvelles responsabilités et développer votre leadership.",
@@ -38,13 +38,6 @@ export const JoinSkillsSection = () => {
               </li>
             ))}
           </ul>
-          <p className="join-skills-section__formats" aria-hidden="true">
-            Contribuer à un projet • Développer ses compétences • Prendre des
-            responsabilités
-          </p>
-          <p className="join-skills-section__tagline">
-            Expérimenter • Contribuer • Grandir
-          </p>
           <div className="join-skills-section__cta">
             <StyledLink href={MEMBERSHIP_URL} filled brandColor="mint">
               J'adhère à Yeeso
