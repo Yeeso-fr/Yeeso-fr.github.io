@@ -8,9 +8,12 @@ vi.mock("@/infrastructure/articles/articles.repository", () => ({
 const { readArticles } = await import(
   "@/infrastructure/articles/articles.repository"
 );
-const { getExcerpt, getPaginatedArticles, getReadingTime } = await import(
-  "@/usecases/articles"
-);
+const {
+  getExcerpt,
+  getPaginatedArticles,
+  getReadingTime,
+  getSuggestedArticle,
+} = await import("@/usecases/articles");
 
 const mockedReadArticles = vi.mocked(readArticles);
 
@@ -117,5 +120,34 @@ describe("getPaginatedArticles", () => {
     expect(totalPages).toBe(0);
     expect(currentPage).toBe(1);
     expect(empty).toHaveLength(0);
+  });
+});
+
+describe("getSuggestedArticle", () => {
+  const older = makeArticle({ slug: "ancien", publishedAt: "2025-01-01" });
+  const middle = makeArticle({ slug: "moyen", publishedAt: "2025-06-01" });
+  const latest = makeArticle({ slug: "recent", publishedAt: "2026-01-01" });
+
+  beforeEach(() => {
+    mockedReadArticles.mockReturnValue([middle, latest, older]);
+  });
+
+  it("suggests the most recent article when reading an older one", () => {
+    expect(getSuggestedArticle("ancien")).toEqual({
+      article: latest,
+      isLatest: true,
+    });
+  });
+
+  it("suggests the previous article when reading the most recent one", () => {
+    expect(getSuggestedArticle("recent")).toEqual({
+      article: middle,
+      isLatest: false,
+    });
+  });
+
+  it("suggests nothing when the current article is the only one", () => {
+    mockedReadArticles.mockReturnValue([latest]);
+    expect(getSuggestedArticle("recent")).toBeUndefined();
   });
 });

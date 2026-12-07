@@ -1,3 +1,8 @@
+import {
+  faArrowLeftLong,
+  faArrowRightLong,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 import type { Article } from "@/entities/articles/articles";
@@ -17,6 +22,8 @@ interface ArticleDetailPageProps {
   author: Author | undefined;
   coAuthor: AuthorCredit | undefined;
   readingTime: number;
+  /** Article suggested at the end of the page; see `getSuggestedArticle`. */
+  suggestedArticle?: { article: Article; isLatest: boolean };
 }
 
 export const ArticleDetailPage = ({
@@ -24,6 +31,7 @@ export const ArticleDetailPage = ({
   author,
   coAuthor,
   readingTime,
+  suggestedArticle,
 }: ArticleDetailPageProps) => {
   return (
     <main id="maincontent" tabIndex={-1}>
@@ -107,6 +115,29 @@ export const ArticleDetailPage = ({
             <AuthorCardContent author={author} headingLevel="h2" />
           </div>
         )}
+        <nav
+          className="article-page__navigation"
+          aria-label="Continuer la lecture"
+        >
+          <StyledLink href="/articles" bordered prefetch={false}>
+            <FontAwesomeIcon icon={faArrowLeftLong} aria-hidden />
+            Retour à la liste des articles
+          </StyledLink>
+          {suggestedArticle && (
+            <StyledLink
+              href={`/articles/${suggestedArticle.article.slug}`}
+              filled
+              brandColor="mint"
+              prefetch={false}
+              ariaLabel={`: ${suggestedArticle.article.title}`}
+            >
+              {suggestedArticle.isLatest
+                ? "Lire le dernier article"
+                : "Lire l'article précédent"}
+              <FontAwesomeIcon icon={faArrowRightLong} aria-hidden />
+            </StyledLink>
+          )}
+        </nav>
       </article>
     </main>
   );

@@ -12,6 +12,7 @@ import {
   getAllArticles,
   getExcerpt,
   getReadingTime,
+  getSuggestedArticle,
 } from "@/usecases/articles";
 import { getAllAuthors, resolveAuthorCredit } from "@/usecases/authors";
 
@@ -112,6 +113,7 @@ export default async function Page({
         author={author}
         coAuthor={coAuthor}
         readingTime={readingTime}
+        suggestedArticle={getSuggestedArticle(article.slug)}
       />
     </>
   );
