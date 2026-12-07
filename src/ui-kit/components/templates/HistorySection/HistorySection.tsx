@@ -1,6 +1,5 @@
 import { faArrowRightLong } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { LINKEDIN_URL } from "@/config/social-links";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./HistorySection.css";
 
@@ -38,8 +37,9 @@ export const HistorySection = () => {
               « Je suis une preuve que la compétence n'a ni de genre, ni de
               classe sociale, ni couleur de peau. »
             </p>
-            <StyledLink href={LINKEDIN_URL} filled={true}>
-              Suivre sur LinkedIn <FontAwesomeIcon icon={faArrowRightLong} />
+            <StyledLink href="/a-propos#histoire" filled={true}>
+              Découvrir toute son histoire{" "}
+              <FontAwesomeIcon icon={faArrowRightLong} />
             </StyledLink>
           </div>
         </div>
