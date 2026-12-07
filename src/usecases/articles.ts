@@ -1,4 +1,5 @@
 import { compareDesc } from "date-fns";
+import type { Article } from "@/entities/articles/articles";
 import { readArticles } from "@/infrastructure/articles/articles.repository";
 
 // Re-exported for existing importers — see slugifyCategory.ts for why the
@@ -12,19 +13,33 @@ export function getAllArticles() {
   return readArticles();
 }
 
+function sortByMostRecent(articles: Article[]) {
+  return [...articles].sort((a, b) =>
+    compareDesc(new Date(a.publishedAt), new Date(b.publishedAt)),
+  );
+}
+
 export function getLastArticles(limit: number) {
-  return [...readArticles()]
-    .sort((a, b) =>
-      compareDesc(new Date(a.publishedAt), new Date(b.publishedAt)),
-    )
-    .slice(0, limit);
+  return sortByMostRecent(readArticles()).slice(0, limit);
+}
+
+/**
+ * The article to suggest at the end of `currentSlug`: the most recent one,
+ * or — when the reader is already on it — the one published just before.
+ * `isLatest` tells which case applies, so the call to action can be worded
+ * accordingly. Undefined when there is no other article to suggest.
+ */
+export function getSuggestedArticle(
+  currentSlug: string,
+): { article: Article; isLatest: boolean } | undefined {
+  const [latest, previous] = sortByMostRecent(readArticles());
+  if (!latest) return undefined;
+  if (latest.slug !== currentSlug) return { article: latest, isLatest: true };
+  return previous ? { article: previous, isLatest: false } : undefined;
 }
 
 export function getPaginatedArticles(page: number) {
-  const articles = readArticles();
-  const sorted = [...articles].sort((a, b) =>
-    compareDesc(new Date(a.publishedAt), new Date(b.publishedAt)),
-  );
+  const sorted = sortByMostRecent(readArticles());
   const totalPages = Math.ceil(sorted.length / ARTICLES_PER_PAGE);
   const currentPage = Math.min(Math.max(page, 1), Math.max(totalPages, 1));
   const start = (currentPage - 1) * ARTICLES_PER_PAGE;

@@ -99,4 +99,33 @@
       padding: 2rem 0;
     }
   }
+
+  /* Stacked full-width buttons on mobile, side by side from 576px. */
+  .article-page__navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: var(--article-max-width);
+    margin: auto;
+    padding: 2rem;
+
+    /* The contoured link gets the filled link's padding and border width,
+       so both buttons are the same height even when stacked (side by side,
+       flex stretch would hide the difference). */
+    .styled-link--bordered {
+      padding: 0.65rem 1.5rem;
+      border-width: 2px;
+    }
+
+    .styled-link {
+      gap: 0.5rem;
+    }
+  }
+
+  @media screen and (min-width: 576px) {
+    .article-page__navigation {
+      flex-direction: row;
+      justify-content: space-between;
+    }
+  }
 }
