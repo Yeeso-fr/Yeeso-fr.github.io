@@ -171,7 +171,7 @@ export const Navigation = ({ hasArticles }: NavigationProps) => {
                   brandColor="mint"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  Nous rejoindre
+                  Adhésion &amp; Don
                 </StyledLink>
               </li>
             </ul>

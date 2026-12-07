@@ -5,7 +5,7 @@ import { NousRejoindrePage } from "@/ui-kit/pages/NousRejoindre/NousRejoindrePag
 const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Nous rejoindre",
+  title: "Adhésion & Don",
   description:
     "Adhérez à Yeeso ou soutenez notre mission par un don : développez votre réseau, votre expertise et votre engagement pour la mixité dans la Tech.",
   path: "/nous-rejoindre",

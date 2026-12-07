@@ -18,7 +18,7 @@ const SITEMAP_LINKS: SitemapLink[] = [
   { href: "/conferences", label: "Conférences" },
   { href: "/articles", label: "Articles" },
   { href: "/authors", label: "Auteur·ices" },
-  { href: "/nous-rejoindre", label: "Nous rejoindre" },
+  { href: "/nous-rejoindre", label: "Adhésion & Don" },
   { href: "/contact", label: "Contact" },
   { href: "/faq", label: "FAQ" },
   { href: "/mentions-legales", label: "Mentions légales" },
