@@ -1,6 +1,5 @@
 import { faArrowRightLong } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { NetworkSection } from "src/ui-kit/components/templates/NetworkSection/NetworkSection";
 import type { Article } from "@/entities/articles/articles";
 import type { Author } from "@/entities/authors/authors";
 import { LastArticlesList } from "@/ui-kit/articles/LastArticlesList/LastArticlesList";
@@ -27,12 +26,6 @@ export const HomePage = ({ articles, authors }: HomePageProps) => {
       <BookSection />
       <ImpactSection />
       <HistorySection />
-      <NetworkSection
-        photoSrc="yeeso-evenement-networking.webp"
-        photoAlt="Événement networking organisé par Yeeso avec des membres de l'IT Women Network"
-        photoWidth={1142}
-        photoHeight={856}
-      />
       <section>
         <div className="container">
           <MembershipCallout />
