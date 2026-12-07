@@ -1,0 +1,58 @@
+import { existsSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+/**
+ * Served at `/generated/…` and git-ignored. Pages are prerendered before
+ * `next build` copies `public/` into `out/`, so files written while rendering
+ * ship with the static export (checked from a clean `public/generated/`).
+ */
+const GENERATED_DIR = join(process.cwd(), "public", "generated");
+
+const EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+/**
+ * Downloads a third-party image (YouTube thumbnail, Meetup visual) once, at
+ * build time, so visitors load it from our own domain: no request — and no
+ * IP address — sent to Google or Meetup before they choose to play or open
+ * anything.
+ *
+ * `urls` are tried in order (best quality first): the first one answering
+ * with an image is stored as `<baseName>.<ext>`, the extension following its
+ * content type. Returns the public path, or undefined if none worked.
+ */
+export async function storeRemoteImage(
+  urls: string | string[],
+  baseName: string,
+): Promise<string | undefined> {
+  const existing = Object.values(EXTENSIONS).find((ext) =>
+    existsSync(join(GENERATED_DIR, `${baseName}.${ext}`)),
+  );
+  if (existing) return `/generated/${baseName}.${existing}`;
+
+  for (const url of Array.isArray(urls) ? urls : [urls]) {
+    try {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(10_000),
+      });
+      // A CDN may answer 200 with an HTML challenge page: keep images only.
+      const ext = EXTENSIONS[response.headers.get("content-type") ?? ""];
+      if (!response.ok || !ext) continue;
+      await mkdir(GENERATED_DIR, { recursive: true });
+      const fileName = `${baseName}.${ext}`;
+      await writeFile(
+        join(GENERATED_DIR, fileName),
+        Buffer.from(await response.arrayBuffer()),
+      );
+      return `/generated/${fileName}`;
+    } catch (error) {
+      console.warn(`[images] could not download ${url}`, error);
+    }
+  }
+  console.warn(`[images] no image stored for ${baseName}`);
+  return undefined;
+}

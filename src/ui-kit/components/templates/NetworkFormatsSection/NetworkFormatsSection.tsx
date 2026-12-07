@@ -5,7 +5,7 @@ import {
   faUserGroup,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { CONTACT_EMAIL, MEETUP_URL } from "@/config/social-links";
+import { CONTACT_EMAIL } from "@/config/social-links";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./NetworkFormatsSection.css";
 
@@ -94,7 +94,12 @@ export const NetworkFormatsSection = () => {
 
         <div className="network-formats-section__cta">
           <p>Retrouvez toutes nos prochaines rencontres sur Meetup.</p>
-          <StyledLink href={MEETUP_URL} filled brandColor="mint">
+          <StyledLink
+            href="/evenements"
+            filled
+            brandColor="mint"
+            prefetch={false}
+          >
             Voir nos événements
           </StyledLink>
         </div>

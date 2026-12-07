@@ -59,3 +59,6 @@ next-env.d.ts
 *storybook.log
 storybook-static
 .vscode/settings.json
+
+# Third-party images downloaded at build time (see storeRemoteImage)
+/public/generated/

@@ -28,3 +28,14 @@ export const SHODO_URL = "https://shodo.io/";
 export const TECH_SHOW_PARIS_URL = "https://www.techshowparis.fr/";
 export const DIVERSITES_ET_ENTREPRISES_URL =
   "https://www.diversitesetentreprises.fr/";
+/** Public iCal feed of upcoming Meetup events — no API key needed. */
+export const MEETUP_ICAL_URL =
+  "https://www.meetup.com/yeeso-itwomen-network/events/ical/";
+/** "Conférences & Masterclass | Yeeso National" playlist: our replays. */
+export const YOUTUBE_REPLAYS_PLAYLIST_ID = "PLBf4DLqRuNNA";
+export const YOUTUBE_REPLAYS_URL = `https://www.youtube.com/playlist?list=${YOUTUBE_REPLAYS_PLAYLIST_ID}`;
+export const YOUTUBE_REPLAYS_FEED_URL = `https://www.youtube.com/feeds/videos.xml?playlist_id=${YOUTUBE_REPLAYS_PLAYLIST_ID}`;
+export const CONFERENCE_HALL_URL = "https://conference-hall.io/?query=yeeso";
+/** Masterclass proposals go through an issue on the Animation squad repo. */
+export const MASTERCLASS_PROPOSAL_URL =
+  "https://github.com/Yeeso-fr/squad-animation/issues";

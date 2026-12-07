@@ -1,0 +1,54 @@
+.events-speak-section__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.events-speak-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.75rem;
+  border-radius: var(--br-normal);
+  color: var(--color-dark);
+
+  /* The cards keep the same pastel fill in both themes, so the contoured
+     button uses fixed dark/light colors instead of the theme tokens: the
+     default hover (--color-primary-strong fill) is a light tint in dark
+     theme and would leave dark text on it. */
+  .styled-link,
+  .styled-link:visited {
+    margin-top: auto;
+    color: var(--color-dark);
+    border-color: var(--color-dark);
+  }
+
+  .styled-link:hover,
+  .styled-link:focus-visible {
+    background-color: var(--color-dark);
+    border-color: var(--color-dark);
+    color: var(--color-light);
+  }
+}
+
+.events-speak-card--purple {
+  background: var(--color-lightpurple);
+}
+
+.events-speak-card--green {
+  background: var(--color-lightgreen);
+}
+
+.events-speak-card__icon {
+  font-size: 1.5rem;
+}
+
+.events-speak-card__title {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.events-speak-card__description {
+  margin: 0;
+}

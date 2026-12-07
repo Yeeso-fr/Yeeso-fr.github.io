@@ -5,6 +5,10 @@ on:
     branches:
       - main
   workflow_dispatch:
+  # Nightly rebuild so the Événements page picks up new Meetup events and
+  # YouTube replays (fetched at build time) without a code change.
+  schedule:
+    - cron: "0 4 * * *"
 
 permissions:
   contents: read

@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "entreprises",
     "education",
     "conferences",
+    "evenements",
     "contact",
     "nous-rejoindre",
     "faq",

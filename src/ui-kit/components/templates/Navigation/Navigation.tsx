@@ -142,6 +142,16 @@ export const Navigation = ({ hasArticles }: NavigationProps) => {
                   À propos
                 </StyledLink>
               </li>
+              <li>
+                <StyledLink
+                  href="/evenements"
+                  aria-current={currentPage("/evenements")}
+                  onClick={() => setIsMenuOpen(false)}
+                  prefetch={false}
+                >
+                  Événements
+                </StyledLink>
+              </li>
               {hasArticles && (
                 <li>
                   <StyledLink
