@@ -8,9 +8,9 @@ import {
 // the people are real (Bureau and leaders already shown on the site), but
 // the "why" texts, years and the "Exemple" / "Entreprise" profiles are not.
 const WHY =
-  "Texte d'exemple : ici, la réponse de la personne à « Pourquoi je soutiens Yeeso ? », en quelques phrases.";
+  "Texte d'exemple : ici, la réponse de la personne à « Pourquoi je soutiens Yeeso ? », en quelques phrases.";
 const WHY_ORG =
-  "Texte d'exemple : ici, la réponse de l'entreprise à « Pourquoi nous soutenons Yeeso ? ».";
+  "Texte d'exemple : ici, la réponse de l'entreprise à « Pourquoi nous soutenons Yeeso ? ».";
 
 const SAMPLE: unknown[] = [
   {
