@@ -55,119 +55,121 @@ export const DirectoryBrowser = ({
   };
 
   return (
-    <section className="container directory-browser">
-      <fieldset className="directory-browser__kind">
-        <legend className="sr-only">Afficher</legend>
-        {KINDS.map((option) => (
-          <button
-            key={option.kind}
-            type="button"
-            className="directory-browser__kind-button"
-            aria-pressed={kind === option.kind}
-            onClick={() => switchKind(option.kind)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </fieldset>
-
-      <div className="directory-browser__filters">
-        <div className="directory-browser__field">
-          <label htmlFor="directory-search">Rechercher</label>
-          <input
-            id="directory-search"
-            type="search"
-            value={query}
-            placeholder="Nom, métier, squad…"
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
-        <div className="directory-browser__field">
-          <label htmlFor="directory-city">Ville</label>
-          <select
-            id="directory-city"
-            value={city}
-            onChange={(event) => setCity(event.target.value)}
-          >
-            <option value="">Toutes les villes</option>
-            {cities.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </div>
-        <div className="directory-browser__field">
-          <label htmlFor="directory-role">Rôle</label>
-          <select
-            id="directory-role"
-            value={role}
-            onChange={(event) => setRole(event.target.value)}
-          >
-            <option value="">Tous les rôles</option>
-            {kind === "personne" && (
-              <option value={BUREAU_AND_LEADERS}>
-                Bureau et Yeeso leaders
-              </option>
-            )}
-            {rolesOf(kind).map((id) => (
-              <option key={id} value={id}>
-                {ROLE_LABELS[id]}
-              </option>
-            ))}
-          </select>
-        </div>
-        {kind === "personne" && (
-          <div className="directory-browser__field">
-            <label htmlFor="directory-squad">Squad</label>
-            <select
-              id="directory-squad"
-              value={squad}
-              onChange={(event) => setSquad(event.target.value)}
+    <section className="directory-browser">
+      <div className="container">
+        <fieldset className="directory-browser__kind">
+          <legend className="sr-only">Afficher</legend>
+          {KINDS.map((option) => (
+            <button
+              key={option.kind}
+              type="button"
+              className="directory-browser__kind-button"
+              aria-pressed={kind === option.kind}
+              onClick={() => switchKind(option.kind)}
             >
-              <option value="">Toutes les squads</option>
-              {squads.map((name) => (
+              {option.label}
+            </button>
+          ))}
+        </fieldset>
+
+        <div className="directory-browser__filters">
+          <div className="directory-browser__field">
+            <label htmlFor="directory-search">Rechercher</label>
+            <input
+              id="directory-search"
+              type="search"
+              value={query}
+              placeholder="Nom, métier, squad…"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+          <div className="directory-browser__field">
+            <label htmlFor="directory-city">Ville</label>
+            <select
+              id="directory-city"
+              value={city}
+              onChange={(event) => setCity(event.target.value)}
+            >
+              <option value="">Toutes les villes</option>
+              {cities.map((name) => (
                 <option key={name}>{name}</option>
               ))}
             </select>
           </div>
-        )}
-      </div>
-
-      <p className="directory-browser__count" aria-live="polite">
-        <strong>{results.length}</strong>{" "}
-        {results.length > 1 ? "profils" : "profil"}
-      </p>
-
-      {results.length === 0 && (
-        <p className="directory-browser__empty">
-          Aucun profil ne correspond à cette recherche.
-        </p>
-      )}
-
-      <ul className="directory-browser__grid">
-        {results.map((entry) => (
-          <li key={entry.slug}>
-            <button
-              type="button"
-              className="directory-card"
-              aria-haspopup="dialog"
-              onClick={() => open(entry)}
+          <div className="directory-browser__field">
+            <label htmlFor="directory-role">Rôle</label>
+            <select
+              id="directory-role"
+              value={role}
+              onChange={(event) => setRole(event.target.value)}
             >
-              <DirectoryAvatar entry={entry} size="sm" />
-              <span className="directory-card__body">
-                <span className="directory-card__name">{entry.name}</span>
-                {(entry.job || entry.city) && (
-                  <span className="directory-card__meta">
-                    {[entry.job, entry.city].filter(Boolean).join(" · ")}
+              <option value="">Tous les rôles</option>
+              {kind === "personne" && (
+                <option value={BUREAU_AND_LEADERS}>
+                  Bureau et Yeeso leaders
+                </option>
+              )}
+              {rolesOf(kind).map((id) => (
+                <option key={id} value={id}>
+                  {ROLE_LABELS[id]}
+                </option>
+              ))}
+            </select>
+          </div>
+          {kind === "personne" && (
+            <div className="directory-browser__field">
+              <label htmlFor="directory-squad">Squad</label>
+              <select
+                id="directory-squad"
+                value={squad}
+                onChange={(event) => setSquad(event.target.value)}
+              >
+                <option value="">Toutes les squads</option>
+                {squads.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+
+        <p className="directory-browser__count" aria-live="polite">
+          <strong>{results.length}</strong>{" "}
+          {results.length > 1 ? "profils" : "profil"}
+        </p>
+
+        {results.length === 0 && (
+          <p className="directory-browser__empty">
+            Aucun profil ne correspond à cette recherche.
+          </p>
+        )}
+
+        <ul className="directory-browser__grid">
+          {results.map((entry) => (
+            <li key={entry.slug}>
+              <button
+                type="button"
+                className="directory-card"
+                aria-haspopup="dialog"
+                onClick={() => open(entry)}
+              >
+                <DirectoryAvatar entry={entry} size="sm" />
+                <span className="directory-card__body">
+                  <span className="directory-card__name">{entry.name}</span>
+                  {(entry.job || entry.city) && (
+                    <span className="directory-card__meta">
+                      {[entry.job, entry.city].filter(Boolean).join(" · ")}
+                    </span>
+                  )}
+                  <span className="directory-card__badge">
+                    {roleLabel(sortedRoles(entry)[0])}
                   </span>
-                )}
-                <span className="directory-card__badge">
-                  {roleLabel(sortedRoles(entry)[0])}
                 </span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <DirectoryProfile
         ref={dialogRef}

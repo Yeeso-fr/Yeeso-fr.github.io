@@ -220,12 +220,31 @@
   font-size: 1.25rem;
 }
 
+/* Phones: photo above the name, so a long name never runs under the
+   close button. */
 .directory-profile__head {
   display: flex;
-  align-items: center;
-  gap: 1.25rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
   margin-bottom: 1.5rem;
-  padding-right: 3rem;
+}
+
+.directory-profile__head .directory-avatar--lg {
+  width: 5.5rem;
+}
+
+@media (min-width: 576px) {
+  .directory-profile__head {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.25rem;
+    padding-right: 3rem;
+  }
+
+  .directory-profile__head .directory-avatar--lg {
+    width: 7rem;
+  }
 }
 
 .directory-profile__name {
