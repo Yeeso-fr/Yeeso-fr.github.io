@@ -18,6 +18,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function Page() {
-  return <DirectoryPage entries={getDirectory()} />;
+export default async function Page() {
+  return <DirectoryPage entries={await getDirectory()} />;
 }

@@ -7,7 +7,7 @@ import {
   type DirectoryEntry,
   roleLabel,
   sortedRoles,
-} from "@/usecases/directory";
+} from "@/usecases/directory-filters";
 import { DirectoryAvatar } from "./DirectoryAvatar";
 
 type DirectoryProfileProps = {
@@ -46,24 +46,31 @@ export const DirectoryProfile = forwardRef<
             {entry.job && (
               <p className="directory-profile__meta">{entry.job}</p>
             )}
-            <p className="directory-profile__meta">
-              {entry.city && (
-                <>
-                  <FontAwesomeIcon icon={faLocationDot} aria-hidden />{" "}
-                  {entry.city} ·{" "}
-                </>
-              )}
-              Chez Yeeso depuis {entry.since}
-            </p>
+            {(entry.city || entry.since) && (
+              <p className="directory-profile__meta">
+                {entry.city && (
+                  <>
+                    <FontAwesomeIcon icon={faLocationDot} aria-hidden />{" "}
+                    {entry.city}
+                  </>
+                )}
+                {entry.city && entry.since && " · "}
+                {entry.since && `Chez Yeeso depuis ${entry.since}`}
+              </p>
+            )}
           </div>
         </div>
 
-        <h3 className="directory-profile__subtitle">
-          {entry.kind === "personne"
-            ? "Pourquoi je soutiens Yeeso"
-            : "Pourquoi nous soutenons Yeeso"}
-        </h3>
-        <p>{entry.why}</p>
+        {entry.why && (
+          <>
+            <h3 className="directory-profile__subtitle">
+              {entry.kind === "personne"
+                ? "Pourquoi je soutiens Yeeso"
+                : "Pourquoi nous soutenons Yeeso"}
+            </h3>
+            <p>{entry.why}</p>
+          </>
+        )}
 
         <h3 className="directory-profile__subtitle">Rôles</h3>
         <ul className="directory-profile__roles">

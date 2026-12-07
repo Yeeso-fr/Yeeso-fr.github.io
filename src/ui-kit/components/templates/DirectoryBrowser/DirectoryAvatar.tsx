@@ -1,4 +1,4 @@
-import type { DirectoryEntry } from "@/usecases/directory";
+import type { DirectoryEntry } from "@/usecases/directory-filters";
 
 const basePath = process.env.PAGES_BASE_PATH ?? "";
 

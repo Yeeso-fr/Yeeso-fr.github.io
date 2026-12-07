@@ -11,7 +11,7 @@ import {
   roleLabel,
   rolesOf,
   sortedRoles,
-} from "@/usecases/directory";
+} from "@/usecases/directory-filters";
 import { DirectoryAvatar } from "./DirectoryAvatar";
 import { DirectoryProfile } from "./DirectoryProfile";
 import "./DirectoryBrowser.css";
@@ -136,6 +136,12 @@ export const DirectoryBrowser = ({
         <strong>{results.length}</strong>{" "}
         {results.length > 1 ? "profils" : "profil"}
       </p>
+
+      {results.length === 0 && (
+        <p className="directory-browser__empty">
+          Aucun profil ne correspond à cette recherche.
+        </p>
+      )}
 
       <ul className="directory-browser__grid">
         {results.map((entry) => (

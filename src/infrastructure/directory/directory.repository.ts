@@ -1,165 +1,138 @@
+import { existsSync } from "node:fs";
+import { copyFile, mkdir, readdir, readFile } from "node:fs/promises";
+import { basename, extname, join } from "node:path";
+import { parse } from "yaml";
+import { z } from "zod";
 import {
   type DirectoryEntry,
   DirectoryEntrySchema,
+  type DirectoryKind,
 } from "@/entities/directory/directory";
+import { SAMPLE_DIRECTORY } from "./sample-directory";
 
-// TODO: read the profiles from the directory repository (one YAML file per
-// person, checked in CI there) once it exists. Until then, sample data:
-// the people are real (Bureau and leaders already shown on the site), but
-// the "why" texts, years and the "Exemple" / "Entreprise" profiles are not.
-const WHY =
-  "Texte d'exemple : ici, la réponse de la personne à « Pourquoi je soutiens Yeeso ? », en quelques phrases.";
-const WHY_ORG =
-  "Texte d'exemple : ici, la réponse de l'entreprise à « Pourquoi nous soutenons Yeeso ? ».";
+/**
+ * Checkout of the directory repository (one YAML file per profile, checked
+ * in CI there). CI checks it out into the site's folder; locally, clone it
+ * there too. Absent: sample profiles in development, none in production
+ * (sample texts must never be published).
+ */
+const DIRECTORY_DIR = join(process.cwd(), "annuaire");
 
-const SAMPLE: unknown[] = [
-  {
-    slug: "houleymatou-balde",
-    kind: "personne",
-    name: "Houleymatou Baldé",
-    job: "Ingénieure études et développement logiciel",
-    city: "Lyon",
-    photo: "/img/photos/team/houleymatou-hero.webp",
-    since: 2021,
-    roles: [{ role: "leader", detail: "Direction" }, { role: "membre" }],
-    why: WHY,
-    linkedin: "https://www.linkedin.com/",
-  },
-  {
-    slug: "sandrine-waleckx",
-    kind: "personne",
-    name: "Sandrine Waleckx",
-    job: "Soignante",
-    since: 2022,
-    roles: [{ role: "bureau", detail: "Présidente" }, { role: "membre" }],
-    why: WHY,
-    linkedin: "https://www.linkedin.com/in/sandrine-waleckx-a1a631215/",
-  },
-  {
-    slug: "pauline-bicheler-diallo",
-    kind: "personne",
-    name: "Pauline Bicheler Diallo",
-    job: "Responsable Diversité et Inclusion",
-    squads: ["Partenariats"],
-    since: 2023,
-    roles: [
-      { role: "bureau", detail: "Secrétaire générale" },
-      { role: "leader", detail: "Squad Partenariats" },
-      { role: "membre" },
-    ],
-    why: WHY,
-    linkedin: "https://www.linkedin.com/in/paulinebicheler/",
-  },
-  {
-    slug: "angelique",
-    kind: "personne",
-    name: "Angélique",
-    photo: "/img/photos/team/angelique.webp",
-    squads: ["Support IT"],
-    since: 2024,
-    roles: [{ role: "leader", detail: "Squad Support IT" }, { role: "membre" }],
-    why: WHY,
-    linkedin: "https://www.linkedin.com/in/angelique-henry/",
-  },
-  {
-    slug: "floriane",
-    kind: "personne",
-    name: "Floriane",
-    photo: "/img/photos/team/floriane.webp",
-    squads: ["Animation"],
-    since: 2024,
-    roles: [{ role: "leader", detail: "Squad Animation" }, { role: "membre" }],
-    why: WHY,
-    linkedin: "https://www.linkedin.com/in/floriane-poupeney-69800696/",
-  },
-  {
-    slug: "albane",
-    kind: "personne",
-    name: "Albane",
-    city: "Lyon",
-    photo: "/img/photos/team/albane.webp",
-    since: 2023,
-    roles: [{ role: "leader", detail: "Antenne Lyon" }, { role: "membre" }],
-    why: WHY,
-  },
-  {
-    slug: "manon",
-    kind: "personne",
-    name: "Manon",
-    city: "Rennes",
-    photo: "/img/photos/team/manon.webp",
-    since: 2024,
-    roles: [{ role: "leader", detail: "Antenne Rennes" }, { role: "membre" }],
-    why: WHY,
-  },
-  {
-    slug: "camille-exemple",
-    kind: "personne",
-    name: "Camille Exemple",
-    job: "Développeuse",
-    city: "Nantes",
-    squads: ["Animation"],
-    since: 2025,
-    roles: [{ role: "membre" }],
-    why: WHY,
-  },
-  {
-    slug: "alex-exemple",
-    kind: "personne",
-    name: "Alex Exemple",
-    job: "Directeur technique",
-    city: "Paris",
-    since: 2026,
-    roles: [{ role: "soutien" }],
-    why: WHY,
-  },
-  {
-    slug: "entreprise-a",
-    kind: "entreprise",
-    name: "Entreprise A",
-    city: "Paris",
-    since: 2024,
-    roles: [{ role: "mecene" }, { role: "hote" }],
-    why: WHY_ORG,
-  },
-  {
-    slug: "entreprise-b",
-    kind: "entreprise",
-    name: "Entreprise B",
-    city: "Lyon",
-    since: 2025,
-    roles: [
-      { role: "mecene-competences" },
-      { role: "sponsor", detail: "Livre Yeeso" },
-    ],
-    why: WHY_ORG,
-  },
-  {
-    slug: "entreprise-c",
-    kind: "entreprise",
-    name: "Entreprise C",
-    city: "Nantes",
-    since: 2025,
-    roles: [{ role: "partenaire", detail: "Ateliers en entreprise" }],
-    why: WHY_ORG,
-  },
-  {
-    slug: "entreprise-d",
-    kind: "entreprise",
-    name: "Entreprise D",
-    city: "Rennes",
-    since: 2026,
-    roles: [{ role: "hote", detail: "IT Women Talks Rennes" }],
-    why: WHY_ORG,
-  },
-];
+const FOLDERS: Record<DirectoryKind, string> = {
+  personne: "personnes",
+  entreprise: "entreprises",
+};
 
-/** Valid profiles only: an invalid one is reported and left out. */
-export function readDirectoryEntries(): DirectoryEntry[] {
-  return SAMPLE.flatMap((raw) => {
+/** Photos are copied here, served at /generated/annuaire/… (git-ignored). */
+const PUBLIC_DIR = join(process.cwd(), "public", "generated", "annuaire");
+
+/** A profile file, as written in the directory repository (in French). */
+const ProfileFileSchema = z.object({
+  nom: z.string(),
+  metier: z.string().optional(),
+  ville: z.string().optional(),
+  squads: z.array(z.string()).optional(),
+  photo: z.string().optional(),
+  depuis: z.number().optional(),
+  roles: z.array(z.object({ role: z.string(), detail: z.string().optional() })),
+  pourquoi: z.string().optional(),
+  linkedin: z.string().optional(),
+  /** Date of the person's written consent: no consent, no publication. */
+  consentement: z.union([z.string(), z.date()]),
+});
+
+async function storePhoto(
+  dir: string,
+  folder: string,
+  fileName: string,
+): Promise<string | undefined> {
+  const source = join(dir, folder, fileName);
+  if (!existsSync(source)) {
+    console.warn(`[directory] missing photo ${folder}/${fileName}`);
+    return undefined;
+  }
+  await mkdir(join(PUBLIC_DIR, folder), { recursive: true });
+  await copyFile(source, join(PUBLIC_DIR, folder, fileName));
+  return `/generated/annuaire/${folder}/${fileName}`;
+}
+
+async function readProfile(
+  dir: string,
+  kind: DirectoryKind,
+  fileName: string,
+): Promise<DirectoryEntry | undefined> {
+  const folder = FOLDERS[kind];
+  const label = `${folder}/${fileName}`;
+  try {
+    const file = ProfileFileSchema.safeParse(
+      parse(await readFile(join(dir, folder, fileName), "utf8")),
+    );
+    if (!file.success) {
+      console.warn(`[directory] ${label} ignored`, file.error.issues);
+      return undefined;
+    }
+    const data = file.data;
+    const entry = DirectoryEntrySchema.safeParse({
+      slug: basename(fileName, extname(fileName)),
+      kind,
+      name: data.nom,
+      job: data.metier,
+      city: data.ville,
+      squads: data.squads,
+      photo: data.photo ? await storePhoto(dir, folder, data.photo) : undefined,
+      since: data.depuis,
+      roles: data.roles,
+      why: data.pourquoi?.trim(),
+      linkedin: data.linkedin,
+    });
+    if (!entry.success) {
+      console.warn(`[directory] ${label} ignored`, entry.error.issues);
+      return undefined;
+    }
+    return entry.data;
+  } catch (error) {
+    console.warn(`[directory] could not read ${label}`, error);
+    return undefined;
+  }
+}
+
+async function readFolder(
+  dir: string,
+  kind: DirectoryKind,
+): Promise<DirectoryEntry[]> {
+  const folder = join(dir, FOLDERS[kind]);
+  if (!existsSync(folder)) return [];
+  const files = (await readdir(folder)).filter((name) => /\.ya?ml$/.test(name));
+  const entries = await Promise.all(
+    files.map((name) => readProfile(dir, kind, name)),
+  );
+  return entries.filter((entry): entry is DirectoryEntry => Boolean(entry));
+}
+
+function readSample(): DirectoryEntry[] {
+  return SAMPLE_DIRECTORY.flatMap((raw) => {
     const parsed = DirectoryEntrySchema.safeParse(raw);
     if (parsed.success) return [parsed.data];
-    console.warn("[directory] invalid profile", parsed.error.issues);
+    console.warn("[directory] invalid sample profile", parsed.error.issues);
     return [];
   });
+}
+
+/** Valid, consented profiles only: an invalid file is reported and left
+ *  out, it never breaks the build. */
+export async function readDirectoryEntries(
+  dir = DIRECTORY_DIR,
+): Promise<DirectoryEntry[]> {
+  if (!existsSync(dir)) {
+    const useSample = process.env.NODE_ENV !== "production";
+    console.warn(
+      `[directory] ${dir} not found: ${useSample ? "showing sample profiles" : "no profiles"}`,
+    );
+    return useSample ? readSample() : [];
+  }
+  const [people, organizations] = await Promise.all([
+    readFolder(dir, "personne"),
+    readFolder(dir, "entreprise"),
+  ]);
+  return [...people, ...organizations];
 }

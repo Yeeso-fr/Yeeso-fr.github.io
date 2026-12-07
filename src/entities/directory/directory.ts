@@ -56,10 +56,10 @@ export const DirectoryEntrySchema = z
     /** Public path of the photo or logo. */
     photo: z.string().optional(),
     /** Year the person or organization joined Yeeso. */
-    since: z.number().int().min(2019),
+    since: z.number().int().min(2019).optional(),
     roles: z.array(RoleEntrySchema).min(1),
-    /** Answer to "Pourquoi je soutiens Yeeso ?". */
-    why: z.string().min(1),
+    /** Answer to "Pourquoi je soutiens Yeeso ?", when given. */
+    why: z.string().min(1).optional(),
     linkedin: z.url().optional(),
   })
   .refine(

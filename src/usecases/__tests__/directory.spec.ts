@@ -140,7 +140,7 @@ describe("DirectoryEntrySchema", () => {
     ).toBe(false);
   });
 
-  it("accepts every sample profile", () => {
-    expect(getDirectory()).toHaveLength(13);
+  it("accepts every sample profile", async () => {
+    expect(await getDirectory()).toHaveLength(13);
   });
 });
