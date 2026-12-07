@@ -29,15 +29,13 @@ const siteUrl = process.env.PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 const themeInitScript = `
 (function () {
-  var theme = "dark";
+  // Light by default, for accessibility: dark only when the visitor chose it
+  // (toggle, stored in localStorage) or when their system asks for it.
+  var theme = "light";
   try {
     var stored = localStorage.getItem("theme");
     if (stored === "light" || stored === "dark") {
       theme = stored;
-    } else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
-      // No stored choice: honor an explicit system preference either way,
-      // but default to dark when the browser can't report one at all.
-      theme = "light";
     } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
       theme = "dark";
     }
@@ -122,6 +120,8 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
+      // Light theme without JavaScript too; themeInitScript overrides it.
+      data-theme="light"
       className={clsx(primaryFont.className, monospaceFont.variable)}
       suppressHydrationWarning
     >
