@@ -1,9 +1,18 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type { DirectoryEntry } from "@/entities/directory/directory";
 import { readDirectoryEntries } from "@/infrastructure/directory/directory.repository";
+import { SAMPLE_DIRECTORY } from "@/infrastructure/directory/sample-directory";
 
 const PROFILES: Record<string, string> = {
   "personnes/manon.yml": `
@@ -86,5 +95,25 @@ describe("readDirectoryEntries from YAML files", () => {
 
   it("takes the kind from the folder", () => {
     expect(bySlug("entreprise-a")?.kind).toBe("entreprise");
+  });
+});
+
+describe("readDirectoryEntries without the directory repository", () => {
+  const missing = join(tmpdir(), "annuaire-absent");
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("never shows the sample profiles in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(await readDirectoryEntries(missing)).toEqual([]);
+  });
+
+  it("shows valid sample profiles in development", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    expect(await readDirectoryEntries(missing)).toHaveLength(
+      SAMPLE_DIRECTORY.length,
+    );
   });
 });
