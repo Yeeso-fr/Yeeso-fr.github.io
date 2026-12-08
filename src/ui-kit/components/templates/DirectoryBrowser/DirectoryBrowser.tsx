@@ -161,9 +161,9 @@ export const DirectoryBrowser = ({
                       {[entry.job, entry.city].filter(Boolean).join(" · ")}
                     </span>
                   )}
-                  <span className="directory-card__badge">
-                    {roleLabel(sortedRoles(entry)[0])}
-                  </span>
+                </span>
+                <span className="directory-card__badge">
+                  {roleLabel(sortedRoles(entry)[0])}
                 </span>
               </button>
             </li>
