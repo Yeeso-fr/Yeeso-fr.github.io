@@ -108,6 +108,8 @@ Open [http://localhost:6006](http://localhost:6006) with your browser to see the
 
 ## Tests
 
+What CI runs, when, and how to fix a failing step: [docs/ci.md](docs/ci.md) (in French).
+
 Unit tests (Vitest, architecture layer rules):
 
 ```bash

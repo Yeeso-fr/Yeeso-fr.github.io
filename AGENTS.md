@@ -67,6 +67,8 @@ Biome enforces: double quotes, semicolons, no `any`, no `console.log` (only `con
 
 ## Testing
 
+What CI runs and how to fix each failing step: `docs/ci.md`. Run the same commands locally before pushing.
+
 - **One `expect` per test.** Each `it()` block must contain exactly one `expect()` call. Split multi-assertion tests into separate, focused tests.
 
 ### Accessibility tests
