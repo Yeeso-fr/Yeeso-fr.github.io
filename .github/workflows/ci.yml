@@ -4,6 +4,9 @@ on:
   pull_request:
     branches:
       - main
+      # Release branches gather feature pull requests (the annuaire into
+      # release/v2…) before going to main: check those as well.
+      - "release/**"
 
 jobs:
   ci:
