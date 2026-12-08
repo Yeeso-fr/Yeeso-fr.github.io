@@ -67,33 +67,41 @@ async function readProfile(
     const file = ProfileFileSchema.safeParse(
       parse(await readFile(join(dir, folder, fileName), "utf8")),
     );
-    if (!file.success) {
-      console.warn(`[directory] ${label} ignored`, file.error.issues);
-      return undefined;
-    }
-    const data = file.data;
-    const entry = DirectoryEntrySchema.safeParse({
-      slug: basename(fileName, extname(fileName)),
-      kind,
-      name: data.nom,
-      job: data.metier,
-      city: data.ville,
-      squads: data.squads,
-      photo: data.photo ? await storePhoto(dir, folder, data.photo) : undefined,
-      since: data.depuis,
-      roles: data.roles,
-      why: data.pourquoi?.trim(),
-      linkedin: data.linkedin,
-    });
-    if (!entry.success) {
-      console.warn(`[directory] ${label} ignored`, entry.error.issues);
-      return undefined;
-    }
-    return entry.data;
+    const entry = file.success
+      ? DirectoryEntrySchema.safeParse(
+          await toEntry(file.data, kind, fileName, dir),
+        )
+      : file;
+    if (entry.success) return entry.data;
+    console.warn(`[directory] ${label} ignored`, entry.error.issues);
   } catch (error) {
     console.warn(`[directory] could not read ${label}`, error);
-    return undefined;
   }
+  return undefined;
+}
+
+/** The French fields of a profile file, as a directory entry to check. */
+async function toEntry(
+  data: z.infer<typeof ProfileFileSchema>,
+  kind: DirectoryKind,
+  fileName: string,
+  dir: string,
+) {
+  return {
+    slug: basename(fileName, extname(fileName)),
+    kind,
+    name: data.nom,
+    job: data.metier,
+    city: data.ville,
+    squads: data.squads,
+    photo: data.photo
+      ? await storePhoto(dir, FOLDERS[kind], data.photo)
+      : undefined,
+    since: data.depuis,
+    roles: data.roles,
+    why: data.pourquoi?.trim(),
+    linkedin: data.linkedin,
+  };
 }
 
 async function readFolder(
@@ -107,6 +115,17 @@ async function readFolder(
     files.map((name) => readProfile(dir, kind, name)),
   );
   return entries.filter((entry): entry is DirectoryEntry => Boolean(entry));
+}
+
+/** Sample profiles in development; none in production, where sample texts
+ *  must never be published. */
+function withoutRepository(dir: string): DirectoryEntry[] {
+  if (process.env.NODE_ENV === "production") {
+    console.warn(`[directory] ${dir} not found: no profiles`);
+    return [];
+  }
+  console.warn(`[directory] ${dir} not found: showing sample profiles`);
+  return readSample();
 }
 
 function readSample(): DirectoryEntry[] {
@@ -123,13 +142,7 @@ function readSample(): DirectoryEntry[] {
 export async function readDirectoryEntries(
   dir = DIRECTORY_DIR,
 ): Promise<DirectoryEntry[]> {
-  if (!existsSync(dir)) {
-    const useSample = process.env.NODE_ENV !== "production";
-    console.warn(
-      `[directory] ${dir} not found: ${useSample ? "showing sample profiles" : "no profiles"}`,
-    );
-    return useSample ? readSample() : [];
-  }
+  if (!existsSync(dir)) return withoutRepository(dir);
   const [people, organizations] = await Promise.all([
     readFolder(dir, "personne"),
     readFolder(dir, "entreprise"),

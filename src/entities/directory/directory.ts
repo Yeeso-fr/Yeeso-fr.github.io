@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DirectorySlugSchema, PublicPathSchema } from "../shared/values";
 
 export const PERSON_ROLES = ["bureau", "leader", "membre", "soutien"] as const;
 export const ORGANIZATION_ROLES = [
@@ -46,7 +47,7 @@ const isPersonRole = (role: DirectoryRole) =>
 /** One profile of the directory: a person, or an organization. */
 export const DirectoryEntrySchema = z
   .object({
-    slug: z.string().regex(/^[a-z0-9-]+$/),
+    slug: DirectorySlugSchema,
     kind: z.enum(["personne", "entreprise"]),
     name: z.string().min(1),
     job: z.string().optional(),
@@ -54,7 +55,7 @@ export const DirectoryEntrySchema = z
     /** Squads the person belongs to (as a leader or a member). */
     squads: z.array(z.string()).optional(),
     /** Public path of the photo or logo. */
-    photo: z.string().optional(),
+    photo: PublicPathSchema.optional(),
     /** Year the person or organization joined Yeeso. */
     since: z.number().int().min(2019).optional(),
     roles: z.array(RoleEntrySchema).min(1),

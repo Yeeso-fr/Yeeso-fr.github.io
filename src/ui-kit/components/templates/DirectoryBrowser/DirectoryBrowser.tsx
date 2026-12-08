@@ -26,6 +26,57 @@ const KINDS: { kind: DirectoryKind; label: string }[] = [
 const defaultRole = (kind: DirectoryKind) =>
   kind === "personne" ? BUREAU_AND_LEADERS : "mecene";
 
+const RoleOptions = ({ kind }: { kind: DirectoryKind }) => (
+  <>
+    <option value="">Tous les rôles</option>
+    {kind === "personne" && (
+      <option value={BUREAU_AND_LEADERS}>Bureau et Yeeso leaders</option>
+    )}
+    {rolesOf(kind).map((id) => (
+      <option key={id} value={id}>
+        {ROLE_LABELS[id]}
+      </option>
+    ))}
+  </>
+);
+
+const SquadFilter = ({
+  squads,
+  value,
+  onChange,
+}: {
+  squads: string[];
+  value: string;
+  onChange: (squad: string) => void;
+}) => (
+  <div className="directory-browser__field">
+    <label htmlFor="directory-squad">Squad</label>
+    <select
+      id="directory-squad"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    >
+      <option value="">Toutes les squads</option>
+      {squads.map((name) => (
+        <option key={name}>{name}</option>
+      ))}
+    </select>
+  </div>
+);
+
+const ResultCount = ({ count }: { count: number }) => (
+  <>
+    <p className="directory-browser__count" aria-live="polite">
+      <strong>{count}</strong> {count > 1 ? "profils" : "profil"}
+    </p>
+    {count === 0 && (
+      <p className="directory-browser__empty">
+        Aucun profil ne correspond à cette recherche.
+      </p>
+    )}
+  </>
+);
+
 export const DirectoryBrowser = ({
   entries,
 }: {
@@ -103,46 +154,15 @@ export const DirectoryBrowser = ({
               value={role}
               onChange={(event) => setRole(event.target.value)}
             >
-              <option value="">Tous les rôles</option>
-              {kind === "personne" && (
-                <option value={BUREAU_AND_LEADERS}>
-                  Bureau et Yeeso leaders
-                </option>
-              )}
-              {rolesOf(kind).map((id) => (
-                <option key={id} value={id}>
-                  {ROLE_LABELS[id]}
-                </option>
-              ))}
+              <RoleOptions kind={kind} />
             </select>
           </div>
           {kind === "personne" && (
-            <div className="directory-browser__field">
-              <label htmlFor="directory-squad">Squad</label>
-              <select
-                id="directory-squad"
-                value={squad}
-                onChange={(event) => setSquad(event.target.value)}
-              >
-                <option value="">Toutes les squads</option>
-                {squads.map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </select>
-            </div>
+            <SquadFilter squads={squads} value={squad} onChange={setSquad} />
           )}
         </div>
 
-        <p className="directory-browser__count" aria-live="polite">
-          <strong>{results.length}</strong>{" "}
-          {results.length > 1 ? "profils" : "profil"}
-        </p>
-
-        {results.length === 0 && (
-          <p className="directory-browser__empty">
-            Aucun profil ne correspond à cette recherche.
-          </p>
-        )}
+        <ResultCount count={results.length} />
 
         <ul className="directory-browser__grid">
           {results.map((entry) => (

@@ -49,6 +49,35 @@ const normalize = (text: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
+/** Kind, city and squad filters; an empty filter matches everyone. */
+const matchesPlace = (entry: DirectoryEntry, filters: DirectoryFilters) =>
+  entry.kind === filters.kind &&
+  isAnyOr(filters.city, [entry.city]) &&
+  isAnyOr(filters.squad, entry.squads);
+
+/** An empty filter matches everything; otherwise one of `values` must equal it. */
+const isAnyOr = (filter: string | undefined, values: unknown[] = []) =>
+  !filter || values.includes(filter);
+
+/** What the search box looks in, without accents or capitals. */
+const searchableText = (entry: DirectoryEntry) =>
+  normalize(
+    [
+      entry.name,
+      entry.job,
+      entry.city,
+      ...entry.roles.map((r) => r.detail),
+    ].join(" "),
+  );
+
+const byRoleThenName = (kind: DirectoryKind) => {
+  const order = rolesOf(kind);
+  const rank = (entry: DirectoryEntry) =>
+    order.indexOf(sortedRoles(entry)[0].role);
+  return (a: DirectoryEntry, b: DirectoryEntry) =>
+    rank(a) - rank(b) || a.name.localeCompare(b.name, "fr");
+};
+
 const matchesRole = (entry: DirectoryEntry, role?: string) => {
   if (!role) return true;
   const wanted = role === BUREAU_AND_LEADERS ? ["bureau", "leader"] : [role];
@@ -61,26 +90,14 @@ export function filterDirectory(
   filters: DirectoryFilters,
 ): DirectoryEntry[] {
   const query = normalize(filters.query?.trim() ?? "");
-  const order = rolesOf(filters.kind);
-  const rank = (entry: DirectoryEntry) =>
-    order.indexOf(sortedRoles(entry)[0].role);
   return entries
     .filter(
       (entry) =>
-        entry.kind === filters.kind &&
-        (!filters.city || entry.city === filters.city) &&
-        (!filters.squad || entry.squads?.includes(filters.squad)) &&
+        matchesPlace(entry, filters) &&
         matchesRole(entry, filters.role) &&
-        normalize(
-          [
-            entry.name,
-            entry.job,
-            entry.city,
-            ...entry.roles.map((r) => r.detail),
-          ].join(" "),
-        ).includes(query),
+        searchableText(entry).includes(query),
     )
-    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "fr"));
+    .sort(byRoleThenName(filters.kind));
 }
 
 /** Distinct, sorted values for the city and squad filters. */

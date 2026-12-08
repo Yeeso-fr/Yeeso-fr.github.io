@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import {
   type DirectoryEntry,
   DirectoryEntrySchema,
@@ -14,9 +15,9 @@ import {
 
 function person(
   name: string,
-  overrides: Partial<DirectoryEntry> = {},
+  overrides: Partial<z.input<typeof DirectoryEntrySchema>> = {},
 ): DirectoryEntry {
-  return {
+  return DirectoryEntrySchema.parse({
     slug: name.toLowerCase(),
     kind: "personne",
     name,
@@ -24,7 +25,7 @@ function person(
     roles: [{ role: "membre" }],
     why: "Parce que.",
     ...overrides,
-  };
+  });
 }
 
 const BUREAU = person("Sandrine", {
@@ -39,14 +40,14 @@ const MEMBER = person("Camille", {
   job: "Développeuse",
   squads: ["Animation"],
 });
-const COMPANY: DirectoryEntry = {
+const COMPANY = DirectoryEntrySchema.parse({
   slug: "entreprise",
   kind: "entreprise",
   name: "Entreprise",
   since: 2025,
   roles: [{ role: "hote" }, { role: "mecene" }],
   why: "Parce que.",
-};
+});
 const ALL = [MEMBER, LEADER, BUREAU, COMPANY];
 
 const names = (entries: DirectoryEntry[]) => entries.map((e) => e.name);
@@ -134,9 +135,12 @@ describe("filterOptions", () => {
 describe("DirectoryEntrySchema", () => {
   it("rejects a person with an organization role", () => {
     expect(
-      DirectoryEntrySchema.safeParse(
-        person("X", { roles: [{ role: "mecene" }] }),
-      ).success,
+      DirectoryEntrySchema.safeParse({
+        slug: "x",
+        kind: "personne",
+        name: "X",
+        roles: [{ role: "mecene" }],
+      }).success,
     ).toBe(false);
   });
 
