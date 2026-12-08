@@ -5,7 +5,7 @@ import { unified } from "unified";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { myRemarkDirectivePlugin } from "@/infrastructure/mdx/plugins/my-remark-directive";
 import { rehypeAutolinkHeadingsPlugin } from "@/infrastructure/mdx/plugins/rehype-autolink-headings";
-import { rehypeShikiPlugin } from "@/infrastructure/mdx/plugins/rehype-shiki";
+import { copyCodeTransformer } from "@/infrastructure/mdx/plugins/rehype-shiki";
 import { rehypeSlug } from "@/infrastructure/mdx/plugins/rehype-slug";
 import { rehypeTableAccessibility } from "@/infrastructure/mdx/plugins/rehype-table-accessibility";
 import { remarkBasePath } from "@/infrastructure/mdx/plugins/remark-base-path";
@@ -191,21 +191,15 @@ describe("rehypeAutolinkHeadingsPlugin", () => {
   });
 });
 
-describe("rehypeShikiPlugin", () => {
-  it("keeps the raw code on the block, for the copy button", async () => {
+describe("copyCodeTransformer", () => {
+  it("keeps the raw code on the block, for the copy button", () => {
     const code = 'const yeeso = "IT";';
-    const tree = hast(
-      element("pre", [
-        element("code", [text(code)], { className: ["language-ts"] }),
-      ]),
-    );
+    const pre = element("pre", [
+      element("code", [element("span", [text(code)])]),
+    ]);
 
-    const result = await unified()
-      .use(...(rehypeShikiPlugin as [never, never]))
-      .run(tree);
+    copyCodeTransformer.pre(pre);
 
-    expect(JSON.stringify(result)).toContain(
-      `"data-code":${JSON.stringify(code)}`,
-    );
+    expect(pre.properties["data-code"]).toBe(code);
   });
 });
