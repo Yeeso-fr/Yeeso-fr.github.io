@@ -16,7 +16,11 @@ import { readArticles } from "@/infrastructure/articles/articles.repository";
 export { slugifyCategory } from "@/usecases/slugifyCategory";
 
 import { slugifyCategory } from "@/usecases/slugifyCategory";
-import { truncateOnWord } from "@/usecases/text";
+import {
+  collapseWhitespace,
+  truncateOnWord,
+  unlinkMarkdown,
+} from "@/usecases/text";
 
 const ARTICLES_PER_PAGE = 6;
 const WORDS_PER_MINUTE = 200;
@@ -122,14 +126,13 @@ export const {
 } = createArticleUseCases({ readArticles });
 
 function stripMarkdown(content: string): string {
-  return content
+  const withoutBlocks = content
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/!\[[^\]]*]\([^)]*\)/g, " ")
-    .replace(/\[([^\]]*)]\([^)]*\)/g, "$1")
-    .replace(/[#>*_`~-]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/!\[[^\]]*]\([^)]*\)/g, " ");
+  return collapseWhitespace(
+    unlinkMarkdown(withoutBlocks).replace(/[#>*_`~-]/g, " "),
+  );
 }
 
 export function getReadingTime(content: string): number {

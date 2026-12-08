@@ -15,7 +15,11 @@ import {
   storeVideoPoster,
   storeVideoThumbnail,
 } from "@/infrastructure/events/events.repository";
-import { truncateOnWord } from "@/usecases/text";
+import {
+  collapseWhitespace,
+  truncateOnWord,
+  unlinkMarkdown,
+} from "@/usecases/text";
 
 export type UpcomingEvent = MeetupEvent & {
   /** Bracketed prefix of the Meetup title (`[LILLE]`, `[VISIO]`…), if any. */
@@ -74,12 +78,11 @@ function withoutGroupName(description: string): string {
 }
 
 const toPlainText = (paragraph: string) =>
-  paragraph
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/(\*\*|__|\*|`)/g, "")
-    .replace(/^\s*[#>]+\s*/gm, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  collapseWhitespace(
+    unlinkMarkdown(paragraph)
+      .replace(/(\*\*|__|\*|`)/g, "")
+      .replace(/^\s*[#>]+\s*/gm, ""),
+  );
 
 /**
  * Members-only, chosen non-mixity events say so in their Meetup description

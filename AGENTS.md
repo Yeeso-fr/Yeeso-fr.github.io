@@ -59,7 +59,7 @@ Biome enforces: double quotes, semicolons, no `any`, no `console.log` (only `con
 
 ### Frontend
 
-- No `style` attributes in the DOM. Never use inline styles (`style={{...}}` in JSX, or setting `.style.*` in JS/TS) — all styling must come from CSS files (CSS Modules, global stylesheets). This includes dynamic/conditional styling: express it with CSS classes and CSS variables (`var(--...)`) set via `className`, not inline `style` props.
+- No inline styles. All styling comes from CSS files (CSS Modules, global stylesheets), including dynamic/conditional styling, expressed with CSS classes. The one exception: a `style` prop may set CSS custom properties (`--*`) whose value comes from data (a brand color, a column count, a card's index for a staggered animation), which the CSS then reads with `var(--...)`. Never set regular properties (`style={{ color: … }}`) or `.style.*` from JS/TS.
 
 ## Testing
 
