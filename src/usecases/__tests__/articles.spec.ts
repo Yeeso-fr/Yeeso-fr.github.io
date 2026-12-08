@@ -61,8 +61,7 @@ describe("getExcerpt", () => {
   it("truncates on a word boundary and appends an ellipsis when over the limit", () => {
     const content = "mot ".repeat(60).trim();
     const excerpt = getExcerpt(content);
-    expect(excerpt.endsWith("…")).toBe(true);
-    expect(excerpt.length).toBeLessThanOrEqual(156);
+    expect(excerpt).toMatch(/^.{1,155}…$/);
   });
 
   it("strips markdown syntax from the excerpt", () => {
@@ -77,8 +76,7 @@ describe("getExcerpt", () => {
     const content =
       "Un texte suffisamment long pour être tronqué à une limite personnalisée basse.";
     const excerpt = getExcerpt(content, 20);
-    expect(excerpt.length).toBeLessThanOrEqual(21);
-    expect(excerpt.endsWith("…")).toBe(true);
+    expect(excerpt).toMatch(/^.{1,20}…$/);
   });
 });
 
@@ -101,16 +99,20 @@ describe("getPaginatedArticles", () => {
 
   it("slices articles into pages of 6", () => {
     const { articles: page1, totalPages } = getPaginatedArticles(page(1));
-    expect(page1).toHaveLength(6);
-    expect(totalPages).toBe(2);
+    expect({ onFirstPage: page1.length, totalPages }).toEqual({
+      onFirstPage: 6,
+      totalPages: 2,
+    });
   });
 
   it("clamps page numbers above the last page to the last page", () => {
     const { currentPage, articles: lastPageArticles } = getPaginatedArticles(
       page(99),
     );
-    expect(currentPage).toBe(2);
-    expect(lastPageArticles).toHaveLength(4);
+    expect({ currentPage, onPage: lastPageArticles.length }).toEqual({
+      currentPage: 2,
+      onPage: 4,
+    });
   });
 
   it("returns an empty page without erroring when there are no articles", () => {
@@ -120,9 +122,11 @@ describe("getPaginatedArticles", () => {
       currentPage,
       articles: empty,
     } = getPaginatedArticles(page(1));
-    expect(totalPages).toBe(0);
-    expect(currentPage).toBe(1);
-    expect(empty).toHaveLength(0);
+    expect({ totalPages, currentPage, articles: empty }).toEqual({
+      totalPages: 0,
+      currentPage: 1,
+      articles: [],
+    });
   });
 });
 
@@ -173,8 +177,11 @@ describe("categories", () => {
     expect(getCategoryBySlug("inconnue")).toBeUndefined();
   });
 
-  it("lists only the categories that have articles", () => {
+  it("lists the categories that have articles", () => {
     expect(getUsedCategorySlugs()).toEqual(["nos-roles-modeles"]);
+  });
+
+  it("lists no category when there is no article", () => {
     stored = [];
     expect(getUsedCategorySlugs()).toEqual([]);
   });
@@ -188,17 +195,22 @@ describe("article lists", () => {
     stored = [older, newer];
   });
 
-  it("gives every article, and the latest ones up to a limit", () => {
+  it("gives every article", () => {
     expect(getAllArticles()).toEqual([older, newer]);
+  });
+
+  it("gives the latest articles, up to a limit", () => {
     expect(getLastArticles(1)).toEqual([newer]);
   });
 
-  it("counts the pages of the list", () => {
-    expect(getTotalArticlePages()).toBe(1);
-    stored = Array.from({ length: 7 }, (_, index) =>
+  it.each([
+    [2, 1],
+    [7, 2],
+  ])("counts %i articles as %i pages", (count, pages) => {
+    stored = Array.from({ length: count }, (_, index) =>
       makeArticle({ slug: `article-${index}` }),
     );
-    expect(getTotalArticlePages()).toBe(2);
+    expect(getTotalArticlePages()).toBe(pages);
   });
 
   it("suggests nothing when there is no article", () => {

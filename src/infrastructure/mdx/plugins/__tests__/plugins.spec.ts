@@ -131,9 +131,8 @@ describe("rehypeTableAccessibility", () => {
 
     rehypeTableAccessibility()(tree);
 
-    const html = JSON.stringify(tree);
-    expect(html).toContain('"scope":"col"');
-    expect(html).toContain('"scope":"row"');
+    const scopes = JSON.stringify(tree).match(/"scope":"\w+"/g);
+    expect(scopes).toEqual(['"scope":"col"', '"scope":"row"']);
   });
 
   it("wraps a bare table in a focusable, scrollable wrapper", () => {

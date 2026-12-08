@@ -12,9 +12,18 @@ describe("readOncePerBuild", () => {
     const readArticles = readOncePerBuild(read);
 
     readArticles();
+    readArticles();
+
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives the same content on every call", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const readArticles = readOncePerBuild(() => ["article"]);
+
+    readArticles();
 
     expect(readArticles()).toEqual(["article"]);
-    expect(read).toHaveBeenCalledTimes(1);
   });
 
   it("reads again on every call in development, to show edits", () => {

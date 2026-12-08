@@ -52,7 +52,21 @@ describe("ContactForm", () => {
       "Indiquez votre adresse e-mail.",
       "Décrivez votre demande avant d'envoyer le message.",
     ]);
+  });
+
+  it("focuses the first missing field", async () => {
+    await renderForm();
+
+    send();
+
     expect(field("Nom")).toHaveFocus();
+  });
+
+  it("sends nothing while a field is missing", async () => {
+    await renderForm();
+
+    send();
+
     expect(web3forms).not.toHaveBeenCalled();
   });
 
@@ -64,6 +78,15 @@ describe("ContactForm", () => {
     send();
 
     expect(screen.getByRole("alert")).toHaveTextContent("Ajoutez un « @ »");
+  });
+
+  it("focuses the malformed email", async () => {
+    await renderForm();
+    fillValidForm();
+    type("E-mail", "houleymatou");
+
+    send();
+
     expect(field("E-mail")).toHaveFocus();
   });
 
@@ -76,20 +99,24 @@ describe("ContactForm", () => {
     expect(screen.queryByText("Indiquez votre nom.")).not.toBeInTheDocument();
   });
 
-  it("sends the message to Web3Forms and confirms it", async () => {
+  async function sendValidMessage() {
     web3forms.mockResolvedValue(Response.json({ success: true }));
     await renderForm();
     fillValidForm();
     fireEvent.change(screen.getByRole("combobox", { name: "Sujet" }), {
       target: { value: "Presse" },
     });
-
     send();
+    return screen.findByRole("heading", { name: "Message envoyé" });
+  }
 
-    const title = await screen.findByRole("heading", {
-      name: "Message envoyé",
-    });
-    expect(title).toHaveFocus();
+  it("confirms the message was sent, with focus on the confirmation", async () => {
+    expect(await sendValidMessage()).toHaveFocus();
+  });
+
+  it("sends the message to Web3Forms", async () => {
+    await sendValidMessage();
+
     expect(JSON.parse(web3forms.mock.calls[0][1].body)).toEqual({
       access_key: "test-key",
       subject: "[Contact Yeeso] Presse",
@@ -99,16 +126,21 @@ describe("ContactForm", () => {
     });
   });
 
-  it("offers the email address when sending fails", async () => {
+  async function failToSend() {
     web3forms.mockResolvedValue(Response.json({ success: false }));
     await renderForm();
     fillValidForm();
-
     send();
+    return screen.findByRole("alert");
+  }
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "L'envoi a échoué",
-    );
+  it("says when sending fails", async () => {
+    expect(await failToSend()).toHaveTextContent("L'envoi a échoué");
+  });
+
+  it("offers the email address when sending fails", async () => {
+    await failToSend();
+
     expect(screen.getByRole("link", { name: /contact@yeeso/ })).toHaveAttribute(
       "href",
       expect.stringMatching(/^mailto:/),
