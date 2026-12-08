@@ -78,6 +78,14 @@ export const AboutHistorySection = () => {
                 width={840}
                 height={1120}
               />
+              {/* Decorative: shown on hover only, so hidden from assistive
+                  tech. Same pronunciation as the footer. */}
+              <span
+                className="about-history-section__bubble"
+                aria-hidden="true"
+              >
+                On dit /yéːso/&nbsp;!
+              </span>
             </figure>
             <div className="about-history-section__bio">
               <h3>Houleymatou Baldé</h3>
