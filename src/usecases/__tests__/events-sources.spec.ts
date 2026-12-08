@@ -59,6 +59,17 @@ describe("getUpcomingEvents", () => {
       city: "Lille",
       image: PublicPathSchema.parse("/generated/meetup-1.jpg"),
     });
+  });
+
+  it("does not pass the remote picture URL on to the page", async () => {
+    source.readMeetupEvents.mockResolvedValue([meetup("1", "Talks")]);
+    source.readMeetupEventDetails.mockResolvedValue({
+      isOnline: false,
+      imageUrl: "https://meetup/remote.jpg",
+    });
+
+    const [event] = await getUpcomingEvents(at("2027-01-01T00:00:00"));
+
     expect(event).not.toHaveProperty("imageUrl");
   });
 
@@ -97,11 +108,11 @@ describe("getLatestReplays", () => {
 
     const replays = await getLatestReplays(2);
 
-    expect(replays.map((replay) => replay.id)).toEqual(["new", "mid"]);
-    expect(replays.map((replay) => replay.poster)).toEqual([
-      "/poster-new.jpg",
-      undefined,
+    expect(
+      replays.map(({ id, poster, thumbnail }) => ({ id, poster, thumbnail })),
+    ).toEqual([
+      { id: "new", poster: "/poster-new.jpg", thumbnail: "/thumb-new.jpg" },
+      { id: "mid", poster: undefined, thumbnail: "/thumb-mid.jpg" },
     ]);
-    expect(replays[1].thumbnail).toBe("/thumb-mid.jpg");
   });
 });

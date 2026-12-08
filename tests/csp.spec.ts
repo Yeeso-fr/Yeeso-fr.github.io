@@ -39,13 +39,18 @@ async function watchViolations(page: Page): Promise<() => Promise<string[]>> {
 }
 
 test.describe("Content-Security-Policy", () => {
+  test.beforeAll(async ({ request }) => {
+    const html = await (await request.get(`${baseUrl}/`)).text();
+    expect(
+      html,
+      `${baseUrl} serves no CSP: it must be the built site (pnpm build, then serve out), not pnpm dev`,
+    ).toContain('http-equiv="Content-Security-Policy"');
+  });
+
   for (const path of exportedPaths()) {
     test(`blocks nothing the site needs on ${path}`, async ({ page }) => {
       const violations = await watchViolations(page);
       await page.goto(baseUrl + path, { waitUntil: "networkidle" });
-      await expect(
-        page.locator('meta[http-equiv="Content-Security-Policy"]'),
-      ).toHaveCount(1);
       expect(await violations()).toEqual([]);
     });
   }
@@ -56,9 +61,7 @@ test.describe("Content-Security-Policy", () => {
     const play = page.getByRole("button", { name: /lancer la vidéo/i }).first();
     test.skip((await play.count()) === 0, "no replay on this build");
     await play.click();
-    await expect(page.locator("iframe[src*='youtube-nocookie']")).toHaveCount(
-      1,
-    );
+    await page.locator("iframe[src*='youtube-nocookie']").waitFor();
     expect(await violations()).toEqual([]);
   });
 
@@ -73,9 +76,11 @@ test.describe("Content-Security-Policy", () => {
       .getByRole("link", { name: "Contact" })
       .click();
     await page.waitForURL(/\/contact\/?$/);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    expect(await page.evaluate(() => "__sameDocument" in window)).toBe(true);
-    expect(await violations()).toEqual([]);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    expect({
+      sameDocument: await page.evaluate(() => "__sameDocument" in window),
+      violations: await violations(),
+    }).toEqual({ sameDocument: true, violations: [] });
   });
 
   test("blocks a script injected into the page", async ({ page }) => {
@@ -86,9 +91,14 @@ test.describe("Content-Security-Policy", () => {
       script.textContent = "window.__injected = true";
       document.body.append(script);
     });
-    expect(await page.evaluate(() => "__injected" in window)).toBe(false);
-    expect(await violations()).toContainEqual(
-      expect.stringContaining("script-src"),
-    );
+    expect({
+      ran: await page.evaluate(() => "__injected" in window),
+      violations: await violations(),
+    }).toEqual({
+      ran: false,
+      violations: expect.arrayContaining([
+        expect.stringContaining("script-src"),
+      ]),
+    });
   });
 });

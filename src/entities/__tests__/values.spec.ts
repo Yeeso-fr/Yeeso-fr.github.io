@@ -7,33 +7,41 @@ import {
 } from "@/entities/shared/values";
 
 describe("toParisDateTime", () => {
-  it("gives the Paris wall-clock time, winter and summer", () => {
-    expect(toParisDateTime(new Date("2027-01-15T17:45:00Z"))).toBe(
-      "2027-01-15T18:45:00",
-    );
-    expect(toParisDateTime(new Date("2027-07-15T17:45:00Z"))).toBe(
-      "2027-07-15T19:45:00",
-    );
+  it.each([
+    ["winter (UTC+1)", "2027-01-15T17:45:00Z", "2027-01-15T18:45:00"],
+    ["summer (UTC+2)", "2027-07-15T17:45:00Z", "2027-07-15T19:45:00"],
+  ])("gives the Paris wall-clock time in %s", (_, instant, paris) => {
+    expect(toParisDateTime(new Date(instant))).toBe(paris);
   });
 });
 
 describe("domain values", () => {
-  it("accepts only lowercase words joined by single hyphens as slugs", () => {
+  it("accepts lowercase words joined by hyphens as a slug", () => {
     expect(ArticleSlugSchema.safeParse("nos-roles-modeles").success).toBe(true);
-    for (const slug of ["Nos-roles", "nos--roles", "-nos", "nos roles"]) {
-      expect(ArticleSlugSchema.safeParse(slug).success).toBe(false);
-    }
   });
 
-  it("accepts only paths served by the site", () => {
+  it.each([
+    "Nos-roles",
+    "nos--roles",
+    "-nos",
+    "nos roles",
+  ])("rejects the slug %j", (slug) => {
+    expect(ArticleSlugSchema.safeParse(slug).success).toBe(false);
+  });
+
+  it("accepts a path served by the site", () => {
     expect(PublicPathSchema.safeParse("/img/a.webp").success).toBe(true);
+  });
+
+  it("rejects a relative path", () => {
     expect(PublicPathSchema.safeParse("img/a.webp").success).toBe(false);
   });
 
-  it("reads a page number from a route segment, from 1", () => {
+  it("reads a page number from a route segment", () => {
     expect(PageNumberSchema.parse("2")).toBe(2);
-    for (const page of ["0", "-1", "1.5", "abc"]) {
-      expect(PageNumberSchema.safeParse(page).success).toBe(false);
-    }
+  });
+
+  it.each(["0", "-1", "1.5", "abc"])("rejects the page number %j", (page) => {
+    expect(PageNumberSchema.safeParse(page).success).toBe(false);
   });
 });

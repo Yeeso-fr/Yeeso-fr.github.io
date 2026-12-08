@@ -52,7 +52,9 @@ jobs:
 
       - name: Stop dev server
         if: always()
-        run: kill $(lsof -t -i:3000) || true
+        # pnpm dev leaves several processes: stop them all, so the built site
+        # is never confused with the dev server.
+        run: pkill -f "next dev" || true
 
       - name: Upload Playwright report
         if: failure()

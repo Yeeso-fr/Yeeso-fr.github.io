@@ -31,8 +31,10 @@ describe("storeRemoteImage", () => {
       dir,
     );
 
-    expect(path).toBe("/generated/cover.jpg");
-    expect(readFileSync(join(dir, "cover.jpg"), "utf8")).toBe("jpeg bytes");
+    expect({
+      path,
+      content: readFileSync(join(dir, "cover.jpg"), "utf8"),
+    }).toEqual({ path: "/generated/cover.jpg", content: "jpeg bytes" });
   });
 
   it("skips an HTML page served with a 200 status", async () => {
@@ -40,8 +42,12 @@ describe("storeRemoteImage", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer("text/html")));
     vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    expect(await storeRemoteImage("https://a/1", "cover", dir)).toBeUndefined();
-    expect(existsSync(join(dir, "cover.html"))).toBe(false);
+    const path = await storeRemoteImage("https://a/1", "cover", dir);
+
+    expect({ path, stored: existsSync(join(dir, "cover.html")) }).toEqual({
+      path: undefined,
+      stored: false,
+    });
   });
 
   it("goes on with the next URL when a download fails", async () => {
@@ -69,9 +75,11 @@ describe("storeRemoteImage", () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
 
-    expect(await storeRemoteImage("https://a/1", "cover", dir)).toBe(
-      "/generated/cover.webp",
-    );
-    expect(fetch).not.toHaveBeenCalled();
+    const path = await storeRemoteImage("https://a/1", "cover", dir);
+
+    expect({ path, downloads: fetch.mock.calls.length }).toEqual({
+      path: "/generated/cover.webp",
+      downloads: 0,
+    });
   });
 });

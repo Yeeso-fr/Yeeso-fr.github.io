@@ -6,8 +6,9 @@ describe("visiblePages", () => {
     expect(visiblePages(5, 10)).toEqual([1, 4, 5, 6, 10]);
   });
 
-  it("does not repeat the first and last pages", () => {
-    expect(visiblePages(1, 3)).toEqual([1, 2, 3]);
-    expect(visiblePages(3, 3)).toEqual([1, 2, 3]);
+  it.each([
+    1, 3,
+  ])("does not repeat the first and last pages (current page %i of 3)", (current) => {
+    expect(visiblePages(current, 3)).toEqual([1, 2, 3]);
   });
 });

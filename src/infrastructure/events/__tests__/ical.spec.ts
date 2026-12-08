@@ -102,10 +102,13 @@ describe("parseMeetupIcal edge cases", () => {
     ).toBe("Un\nDeux\nTrois; quatre, cinq");
   });
 
-  it("ignores lines without a property and date values with extra text", () => {
+  it("ignores lines without a property", () => {
     expect(
       parseMeetupIcal(event([...dated, "texte sans deux-points"])),
     ).toHaveLength(1);
+  });
+
+  it("rejects a date followed by extra text", () => {
     expect(
       parseMeetupIcal(
         event([

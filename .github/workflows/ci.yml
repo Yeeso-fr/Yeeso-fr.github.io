@@ -65,7 +65,9 @@ jobs:
 
       - name: Stop dev server
         if: always()
-        run: kill $(lsof -t -i:3000) || true
+        # pnpm dev leaves several processes: stop them all, so the built site
+        # is never confused with the dev server.
+        run: pkill -f "next dev" || true
 
       - name: Upload Playwright report
         if: always()
@@ -83,13 +85,19 @@ jobs:
       - name: JavaScript budget per page
         run: pnpm check:bundle
 
+      # Its own port, which serve may not swap for another: the tests must
+      # read the built site (with its CSP), never a leftover dev server.
       - name: Serve the built site
-        run: pnpm start &
+        run: pnpm exec serve out -l 4000 --no-port-switching &
 
       - name: Content-Security-Policy blocks nothing the site needs
+        env:
+          CSP_BASE_URL: http://localhost:4000
         run: |
           for i in $(seq 1 30); do
-            curl -sSf http://localhost:3000 > /dev/null && break
+            curl -sSf http://localhost:4000 > /dev/null && break
             sleep 1
           done
+          curl -sSf http://localhost:4000 | grep -q 'http-equiv="Content-Security-Policy"' \
+            || { echo "The server on port 4000 is not the built site" >&2; exit 1; }
           pnpm test:csp

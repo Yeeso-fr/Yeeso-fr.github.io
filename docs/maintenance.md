@@ -65,7 +65,7 @@ Un jeton expiré ne fait pas tomber le site, mais une mise à jour automatique s
 
 ## Sécurité et poids des pages
 
-La CI d'une pull request vérifie deux choses en plus des tests :
+La CI d'une pull request vérifie deux choses en plus des tests (détail de toutes les étapes : [ci.md](ci.md)) :
 
 - **Failles connues** (`pnpm check:audit`) : elle échoue si une dépendance utilisée par le site publié a une faille de gravité haute ou critique. La correction est presque toujours une mise à jour : `pnpm update <paquet>`, ou attendre la pull request de Dependabot.
 - **Poids du JavaScript** (`pnpm check:bundle`, après `pnpm build`) : elle échoue si une page charge plus de 600 Ko de JavaScript. Le message donne la page en cause ; la cause habituelle est une bibliothèque lourde importée dans un composant `"use client"`. Ne remontez le plafond (`BUDGET_KB` dans `scripts/check-bundle-size.mjs`) qu'en sachant ce qui a alourdi la page.
