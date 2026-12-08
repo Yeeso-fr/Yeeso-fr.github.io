@@ -71,7 +71,7 @@ jobs:
         env:
           NODE_ENV: production
           PAGES_BASE_PATH: ${{ steps.setup_pages.outputs.base_path }}
-          PUBLIC_SITE_URL: "https://yeeso-fr.github.io/"
+          PUBLIC_SITE_URL: "https://yeeso.org/"
           DISALLOW_ROBOTS: "false"
           NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY: ${{ secrets.WEB3FORMS_ACCESS_KEY }}
 
