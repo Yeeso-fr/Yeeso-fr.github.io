@@ -120,7 +120,7 @@ Coverage of the layers holding the logic (`entities`, `usecases`, `infrastructur
 pnpm test:coverage
 ```
 
-Mutation tests (Stryker): checks that the unit tests catch bugs, not only run the code. Fails below a 70 % mutation score; also runs on demand in CI (`Mutation tests` workflow). The report is written to `reports/mutation/index.html`:
+Mutation tests (Stryker): checks that the unit tests catch bugs, not only run the code. Fails below a 75 % mutation score; also runs on demand in CI (`Mutation tests` workflow). The report is written to `reports/mutation/index.html`:
 
 ```bash
 pnpm test:mutation

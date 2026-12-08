@@ -123,4 +123,54 @@ describe("summarizeDescription first line and Markdown", () => {
       "Animé par @marie_dupont",
     );
   });
+
+  describe("event text details", () => {
+    it("only reads a tag at the very start, and trims both parts", () => {
+      expect(splitEventTitle("  [ lille ]   Atelier  ")).toEqual({
+        tag: "Lille",
+        title: "Atelier",
+      });
+      expect(splitEventTitle("Atelier [Lille] CV")).toEqual({
+        title: "Atelier [Lille] CV",
+      });
+      expect(splitEventTitle("  Atelier  ")).toEqual({ title: "Atelier" });
+    });
+
+    it("splits paragraphs on blank lines, even with spaces in them", () => {
+      expect(summarizeDescription("Premier.\n  \nSecond.")).toBe("Premier.");
+    });
+
+    it("removes heading and quote marks only at the start of a line", () => {
+      expect(summarizeDescription("## Titre\n> Citation C#")).toBe(
+        "Titre Citation C#",
+      );
+    });
+
+    it("returns nothing for an empty description", () => {
+      expect(summarizeDescription()).toBeUndefined();
+      expect(summarizeDescription("IT WOMEN TALKS")).toBeUndefined();
+    });
+
+    it("keeps a first line in lower case or without letters", () => {
+      expect(summarizeDescription("2027\n\nSuite")).toBe("2027");
+    });
+
+    it("recognizes « Public : non mixte » with any spacing or hyphen", () => {
+      expect(isMembersOnlyEvent("Public:non-mixte")).toBe(true);
+      expect(isMembersOnlyEvent("Public  :  non mixte")).toBe(true);
+      expect(isMembersOnlyEvent("Public : _non mixte_")).toBe(true);
+      expect(isMembersOnlyEvent("Public : mixte")).toBe(false);
+    });
+
+    it("keeps an event until the minute it ends", () => {
+      const endingNow = makeEvent({
+        id: "ending",
+        startsAt: "2026-12-07T21:00:00",
+        endsAt: "2026-12-07T22:30:00",
+      });
+      expect(
+        selectUpcomingEvents([endingNow], at("2026-12-07T22:30:00")),
+      ).toHaveLength(1);
+    });
+  });
 });

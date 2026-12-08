@@ -12,6 +12,9 @@ import {
 /** The articles "stored", as each test sets them. */
 let stored: Article[] = [];
 const {
+  getAllArticles,
+  getLastArticles,
+  getTotalArticlePages,
   getCategoryBySlug,
   getPaginatedArticles,
   getSuggestedArticle,
@@ -174,5 +177,56 @@ describe("categories", () => {
     expect(getUsedCategorySlugs()).toEqual(["nos-roles-modeles"]);
     stored = [];
     expect(getUsedCategorySlugs()).toEqual([]);
+  });
+});
+
+describe("article lists", () => {
+  const older = makeArticle({ slug: "ancien", publishedAt: "2025-01-01" });
+  const newer = makeArticle({ slug: "recent", publishedAt: "2026-06-01" });
+
+  beforeEach(() => {
+    stored = [older, newer];
+  });
+
+  it("gives every article, and the latest ones up to a limit", () => {
+    expect(getAllArticles()).toEqual([older, newer]);
+    expect(getLastArticles(1)).toEqual([newer]);
+  });
+
+  it("counts the pages of the list", () => {
+    expect(getTotalArticlePages()).toBe(1);
+    stored = Array.from({ length: 7 }, (_, index) =>
+      makeArticle({ slug: `article-${index}` }),
+    );
+    expect(getTotalArticlePages()).toBe(2);
+  });
+
+  it("suggests nothing when there is no article", () => {
+    stored = [];
+    expect(getSuggestedArticle("recent")).toBeUndefined();
+  });
+
+  it("finds no category page when the category has no article", () => {
+    stored = [];
+    expect(getCategoryBySlug("nos-roles-modeles")).toBeUndefined();
+  });
+});
+
+describe("getReadingTime, what counts as words", () => {
+  const words = (count: number) => Array(count).fill("mot").join(" ");
+
+  it("leaves out code blocks, HTML tags and images", () => {
+    const noise = [
+      "```",
+      words(400),
+      "```",
+      `<div class="${words(400)}">`,
+      `![${words(400)}](${words(400)})`,
+    ].join("\n");
+    expect(getReadingTime(`${words(200)}\n${noise}`)).toBe(1);
+  });
+
+  it("does not count the gaps left by removed syntax as words", () => {
+    expect(getReadingTime(`${"# - * > ".repeat(300)}${words(200)}`)).toBe(1);
   });
 });
