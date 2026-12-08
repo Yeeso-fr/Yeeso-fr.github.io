@@ -250,11 +250,7 @@ export const ContactForm = () => {
             autoComplete="email"
             value={email}
             aria-invalid={errors.email ? "true" : undefined}
-            aria-describedby={
-              errors.email
-                ? "contact-email-hint contact-email-error"
-                : "contact-email-hint"
-            }
+            aria-describedby={errors.email ? "contact-email-error" : undefined}
             onChange={(event) => {
               setEmail(event.target.value);
               if (errors.email) {
@@ -262,9 +258,6 @@ export const ContactForm = () => {
               }
             }}
           />
-          <p id="contact-email-hint" className="contact-form__hint">
-            Format attendu : vous@exemple.fr
-          </p>
           {errors.email && (
             <p
               id="contact-email-error"
