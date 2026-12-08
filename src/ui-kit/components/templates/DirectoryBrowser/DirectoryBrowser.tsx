@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ROLE_LABELS } from "@/entities/directory/directory";
+import { ROLE_LABELS } from "@/entities/directory/roles";
 import {
   BUREAU_AND_LEADERS,
   type DirectoryEntry,

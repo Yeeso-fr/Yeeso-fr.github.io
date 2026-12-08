@@ -1,7 +1,7 @@
 import { faLinkedin } from "@fortawesome/free-brands-svg-icons";
 import { faLocationDot, faXmark } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { forwardRef } from "react";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import {
   type DirectoryEntry,
@@ -23,7 +23,7 @@ const PlaceAndYear = ({
   const parts = [
     city && (
       <span key="city">
-        <FontAwesomeIcon icon={faLocationDot} aria-hidden /> {city}
+        <Icon icon={faLocationDot} /> {city}
       </span>
     ),
     since && <span key="since">Chez Yeeso depuis {since}</span>,
@@ -65,7 +65,7 @@ const ProfileContent = ({ entry }: { entry: DirectoryEntry }) => (
   <div className="directory-profile__content">
     <form method="dialog">
       <button type="submit" className="directory-profile__close">
-        <FontAwesomeIcon icon={faXmark} aria-hidden />
+        <Icon icon={faXmark} />
         <span className="sr-only">Fermer</span>
       </button>
     </form>
@@ -83,7 +83,7 @@ const ProfileContent = ({ entry }: { entry: DirectoryEntry }) => (
 
     {entry.linkedin && (
       <StyledLink href={entry.linkedin} bordered>
-        <FontAwesomeIcon icon={faLinkedin} aria-hidden />
+        <Icon icon={faLinkedin} />
         Voir le profil LinkedIn
       </StyledLink>
     )}

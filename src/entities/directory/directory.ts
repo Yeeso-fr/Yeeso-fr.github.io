@@ -1,37 +1,9 @@
 import { z } from "zod";
 import { DirectorySlugSchema, PublicPathSchema } from "../shared/values";
 
-export const PERSON_ROLES = ["bureau", "leader", "membre", "soutien"] as const;
-export const ORGANIZATION_ROLES = [
-  "mecene",
-  "mecene-competences",
-  "partenaire",
-  "sponsor",
-  "donateur",
-  "hote",
-] as const;
+import { type DirectoryRole, ORGANIZATION_ROLES, PERSON_ROLES } from "./roles";
 
-export type PersonRole = (typeof PERSON_ROLES)[number];
-export type OrganizationRole = (typeof ORGANIZATION_ROLES)[number];
-export type DirectoryRole = PersonRole | OrganizationRole;
-
-/**
- * Display labels, in pyramid order (highest first), as decided at the
- * 2 November 2026 meeting. The card shows the highest role only.
- */
-export const ROLE_LABELS: Record<DirectoryRole, string> = {
-  bureau: "Membre du Bureau",
-  leader: "Yeeso leader",
-  membre: "Membre",
-  soutien: "Soutien",
-  mecene: "Mécène",
-  "mecene-competences": "Mécène de compétences",
-  // TODO: name to be decided (companies buying Yeeso's services).
-  partenaire: "Partenaire",
-  sponsor: "Sponsor",
-  donateur: "Donateur",
-  hote: "Hôte de meetup",
-};
+export * from "./roles";
 
 const RoleEntrySchema = z.object({
   role: z.enum([...PERSON_ROLES, ...ORGANIZATION_ROLES]),

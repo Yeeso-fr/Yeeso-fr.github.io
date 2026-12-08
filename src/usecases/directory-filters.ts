@@ -3,15 +3,17 @@
  * to import from client components. Reading the profiles is in
  * `usecases/directory.ts`.
  */
+import type {
+  DirectoryEntry,
+  DirectoryKind,
+  RoleEntry,
+} from "@/entities/directory/directory";
 import {
-  type DirectoryEntry,
-  type DirectoryKind,
   type DirectoryRole,
   ORGANIZATION_ROLES,
   PERSON_ROLES,
   ROLE_LABELS,
-  type RoleEntry,
-} from "@/entities/directory/directory";
+} from "@/entities/directory/roles";
 
 export type { DirectoryEntry, DirectoryKind, DirectoryRole };
 
