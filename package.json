@@ -36,11 +36,9 @@
     "check:audit": "pnpm audit --prod --audit-level=high"
   },
   "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-regular-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "@fortawesome/react-fontawesome": "^3.5.0",
     "@next/mdx": "^16.5.1",
     "@shikijs/rehype": "^4.6.1",
     "@syenchuk/remark-abbr": "^1.0.1",
@@ -67,6 +65,8 @@
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "2.5.1",
     "@chromatic-com/storybook": "^5.6.1",
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/react-fontawesome": "^3.5.0",
     "@playwright/test": "^1.65.2",
     "@storybook/addon-a11y": "^11.0.3",
     "@storybook/addon-docs": "^11.0.3",

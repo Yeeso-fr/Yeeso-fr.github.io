@@ -1,7 +1,7 @@
 import { faLinkedin } from "@fortawesome/free-brands-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { BOOK_ENDORSEMENT } from "@/config/book-endorsement";
 import { basePath } from "@/config/site";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./BookEndorsementSection.css";
 
@@ -45,7 +45,7 @@ export const BookEndorsementSection = () => {
               iconOnly
               ariaLabel="Voir le profil LinkedIn d'Élisabeth Moreno"
             >
-              <FontAwesomeIcon icon={faLinkedin} aria-hidden />
+              <Icon icon={faLinkedin} />
             </StyledLink>
           </figcaption>
         </figure>

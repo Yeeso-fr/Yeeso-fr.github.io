@@ -1,6 +1,6 @@
 import { faMicrophoneLines } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { PARTNERSHIP_EMAIL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { OfferBlock } from "@/ui-kit/components/molecules/OfferBlock/OfferBlock";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { Tabs } from "@/ui-kit/components/molecules/Tabs/Tabs";
@@ -17,8 +17,8 @@ export const CompanyConferencesSection = () => {
         <span className="section-eyebrow">Conférences</span>
         <h2 className="company-conferences-section__title">Inspirer</h2>
         <p className="company-conferences-section__lead">
-          <FontAwesomeIcon icon={faMicrophoneLines} aria-hidden /> Des prises de
-          parole engagées pour faire bouger les lignes dans votre entreprise.
+          <Icon icon={faMicrophoneLines} /> Des prises de parole engagées pour
+          faire bouger les lignes dans votre entreprise.
         </p>
 
         <Tabs

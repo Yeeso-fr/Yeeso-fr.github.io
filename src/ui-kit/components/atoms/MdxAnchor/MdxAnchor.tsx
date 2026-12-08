@@ -1,4 +1,3 @@
-import type { IconProp } from "@fortawesome/fontawesome-svg-core";
 import {
   faBluesky,
   faCodepen,
@@ -9,6 +8,7 @@ import {
   faMastodon,
   faMedium,
 } from "@fortawesome/free-brands-svg-icons";
+import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import {
   faArrowRightLong,
   faCheck,
@@ -18,14 +18,14 @@ import {
   faMagnifyingGlass,
   faPlay,
 } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type React from "react";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 
 // Curated subset actually used across the site, keyed by name for the MDX
 // `?icon=` param. Avoid `import * as` from FontAwesome packages here: it
 // pulls the full 1000+/500+ icon set into every page's bundle.
-const allIcons: Record<string, IconProp> = {
+const allIcons: Record<string, IconDefinition> = {
   faArrowRightLong,
   faBluesky,
   faCheck,
@@ -53,7 +53,7 @@ function iconFrom(name: string | null): React.ReactNode {
     ? name
     : `fa${name.charAt(0).toUpperCase()}${name.slice(1)}`;
   const icon = allIcons[faName];
-  return icon && <FontAwesomeIcon icon={icon} />;
+  return icon && <Icon icon={icon} />;
 }
 
 /**

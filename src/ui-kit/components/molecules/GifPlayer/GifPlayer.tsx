@@ -1,9 +1,9 @@
 "use client";
 
 import { faPause, faPlay } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type React from "react";
 import { useEffect, useState } from "react";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import "./GifPlayer.css";
 
 type GifPlayerProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src"> & {
@@ -60,7 +60,7 @@ const PlayToggle = ({
   onToggle: () => void;
 }) => (
   <button type="button" className="gif-player__toggle" onClick={onToggle}>
-    <FontAwesomeIcon icon={isPlaying ? faPause : faPlay} aria-hidden />
+    <Icon icon={isPlaying ? faPause : faPlay} />
     <span className="sr-only">
       {isPlaying ? "Mettre le GIF animé en pause" : "Lire le GIF animé"}
     </span>

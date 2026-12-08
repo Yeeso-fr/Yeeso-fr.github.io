@@ -11,7 +11,7 @@ import { playAudit } from "playwright-lighthouse";
 const ecoindexConfig = ecoindexConfigJson as unknown as Config;
 
 // Requires a production build: run `pnpm build && pnpm start` before this suite.
-const baseUrl = "http://localhost:3000";
+const baseUrl = process.env.LIGHTHOUSE_BASE_URL ?? "http://localhost:3000";
 const reportDir = "lighthouse-report";
 
 const thresholds = {

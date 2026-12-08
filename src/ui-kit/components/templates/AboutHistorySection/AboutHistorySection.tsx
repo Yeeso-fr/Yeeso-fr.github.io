@@ -1,7 +1,7 @@
 import { faArrowRightLong } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { basePath } from "@/config/site";
 import { LINKEDIN_URL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./AboutHistorySection.css";
 
@@ -94,7 +94,7 @@ export const AboutHistorySection = () => {
                 l'annuaire 2024 « Le top 100 acteurs du numérique ».
               </p>
               <StyledLink href={LINKEDIN_URL} filled={true}>
-                Suivre sur LinkedIn <FontAwesomeIcon icon={faArrowRightLong} />
+                Suivre sur LinkedIn <Icon icon={faArrowRightLong} />
               </StyledLink>
             </div>
           </div>

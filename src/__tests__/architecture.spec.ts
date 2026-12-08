@@ -156,17 +156,23 @@ function resolveInternal(from: string, specifier: string) {
 const isClientModule = (file: string) =>
   /^\s*["']use client["']/.test(readFileSync(file, "utf8"));
 
-/** Full Zod weighs ~380 KB in the browser; zod/mini validates the same
- *  for a fraction of it. Only server code may use full Zod. */
-const isFullZod = (specifier: string) =>
+/**
+ * Packages too heavy for the browser, with their light replacement:
+ * full Zod (~380 KB; use zod/mini) and the Font Awesome runtime (~90 KB;
+ * use the Icon component). Server code may use them.
+ */
+const isHeavyForBrowser = (specifier: string) =>
   specifier === "zod" ||
-  (specifier.startsWith("zod/") && specifier !== "zod/mini");
+  (specifier.startsWith("zod/") && specifier !== "zod/mini") ||
+  specifier.startsWith("@fortawesome/fontawesome-svg-core") ||
+  specifier.startsWith("@fortawesome/react-fontawesome");
 
 /**
- * Import chains from a "use client" module to full Zod, following the
- * code each module brings into the browser (type-only imports excluded).
+ * Import chains from a "use client" module to a package too heavy for the
+ * browser, following the code each module brings there (type-only imports
+ * excluded).
  */
-function clientChainsToFullZod(entry: string): string[] {
+function clientChainsToHeavyPackages(entry: string): string[] {
   const seen = new Set<string>();
   const walk = (file: string, chain: string[]): string[] => {
     if (seen.has(file)) return [];
@@ -175,7 +181,9 @@ function clientChainsToFullZod(entry: string): string[] {
     return extractImports(file, readFileSync(file, "utf8"), {
       runtimeOnly: true,
     }).flatMap((specifier) => {
-      if (isFullZod(specifier)) return [[...here, specifier].join(" → ")];
+      if (isHeavyForBrowser(specifier)) {
+        return [[...here, specifier].join(" → ")];
+      }
       const next = resolveInternal(file, specifier);
       return next ? walk(next, here) : [];
     });
@@ -206,12 +214,12 @@ describe.each(LAYERS)("%s layer", (layer) => {
 });
 
 describe("browser code", () => {
-  it("never loads full Zod (zod/mini only)", () => {
+  it("never loads full Zod nor the Font Awesome runtime", () => {
     const clientModules = LAYERS.flatMap((layer) =>
       sourceFiles(join(SRC, layer)),
     ).filter(isClientModule);
     expect(clientModules.length).toBeGreaterThan(0);
-    expect(clientModules.flatMap(clientChainsToFullZod)).toEqual([]);
+    expect(clientModules.flatMap(clientChainsToHeavyPackages)).toEqual([]);
   });
 
   it("ignores type-only imports, which bring no code", () => {

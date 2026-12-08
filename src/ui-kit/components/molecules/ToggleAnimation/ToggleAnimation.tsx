@@ -1,8 +1,8 @@
 "use client";
 
 import { faPause, faPlay } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useState } from "react";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import "./ToggleAnimation.css";
 
 /** Pauses or plays the site's animations, and remembers the choice. */
@@ -37,7 +37,7 @@ export const ToggleAnimation = () => {
       className="animation-toggle icon-toggle-button"
       onClick={() => setIsPlaying((prev) => !prev)}
     >
-      <FontAwesomeIcon icon={isPlaying ? faPause : faPlay} aria-hidden />
+      <Icon icon={isPlaying ? faPause : faPlay} />
       <span className="sr-only" aria-live="polite">
         {isPlaying ? "Mettre les animations en pause" : "Lire les animations"}
       </span>

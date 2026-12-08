@@ -1,6 +1,6 @@
 import { faChartLine } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { PARTNERSHIP_EMAIL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { OfferBlock } from "@/ui-kit/components/molecules/OfferBlock/OfferBlock";
 import { Tabs } from "@/ui-kit/components/molecules/Tabs/Tabs";
 import "./ConsultingSection.css";
@@ -12,8 +12,8 @@ export const ConsultingSection = () => {
         <span className="section-eyebrow">Conseil & accompagnement</span>
         <h2 className="consulting-section__title">Transformer les pratiques</h2>
         <p className="consulting-section__lead">
-          <FontAwesomeIcon icon={faChartLine} aria-hidden /> Passez de
-          l'engagement aux actions concrètes, accompagné·e par Yeeso.
+          <Icon icon={faChartLine} /> Passez de l'engagement aux actions
+          concrètes, accompagné·e par Yeeso.
         </p>
 
         <Tabs

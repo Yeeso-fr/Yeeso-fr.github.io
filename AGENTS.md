@@ -26,7 +26,7 @@ config/         ← Static, environment-independent constants; no imports from a
 
 These rules are enforced by `src/__tests__/architecture.spec.ts`, an allowlist per layer: any import of a layer that is not listed there fails the test.
 
-Code that reaches the browser (a `"use client"` module and everything it imports, type-only imports excepted) validates with `zod/mini`, never full `zod`, which weighs about 380 KB there. The same test follows those imports and fails with the chain that leads to `zod`. CI also fails when a page of the export loads more than 800 KB of JavaScript (`pnpm check:bundle`, after `pnpm build`).
+Code that reaches the browser (a `"use client"` module and everything it imports, type-only imports excepted) validates with `zod/mini`, never full `zod` (about 380 KB there), and draws icons with `ui-kit/components/atoms/Icon`, never `FontAwesomeIcon` (whose runtime weighs about 90 KB). The architecture test follows those imports and fails with the chain that leads to the heavy package. CI also fails when a page of the export loads more than 600 KB of JavaScript (`pnpm check:bundle`, after `pnpm build`).
 
 `pnpm build` adds a Content-Security-Policy `<meta>` to every exported page (`scripts/add-csp.mjs`): inline scripts are allowed by hash, external origins by name. A new third-party script, iframe or API must have its origin added there; `pnpm test:csp` (built site served on port 3000) fails with the blocked URL otherwise.
 

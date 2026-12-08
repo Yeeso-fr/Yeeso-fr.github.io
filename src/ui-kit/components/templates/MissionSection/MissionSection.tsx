@@ -1,11 +1,11 @@
 import { faHeart, faStar, faUsers } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { basePath } from "@/config/site";
 import {
   DIVERSITES_ET_ENTREPRISES_URL,
   FEMMES_NUMERIQUE_URL,
   RONALPIA_URL,
 } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./MissionSection.css";
 
@@ -73,11 +73,7 @@ export const MissionSection = () => {
               key={pillar.title}
               className={`mission-card ${pillar.modifier}`}
             >
-              <FontAwesomeIcon
-                icon={pillar.icon}
-                className="mission-card__icon"
-                aria-hidden
-              />
+              <Icon icon={pillar.icon} className="mission-card__icon" />
               <h3 className="mission-card__title">{pillar.title}</h3>
               <p className="mission-card__description">{pillar.description}</p>
             </div>

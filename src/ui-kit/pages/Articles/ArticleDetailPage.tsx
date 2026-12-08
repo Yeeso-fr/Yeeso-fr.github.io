@@ -2,7 +2,6 @@ import {
   faArrowLeftLong,
   faArrowRightLong,
 } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 import { withBasePath } from "@/config/site";
@@ -11,6 +10,7 @@ import type { Author } from "@/entities/authors/authors";
 import { ArticleContent } from "@/ui-kit/articles/ArticleContent/ArticleContent";
 import { AuthorCardContent } from "@/ui-kit/articles/AuthorCard/AuthorCardContent";
 import { AuthorCreditLink } from "@/ui-kit/components/atoms/AuthorCreditLink/AuthorCreditLink";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { slugifyCategory } from "@/usecases/articles";
 import type { AuthorCredit } from "@/usecases/authors";
@@ -81,7 +81,7 @@ const SuggestedArticleLink = ({
     {suggestion.isLatest
       ? "Lire le dernier article"
       : "Lire l'article précédent"}
-    <FontAwesomeIcon icon={faArrowRightLong} aria-hidden />
+    <Icon icon={faArrowRightLong} />
   </StyledLink>
 );
 
@@ -137,7 +137,7 @@ export const ArticleDetailPage = ({
         aria-label="Continuer la lecture"
       >
         <StyledLink href="/articles" bordered prefetch={false}>
-          <FontAwesomeIcon icon={faArrowLeftLong} aria-hidden />
+          <Icon icon={faArrowLeftLong} />
           Retour à la liste des articles
         </StyledLink>
         {suggestedArticle && (

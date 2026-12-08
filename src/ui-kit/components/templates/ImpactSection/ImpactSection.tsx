@@ -6,9 +6,9 @@ import {
   faMicrophoneLines,
   faPeopleGroup,
 } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ANTENNA_COUNT } from "@/config/antenna-leaders";
 import { BOOK_URL, LINKEDIN_URL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./ImpactSection.css";
 
@@ -86,7 +86,7 @@ export const ImpactSection = () => {
               key={stat.label}
             >
               <span className="impact-stat-card__icon-chip" aria-hidden="true">
-                <FontAwesomeIcon icon={stat.icon} />
+                <Icon icon={stat.icon} />
               </span>
               <span className="impact-stat-card__value">
                 {"href" in stat ? (
@@ -117,11 +117,7 @@ export const ImpactSection = () => {
               key={pillar.title}
               className={`impact-card ${pillar.modifier}`}
             >
-              <FontAwesomeIcon
-                icon={pillar.icon}
-                className="impact-card__icon"
-                aria-hidden
-              />
+              <Icon icon={pillar.icon} className="impact-card__icon" />
               <h3 className="impact-card__title">{pillar.title}</h3>
               <p className="impact-card__value">{pillar.value}</p>
               <p className="impact-card__description">{pillar.description}</p>

@@ -1,5 +1,5 @@
 import { faArrowRightLong } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./HistorySection.css";
 
@@ -38,8 +38,7 @@ export const HistorySection = () => {
               sociale, ni couleur de peau. »
             </p>
             <StyledLink href="/a-propos#histoire" filled={true}>
-              Découvrir toute son histoire{" "}
-              <FontAwesomeIcon icon={faArrowRightLong} />
+              Découvrir toute son histoire <Icon icon={faArrowRightLong} />
             </StyledLink>
           </div>
         </div>

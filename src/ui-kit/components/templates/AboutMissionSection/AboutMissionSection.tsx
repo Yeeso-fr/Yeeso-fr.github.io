@@ -3,7 +3,7 @@ import {
   faCircleCheck,
   faFlag,
 } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import "./AboutMissionSection.css";
 
 const VALUES = [
@@ -71,11 +71,7 @@ export const AboutMissionSection = () => {
               className={`about-value-card ${value.modifier}`}
             >
               <div className="about-value-card__header">
-                <FontAwesomeIcon
-                  icon={value.icon}
-                  className="about-value-card__icon"
-                  aria-hidden
-                />
+                <Icon icon={value.icon} className="about-value-card__icon" />
                 <h3 className="about-value-card__title">{value.title}</h3>
               </div>
               <p className="about-value-card__description">

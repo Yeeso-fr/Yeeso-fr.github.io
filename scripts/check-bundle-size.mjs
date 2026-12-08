@@ -1,14 +1,15 @@
 // Fails when a page of the static export loads more JavaScript than the
 // budget. Run after `pnpm build`: `pnpm check:bundle`.
 //
-// Counts the uncompressed size of every script a page references, the way
-// the browser has to parse it. Raise the budget only on purpose, after
+// Counts the uncompressed size of every script a modern browser loads for
+// the page, the way it has to parse it. `noModule` scripts (polyfills for
+// old browsers) are left out: modern browsers never download them. Raise the budget only on purpose, after
 // checking what made the page heavier (see docs/maintenance.md).
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative } from "node:path";
 
 const OUT_DIR = "out";
-const BUDGET_KB = 800;
+const BUDGET_KB = 600;
 
 async function htmlFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -34,9 +35,14 @@ async function sizeOf(src) {
 async function pageWeight(file) {
   const html = await readFile(file, "utf8");
   const scripts = new Set(
-    [...html.matchAll(/src="([^"]*\/_next\/static\/[^"]*\.js)"/g)].map(
-      ([, src]) => src,
-    ),
+    [...html.matchAll(/<script\b([^>]*)>/g)]
+      .map(([, attributes]) => attributes)
+      .filter((attributes) => !/\bnoModule\b/i.test(attributes))
+      .flatMap(
+        (attributes) =>
+          attributes.match(/src="([^"]*\/_next\/static\/[^"]*\.js)"/)?.[1] ??
+          [],
+      ),
   );
   const bytes = await Promise.all([...scripts].map(sizeOf));
   return bytes.reduce((sum, size) => sum + size, 0) / 1024;

@@ -4,8 +4,8 @@ import {
   faMicrophoneLines,
   faUserGroup,
 } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { CONTACT_EMAIL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./NetworkFormatsSection.css";
 
@@ -60,11 +60,7 @@ export const NetworkFormatsSection = () => {
               className={`network-format-card ${format.modifier}`}
               key={format.title}
             >
-              <FontAwesomeIcon
-                icon={format.icon}
-                className="network-format-card__icon"
-                aria-hidden
-              />
+              <Icon icon={format.icon} className="network-format-card__icon" />
               <h3 className="network-format-card__title">{format.title}</h3>
               <p className="network-format-card__description">
                 {format.description}
