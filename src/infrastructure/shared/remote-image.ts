@@ -28,9 +28,10 @@ const EXTENSIONS: Record<string, string> = {
 export async function storeRemoteImage(
   urls: string | string[],
   baseName: string,
+  dir = GENERATED_DIR,
 ): Promise<string | undefined> {
   const existing = Object.values(EXTENSIONS).find((ext) =>
-    existsSync(join(GENERATED_DIR, `${baseName}.${ext}`)),
+    existsSync(join(dir, `${baseName}.${ext}`)),
   );
   if (existing) return `/generated/${baseName}.${existing}`;
 
@@ -42,10 +43,10 @@ export async function storeRemoteImage(
       // A CDN may answer 200 with an HTML challenge page: keep images only.
       const ext = EXTENSIONS[response.headers.get("content-type") ?? ""];
       if (!response.ok || !ext) continue;
-      await mkdir(GENERATED_DIR, { recursive: true });
+      await mkdir(dir, { recursive: true });
       const fileName = `${baseName}.${ext}`;
       await writeFile(
-        join(GENERATED_DIR, fileName),
+        join(dir, fileName),
         Buffer.from(await response.arrayBuffer()),
       );
       return `/generated/${fileName}`;
