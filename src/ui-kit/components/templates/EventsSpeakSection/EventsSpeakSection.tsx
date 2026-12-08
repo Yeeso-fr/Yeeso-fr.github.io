@@ -2,11 +2,11 @@ import {
   faChalkboardUser,
   faMicrophoneLines,
 } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   CONFERENCE_HALL_URL,
   MASTERCLASS_PROPOSAL_URL,
 } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./EventsSpeakSection.css";
 
@@ -30,10 +30,9 @@ export const EventsSpeakSection = () => {
 
         <div className="events-speak-section__cards">
           <article className="events-speak-card events-speak-card--purple">
-            <FontAwesomeIcon
+            <Icon
               icon={faMicrophoneLines}
               className="events-speak-card__icon"
-              aria-hidden
             />
             <h3 className="events-speak-card__title">Devenir speakeuse</h3>
             <p className="events-speak-card__description">
@@ -46,11 +45,7 @@ export const EventsSpeakSection = () => {
           </article>
 
           <article className="events-speak-card events-speak-card--green">
-            <FontAwesomeIcon
-              icon={faChalkboardUser}
-              className="events-speak-card__icon"
-              aria-hidden
-            />
+            <Icon icon={faChalkboardUser} className="events-speak-card__icon" />
             <h3 className="events-speak-card__title">
               Proposer une masterclass
             </h3>

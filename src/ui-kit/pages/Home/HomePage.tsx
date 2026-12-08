@@ -1,8 +1,8 @@
 import { faArrowRightLong } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { Article } from "@/entities/articles/articles";
 import type { Author } from "@/entities/authors/authors";
 import { LastArticlesList } from "@/ui-kit/articles/LastArticlesList/LastArticlesList";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { BookSection } from "@/ui-kit/components/templates/BookSection/BookSection";
 import { ContextSection } from "@/ui-kit/components/templates/ContextSection/ContextSection";
@@ -40,7 +40,7 @@ export const HomePage = ({ articles, authors }: HomePageProps) => {
             <footer>
               <StyledLink href={"/articles"} bordered={true}>
                 Tous les articles
-                <FontAwesomeIcon icon={faArrowRightLong} />
+                <Icon icon={faArrowRightLong} />
               </StyledLink>
             </footer>
           </div>

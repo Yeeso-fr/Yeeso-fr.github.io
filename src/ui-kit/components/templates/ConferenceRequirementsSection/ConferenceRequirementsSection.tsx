@@ -1,6 +1,6 @@
 import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { PARTNERSHIP_EMAIL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./ConferenceRequirementsSection.css";
 
@@ -36,7 +36,7 @@ export const ConferenceRequirementsSection = () => {
         <ul className="conference-requirements-section__list">
           {REQUIREMENTS.map((requirement) => (
             <li key={requirement}>
-              <FontAwesomeIcon icon={faAngleRight} aria-hidden />
+              <Icon icon={faAngleRight} />
               {requirement}
             </li>
           ))}

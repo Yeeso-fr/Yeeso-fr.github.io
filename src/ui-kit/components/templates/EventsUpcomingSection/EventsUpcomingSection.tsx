@@ -4,11 +4,11 @@ import {
   faLocationDot,
   faVideo,
 } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 import { basePath } from "@/config/site";
 import { MEETUP_URL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { Badge } from "@/ui-kit/components/molecules/Badge/Badge";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import type { UpcomingEvent } from "@/usecases/events";
@@ -24,7 +24,7 @@ const MEMBERS_ONLY_LABEL =
  */
 const MembersOnlyMarker = () => (
   <span className="members-only-marker" aria-hidden="true">
-    <FontAwesomeIcon icon={faHeart} />
+    <Icon icon={faHeart} />
   </span>
 );
 
@@ -49,7 +49,7 @@ const EventPlace = ({ event }: { event: UpcomingEvent }) => {
   if (event.isOnline) {
     return (
       <p className="event-card__place">
-        <FontAwesomeIcon icon={faVideo} aria-hidden />
+        <Icon icon={faVideo} />
         En ligne
       </p>
     );
@@ -58,7 +58,7 @@ const EventPlace = ({ event }: { event: UpcomingEvent }) => {
   if (!place) return null;
   return (
     <p className="event-card__place">
-      <FontAwesomeIcon icon={faLocationDot} aria-hidden />
+      <Icon icon={faLocationDot} />
       {place}
     </p>
   );
@@ -105,7 +105,7 @@ const RegisterLink = ({ event }: { event: UpcomingEvent }) => (
       event.isMembersOnly ? ` (${MEMBERS_ONLY_LABEL})` : ""
     }`}
   >
-    {event.isMembersOnly && <FontAwesomeIcon icon={faHeart} aria-hidden />}
+    {event.isMembersOnly && <Icon icon={faHeart} />}
     S'inscrire
   </StyledLink>
 );
@@ -177,8 +177,7 @@ export const EventsUpcomingSection = ({
 
         <footer>
           <StyledLink href={MEETUP_URL} filled brandColor="mint">
-            Voir tous nos événements sur Meetup{" "}
-            <FontAwesomeIcon icon={faArrowRightLong} aria-hidden />
+            Voir tous nos événements sur Meetup <Icon icon={faArrowRightLong} />
           </StyledLink>
         </footer>
       </div>

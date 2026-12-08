@@ -1,6 +1,6 @@
 import { faArrowRightLong } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { YOUTUBE_REPLAYS_URL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import type { VideoWithThumbnail } from "@/usecases/events";
 import { ReplayGallery } from "./ReplayGallery";
@@ -31,8 +31,7 @@ export const EventsReplaySection = ({ replays }: EventsReplaySectionProps) => {
 
         <footer>
           <StyledLink href={YOUTUBE_REPLAYS_URL} filled brandColor="mint">
-            Voir tous nos replays{" "}
-            <FontAwesomeIcon icon={faArrowRightLong} aria-hidden />
+            Voir tous nos replays <Icon icon={faArrowRightLong} />
           </StyledLink>
         </footer>
       </div>

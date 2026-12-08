@@ -1,5 +1,5 @@
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { FAQ_ITEMS } from "./faq-items";
 import "./FaqSection.css";
 
@@ -20,11 +20,7 @@ export const FaqSection = () => {
             <details className="faq-item" key={item.question}>
               <summary className="faq-item__summary">
                 <span>{item.question}</span>
-                <FontAwesomeIcon
-                  icon={faChevronDown}
-                  aria-hidden
-                  className="faq-item__chevron"
-                />
+                <Icon icon={faChevronDown} className="faq-item__chevron" />
               </summary>
               <div className="faq-item__answer">{item.answer}</div>
             </details>

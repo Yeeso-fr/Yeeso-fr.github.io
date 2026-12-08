@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
@@ -47,14 +47,19 @@ const LAYERS = Object.keys(RULES) as Layer[];
  * line or several) and dynamic `import()` calls. Parsed with the TypeScript
  * compiler rather than a regex, which missed multi-line imports.
  */
-function extractImports(fileName: string, source: string): string[] {
+function extractImports(
+  fileName: string,
+  source: string,
+  { runtimeOnly = false } = {},
+): string[] {
   const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest);
   const specifiers: string[] = [];
   const visit = (node: ts.Node) => {
     if (
       (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
       node.moduleSpecifier &&
-      ts.isStringLiteral(node.moduleSpecifier)
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      !(runtimeOnly && isTypeOnly(node))
     ) {
       specifiers.push(node.moduleSpecifier.text);
     }
@@ -70,6 +75,23 @@ function extractImports(fileName: string, source: string): string[] {
   };
   visit(file);
   return specifiers;
+}
+
+/** `import type …`, `export type …`, or only `type` names: erased from
+ *  the JavaScript, so they bring no code with them. */
+function isTypeOnly(node: ts.ImportDeclaration | ts.ExportDeclaration) {
+  if (ts.isExportDeclaration(node)) return node.isTypeOnly;
+  const clause = node.importClause;
+  if (!clause) return false;
+  if (clause.isTypeOnly) return true;
+  const bindings = clause.namedBindings;
+  return (
+    !clause.name &&
+    bindings !== undefined &&
+    ts.isNamedImports(bindings) &&
+    bindings.elements.length > 0 &&
+    bindings.elements.every((element) => element.isTypeOnly)
+  );
 }
 
 function sourceFiles(dir: string): string[] {
@@ -118,6 +140,57 @@ function violations(layer: Layer) {
   );
 }
 
+/** Source file an internal specifier points to, undefined for a package. */
+function resolveInternal(from: string, specifier: string) {
+  const base = specifier.startsWith("@/")
+    ? join(SRC, specifier.slice(2))
+    : specifier.startsWith(".")
+      ? resolve(dirname(from), specifier)
+      : undefined;
+  if (!base) return undefined;
+  return ["", ".ts", ".tsx", "/index.ts", "/index.tsx"]
+    .map((suffix) => base + suffix)
+    .find((path) => extname(path) !== "" && existsSync(path));
+}
+
+const isClientModule = (file: string) =>
+  /^\s*["']use client["']/.test(readFileSync(file, "utf8"));
+
+/**
+ * Packages too heavy for the browser, with their light replacement:
+ * full Zod (~380 KB; use zod/mini) and the Font Awesome runtime (~90 KB;
+ * use the Icon component). Server code may use them.
+ */
+const isHeavyForBrowser = (specifier: string) =>
+  specifier === "zod" ||
+  (specifier.startsWith("zod/") && specifier !== "zod/mini") ||
+  specifier.startsWith("@fortawesome/fontawesome-svg-core") ||
+  specifier.startsWith("@fortawesome/react-fontawesome");
+
+/**
+ * Import chains from a "use client" module to a package too heavy for the
+ * browser, following the code each module brings there (type-only imports
+ * excluded).
+ */
+function clientChainsToHeavyPackages(entry: string): string[] {
+  const seen = new Set<string>();
+  const walk = (file: string, chain: string[]): string[] => {
+    if (seen.has(file)) return [];
+    seen.add(file);
+    const here = [...chain, relative(SRC, file)];
+    return extractImports(file, readFileSync(file, "utf8"), {
+      runtimeOnly: true,
+    }).flatMap((specifier) => {
+      if (isHeavyForBrowser(specifier)) {
+        return [[...here, specifier].join(" → ")];
+      }
+      const next = resolveInternal(file, specifier);
+      return next ? walk(next, here) : [];
+    });
+  };
+  return walk(entry, []);
+}
+
 describe("extractImports", () => {
   it("reads imports written on several lines", () => {
     const source = `import {\n  a,\n  b,\n} from "@/infrastructure/x";\nexport { c } from "./y";`;
@@ -137,5 +210,22 @@ describe("extractImports", () => {
 describe.each(LAYERS)("%s layer", (layer) => {
   it("only imports the layers and packages it is allowed to", () => {
     expect(violations(layer)).toEqual([]);
+  });
+});
+
+describe("browser code", () => {
+  it("never loads full Zod nor the Font Awesome runtime", () => {
+    const clientModules = LAYERS.flatMap((layer) =>
+      sourceFiles(join(SRC, layer)),
+    ).filter(isClientModule);
+    expect(clientModules.length).toBeGreaterThan(0);
+    expect(clientModules.flatMap(clientChainsToHeavyPackages)).toEqual([]);
+  });
+
+  it("ignores type-only imports, which bring no code", () => {
+    const source = `import type { A } from "zod";\nimport { type B } from "./b";\nimport { c } from "./c";`;
+    expect(extractImports("file.ts", source, { runtimeOnly: true })).toEqual([
+      "./c",
+    ]);
   });
 });

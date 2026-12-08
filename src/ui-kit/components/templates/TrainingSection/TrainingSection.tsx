@@ -1,6 +1,6 @@
 import { faGraduationCap } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { PARTNERSHIP_EMAIL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { OfferBlock } from "@/ui-kit/components/molecules/OfferBlock/OfferBlock";
 import { Tabs } from "@/ui-kit/components/molecules/Tabs/Tabs";
 import "./TrainingSection.css";
@@ -12,8 +12,8 @@ export const TrainingSection = () => {
         <span className="section-eyebrow">Formations</span>
         <h2 className="training-section__title">Faire grandir les équipes</h2>
         <p className="training-section__lead">
-          <FontAwesomeIcon icon={faGraduationCap} aria-hidden /> Des formats
-          courts pour sensibiliser et outiller vos équipes, animés par Yeeso.
+          <Icon icon={faGraduationCap} /> Des formats courts pour sensibiliser
+          et outiller vos équipes, animés par Yeeso.
         </p>
 
         <Tabs

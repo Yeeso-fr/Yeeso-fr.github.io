@@ -1,6 +1,6 @@
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { HELLOASSO_URL, MEMBERSHIP_URL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./JoinConvictionSection.css";
 
@@ -35,7 +35,7 @@ export const JoinConvictionSection = () => {
         <ul className="join-conviction-section__list">
           {POINTS.map((point) => (
             <li key={point}>
-              <FontAwesomeIcon icon={faCheck} aria-hidden />
+              <Icon icon={faCheck} />
               {point}
             </li>
           ))}

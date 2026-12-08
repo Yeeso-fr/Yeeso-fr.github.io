@@ -1,7 +1,7 @@
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { basePath } from "@/config/site";
 import { PARTNERSHIP_EMAIL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./ConferenceBenefitsSection.css";
 
@@ -28,7 +28,7 @@ export const ConferenceBenefitsSection = () => {
           <ul className="conference-benefits-section__list">
             {NEEDS.map((need) => (
               <li key={need}>
-                <FontAwesomeIcon icon={faCheck} aria-hidden />
+                <Icon icon={faCheck} />
                 {need}
               </li>
             ))}

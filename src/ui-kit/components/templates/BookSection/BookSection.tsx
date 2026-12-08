@@ -1,6 +1,6 @@
 import { faBook } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { basePath } from "@/config/site";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { BookPurchaseLinks } from "@/ui-kit/components/molecules/BookPurchaseLinks/BookPurchaseLinks";
 import "./BookSection.css";
 
@@ -18,7 +18,7 @@ export const BookSection = () => {
           />
           <div className="book-section__content">
             <h2 className="book-section__title">
-              <FontAwesomeIcon icon={faBook} aria-hidden />
+              <Icon icon={faBook} />
               Notre livre « Yeeso »
             </h2>
             <p>

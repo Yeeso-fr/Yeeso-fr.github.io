@@ -1,6 +1,6 @@
 import { faLinkedin } from "@fortawesome/free-brands-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { BUREAU, SQUAD_LEADERS } from "@/config/team";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./AboutTeamSection.css";
 
@@ -34,7 +34,7 @@ export const AboutTeamSection = () => {
                 ariaLabel={`Voir le profil LinkedIn de ${member.name}`}
                 className="about-team-card__linkedin"
               >
-                <FontAwesomeIcon icon={faLinkedin} aria-hidden />
+                <Icon icon={faLinkedin} />
               </StyledLink>
             </li>
           ))}

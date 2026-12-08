@@ -1,8 +1,8 @@
 "use client";
 
 import { faFont } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import "./ToggleFont.css";
 
 type FontChoice = "default" | "opendyslexic" | "luciole";
@@ -88,7 +88,7 @@ export const ToggleFont = () => {
         aria-controls="font-toggle-panel"
         onClick={() => setIsOpen((prev) => !prev)}
       >
-        <FontAwesomeIcon icon={faFont} aria-hidden />
+        <Icon icon={faFont} />
         <span className="sr-only">Choisir une police de lecture</span>
       </button>
       <fieldset

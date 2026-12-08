@@ -1,7 +1,7 @@
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { basePath } from "@/config/site";
 import { MEETUP_URL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./NetworkSection.css";
 
@@ -37,7 +37,7 @@ export const NetworkSection = () => {
           <ul className="network-section__list">
             {NETWORK_POINTS.map((point) => (
               <li className="network-section__item" key={point}>
-                <FontAwesomeIcon icon={faCheck} aria-hidden />
+                <Icon icon={faCheck} />
                 {point}
               </li>
             ))}

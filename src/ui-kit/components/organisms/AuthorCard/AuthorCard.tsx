@@ -1,4 +1,3 @@
-import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import {
   faBluesky,
   faCodepen,
@@ -8,10 +7,11 @@ import {
   faMastodon,
   faMedium,
 } from "@fortawesome/free-brands-svg-icons";
+import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { faArrowRightLong, faGlobe } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { Avatar } from "@/ui-kit/components/atoms/Avatar/Avatar";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./AuthorCard.css";
 import type React from "react";
@@ -81,7 +81,7 @@ const SocialLinks = ({ author }: { author: AuthorCardData }) => (
         <StyledLink
           href={href}
           iconOnly
-          icon={<FontAwesomeIcon icon={icon} aria-hidden />}
+          icon={<Icon icon={icon} />}
           ariaLabel={`Voir ${label} de ${author.name}`}
           target="_blank"
         />
@@ -139,7 +139,7 @@ const FullAuthorCard = ({
 
     <div className="author-card__footer">
       <StyledLink href={`/authors/${author.slug}`} bordered>
-        Voir ses publications <FontAwesomeIcon icon={faArrowRightLong} />
+        Voir ses publications <Icon icon={faArrowRightLong} />
       </StyledLink>
     </div>
   </article>

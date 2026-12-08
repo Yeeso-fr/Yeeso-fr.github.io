@@ -13,5 +13,5 @@
   "coverageAnalysis": "perTest",
   "reporters": ["clear-text", "html", "progress"],
   "htmlReporter": { "fileName": "reports/mutation/index.html" },
-  "thresholds": { "high": 80, "low": 70, "break": 70 }
+  "thresholds": { "high": 80, "low": 75, "break": 75 }
 }

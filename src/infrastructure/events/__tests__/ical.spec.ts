@@ -88,4 +88,46 @@ describe("parseMeetupIcal edge cases", () => {
       )[0].description,
     ).toBe("Le vrai texte");
   });
+
+  const dated = [
+    "DTSTART;TZID=Europe/Paris:20270215T184500",
+    "DTEND;TZID=Europe/Paris:20270215T210000",
+  ];
+
+  it("turns escaped line breaks into new lines and keeps escaped ; and ,", () => {
+    expect(
+      parseMeetupIcal(
+        event([...dated, "DESCRIPTION:Un\\nDeux\\NTrois\\; quatre\\, cinq"]),
+      )[0].description,
+    ).toBe("Un\nDeux\nTrois; quatre, cinq");
+  });
+
+  it("ignores lines without a property and date values with extra text", () => {
+    expect(
+      parseMeetupIcal(event([...dated, "texte sans deux-points"])),
+    ).toHaveLength(1);
+    expect(
+      parseMeetupIcal(
+        event([
+          "DTSTART;TZID=Europe/Paris:20270215T184500 suite",
+          "DTEND;TZID=Europe/Paris:20270215T210000",
+        ]),
+      ),
+    ).toEqual([]);
+  });
+
+  it("only reads BEGIN and END markers that fill a whole line", () => {
+    const quoted = [
+      "BEGIN:VEVENT",
+      "UID:event_9@meetup.com",
+      "SUMMARY:Événement",
+      "URL;VALUE=URI:https://www.meetup.com/yeeso-itwomen-network/events/9/",
+      ...dated,
+      "DESCRIPTION:on écrit END:VEVENT ou BEGIN:VALARM dans le texte",
+      "END:VEVENT",
+    ].join("\r\n");
+    expect(parseMeetupIcal(quoted)[0].description).toBe(
+      "on écrit END:VEVENT ou BEGIN:VALARM dans le texte",
+    );
+  });
 });

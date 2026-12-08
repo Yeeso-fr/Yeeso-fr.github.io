@@ -1,11 +1,11 @@
 "use client";
 
 import { faPlay } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { basePath } from "@/config/site";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import type { VideoWithThumbnail } from "@/usecases/events";
 
 const formatDate = (date: string) =>
@@ -77,7 +77,7 @@ const PlayerFacade = ({
         />
       )}
       <span className="replay-player__play" aria-hidden="true">
-        <FontAwesomeIcon icon={faPlay} />
+        <Icon icon={faPlay} />
       </span>
       <span className="sr-only">Lancer la vidéo : {video.title}</span>
     </button>
@@ -104,7 +104,7 @@ const ReplayCard = ({
         />
       )}
       <span className="replay-card__play" aria-hidden="true">
-        <FontAwesomeIcon icon={faPlay} />
+        <Icon icon={faPlay} />
       </span>
     </span>
     <span className="replay-card__text">

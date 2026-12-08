@@ -4,7 +4,7 @@ import {
   faGraduationCap,
   faUsers,
 } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { ScrollCue } from "@/ui-kit/components/molecules/ScrollCue/ScrollCue";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./ProgramsSection.css";
@@ -56,11 +56,7 @@ export const ProgramsSection = () => {
         <div className="programs-section__cards">
           {PROGRAMS.map((program) => (
             <div className="program-card" key={program.title}>
-              <FontAwesomeIcon
-                icon={program.icon}
-                className="program-card__icon"
-                aria-hidden
-              />
+              <Icon icon={program.icon} className="program-card__icon" />
               <h3 className="program-card__title">{program.title}</h3>
               <p className="program-card__description">{program.description}</p>
               {program.link && (

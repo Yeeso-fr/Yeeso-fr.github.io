@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Arimo, Fira_Code } from "next/font/google";
 import { basePath, siteUrl } from "@/config/site";
 import "@/ui-kit/styles/theme.css";
-import { config } from "@fortawesome/fontawesome-svg-core";
 import type React from "react";
 import { DEFAULT_OG_IMAGE_PATH, SITE_DESCRIPTION } from "@/config/seo";
 import { Footer } from "@/ui-kit/components/templates/Footer/Footer";
@@ -12,8 +11,6 @@ import { RouteAnnouncer } from "@/ui-kit/components/templates/RouteAnnouncer/Rou
 import { ScrollToTop } from "@/ui-kit/components/templates/ScrollToTop/ScrollToTop";
 import { getAllArticles } from "@/usecases/articles";
 import { getQaScores } from "@/usecases/qa-scores";
-
-config.autoAddCss = false;
 
 const primaryFont = Arimo({
   weight: ["400", "500", "600", "700"],

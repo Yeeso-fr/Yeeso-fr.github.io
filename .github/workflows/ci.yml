@@ -39,6 +39,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Known vulnerabilities in production dependencies
+        run: pnpm check:audit
+
       - name: Unit, architecture and component tests (coverage ≥ 80 %)
         run: pnpm test:coverage
 
@@ -76,3 +79,17 @@ jobs:
         run: pnpm build
         env:
           NODE_ENV: production
+
+      - name: JavaScript budget per page
+        run: pnpm check:bundle
+
+      - name: Serve the built site
+        run: pnpm start &
+
+      - name: Content-Security-Policy blocks nothing the site needs
+        run: |
+          for i in $(seq 1 30); do
+            curl -sSf http://localhost:3000 > /dev/null && break
+            sleep 1
+          done
+          pnpm test:csp

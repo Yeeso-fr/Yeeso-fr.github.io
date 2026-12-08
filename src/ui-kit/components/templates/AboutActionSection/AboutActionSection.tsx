@@ -1,6 +1,6 @@
 import { faAsterisk } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { basePath } from "@/config/site";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./AboutActionSection.css";
 
@@ -36,7 +36,7 @@ export const AboutActionSection = () => {
           <ul className="about-action-section__list">
             {ACTIONS.map((action) => (
               <li key={action}>
-                <FontAwesomeIcon icon={faAsterisk} aria-hidden />
+                <Icon icon={faAsterisk} />
                 {action}
               </li>
             ))}

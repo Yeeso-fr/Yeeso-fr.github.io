@@ -2,7 +2,7 @@ name: Mutation tests (on demand)
 
 # Checks that the unit tests catch bugs, not only run the code: Stryker
 # changes the code of entities, use cases and infrastructure one mutation at
-# a time and expects a test to fail each time. Fails below a 70 % score.
+# a time and expects a test to fail each time. Fails below a 75 % score.
 # Too slow for every push: run it from the Actions tab.
 on:
   workflow_dispatch:
