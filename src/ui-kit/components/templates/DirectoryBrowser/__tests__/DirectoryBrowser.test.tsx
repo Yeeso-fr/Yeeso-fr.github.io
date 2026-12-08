@@ -52,36 +52,58 @@ describe("DirectoryBrowser", () => {
     fireEvent.click(screen.getByRole("button", { name: "Entreprises" }));
 
     expect(cards()).toEqual(["Entreprise A"]);
+  });
+
+  it("has no squad filter for organizations", () => {
+    render(<DirectoryBrowser entries={entries} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Entreprises" }));
+
     expect(
       screen.queryByRole("combobox", { name: "Squad" }),
     ).not.toBeInTheDocument();
   });
 
-  it("finds every member once the role filter is cleared", () => {
+  /** Every role, then a search on « rennes ». */
+  function searchEveryMemberInRennes() {
     render(<DirectoryBrowser entries={entries} />);
-
     fireEvent.change(screen.getByRole("combobox", { name: "Rôle" }), {
       target: { value: "" },
     });
     fireEvent.change(screen.getByRole("searchbox", { name: "Rechercher" }), {
       target: { value: "rennes" },
     });
+  }
+
+  it("finds every member once the role filter is cleared", () => {
+    searchEveryMemberInRennes();
 
     expect(cards()).toEqual(["Ada Membre"]);
+  });
+
+  it("counts the profiles found", () => {
+    searchEveryMemberInRennes();
+
     expect(screen.getByText("profil", { exact: false })).toHaveTextContent(
       "1 profil",
     );
   });
 
-  it("opens the profile in a modal dialog", () => {
+  function openHouleymatou() {
     render(<DirectoryBrowser entries={entries} />);
-
     fireEvent.click(screen.getByRole("button", { name: /Houleymatou Baldé/ }));
+    return screen.getByRole("dialog", { name: "Houleymatou Baldé" });
+  }
 
-    const dialog = screen.getByRole("dialog", { name: "Houleymatou Baldé" });
-    expect(dialog).toHaveAttribute("open");
+  it("opens the profile in a modal dialog", () => {
+    expect(openHouleymatou()).toHaveAttribute("open");
+  });
+
+  it("shows why the person supports Yeeso in the profile", () => {
     expect(
-      within(dialog).getByText("Pour que la tech ressemble à la société."),
+      within(openHouleymatou()).getByText(
+        "Pour que la tech ressemble à la société.",
+      ),
     ).toBeInTheDocument();
   });
 });

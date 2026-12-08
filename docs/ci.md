@@ -63,6 +63,8 @@ Quand une pull request ajoute ou modifie un article ou une fiche auteur·ice dan
 
 Le workflow de déploiement relance le lint et les tests rapides (`test:arch-unit`, `test:component`) pour qu'une publication de nuit ne parte pas sur un code cassé, puis construit le site et Storybook (publié sous `/storybook`). Le build reçoit l'adresse du site (`PUBLIC_SITE_URL`), le sous-chemin GitHub Pages (`PAGES_BASE_PATH`) et la clé du formulaire de contact (secret `WEB3FORMS_ACCESS_KEY`). Les vérifications longues (accessibilité, poids, CSP) ont déjà été faites par la CI de la pull request.
 
+Avant le build, il récupère aussi les fiches du dépôt public [Yeeso-fr/annuaire](https://github.com/Yeeso-fr/annuaire), sans jeton. S'il n'y arrive pas, le déploiement continue et la page Annuaire est publiée sans fiche, jamais avec les fiches d'exemple. Ce dépôt relance le déploiement quand une fiche change (événement `annuaire-updated`, voir [ADR 0003](adr/0003-reconstruction-par-le-depot-de-l-annuaire.md)).
+
 Deux déploiements ne tournent jamais en même temps : un nouveau annule celui en cours.
 
 ## Workflows à lancer à la main
