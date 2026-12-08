@@ -1,163 +1,141 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { extname, join, relative } from "node:path";
+import { dirname, extname, join, relative, resolve, sep } from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const SRC = new URL("../../src", import.meta.url).pathname;
 
-function collectFiles(dir: string): string[] {
-  const results: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = join(dir, entry.name);
+type Layer =
+  | "config"
+  | "entities"
+  | "infrastructure"
+  | "usecases"
+  | "ui-kit"
+  | "app";
+
+// ──────────────────────────────────────────────────────────
+// Allowed dependencies (each layer may only depend on the layers below it).
+// Anything not listed is forbidden. `config` holds plain constants and is
+// importable by every layer except `entities`, which stays pure.
+// ──────────────────────────────────────────────────────────
+const RULES: Record<Layer, { internal: Layer[]; external: string[] | "any" }> =
+  {
+    config: { internal: [], external: [] },
+    entities: { internal: ["entities"], external: ["zod"] },
+    infrastructure: {
+      internal: ["infrastructure", "entities", "config"],
+      external: "any",
+    },
+    usecases: {
+      internal: ["usecases", "infrastructure", "entities", "config"],
+      external: "any",
+    },
+    "ui-kit": {
+      internal: ["ui-kit", "usecases", "entities", "config"],
+      external: "any",
+    },
+    app: {
+      internal: ["app", "ui-kit", "usecases", "entities", "config"],
+      external: "any",
+    },
+  };
+
+const LAYERS = Object.keys(RULES) as Layer[];
+
+/**
+ * Every module specifier of a file: static imports and re-exports (on one
+ * line or several) and dynamic `import()` calls. Parsed with the TypeScript
+ * compiler rather than a regex, which missed multi-line imports.
+ */
+function extractImports(fileName: string, source: string): string[] {
+  const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest);
+  const specifiers: string[] = [];
+  const visit = (node: ts.Node) => {
+    if (
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+      node.moduleSpecifier &&
+      ts.isStringLiteral(node.moduleSpecifier)
+    ) {
+      specifiers.push(node.moduleSpecifier.text);
+    }
+    if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      node.arguments[0] &&
+      ts.isStringLiteral(node.arguments[0])
+    ) {
+      specifiers.push(node.arguments[0].text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return specifiers;
+}
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
     if (entry.isDirectory()) {
-      results.push(...collectFiles(fullPath));
-    } else if ([".ts", ".tsx"].includes(extname(entry.name))) {
-      results.push(fullPath);
+      return entry.name === "__tests__" ? [] : sourceFiles(path);
     }
-  }
-  return results;
+    return [".ts", ".tsx"].includes(extname(entry.name)) ? [path] : [];
+  });
 }
 
-function extractImports(filePath: string): string[] {
-  const content = readFileSync(filePath, "utf-8");
-  const importRegex =
-    /^(?:import|export)\s+(?:type\s+)?.*?from\s+["']([^"']+)["']/gm;
-  return [...content.matchAll(importRegex)].map((match) => match[1]);
+/** Layer of an internal import (`@/…` or relative), undefined for a package. */
+function targetLayer(file: string, specifier: string): Layer | undefined {
+  const target = specifier.startsWith("@/")
+    ? join(SRC, specifier.slice(2))
+    : specifier.startsWith(".")
+      ? resolve(dirname(file), specifier)
+      : undefined;
+  if (!target) return undefined;
+  return relative(SRC, target).split(sep)[0] as Layer;
 }
 
-type Violation = { file: string; import: string };
+const isPackage = (specifier: string) =>
+  !specifier.startsWith("@/") &&
+  !specifier.startsWith(".") &&
+  !specifier.startsWith("node:");
 
-function findViolations(layer: string, forbidden: string): Violation[] {
-  const dir = join(SRC, layer);
-  const violations: Violation[] = [];
-  for (const file of collectFiles(dir)) {
-    for (const imp of extractImports(file)) {
-      if (imp.startsWith(forbidden)) {
-        violations.push({ file: relative(SRC, file), import: imp });
-      }
-    }
-  }
-  return violations;
-}
+const isAllowedPackage = (allowed: string[], specifier: string) =>
+  allowed.some((pkg) => specifier === pkg || specifier.startsWith(`${pkg}/`));
 
-function findExternalImports(
-  layer: string,
-  allowedExternal: string[],
-): Violation[] {
-  const dir = join(SRC, layer);
-  const violations: Violation[] = [];
-  for (const file of collectFiles(dir)) {
-    for (const imp of extractImports(file)) {
-      const isRelative = imp.startsWith(".");
-      const isNodeBuiltin = imp.startsWith("node:");
-      const isInternal = imp.startsWith("@/");
-      if (!isRelative && !isNodeBuiltin && !isInternal) {
-        const isAllowed = allowedExternal.some(
-          (pkg) => imp === pkg || imp.startsWith(`${pkg}/`),
+function violations(layer: Layer) {
+  const rule = RULES[layer];
+  return sourceFiles(join(SRC, layer)).flatMap((file) =>
+    extractImports(file, readFileSync(file, "utf8"))
+      .filter((specifier) => {
+        const target = targetLayer(file, specifier);
+        if (target) return !rule.internal.includes(target);
+        return (
+          rule.external !== "any" &&
+          isPackage(specifier) &&
+          !isAllowedPackage(rule.external, specifier)
         );
-        if (!isAllowed) {
-          violations.push({ file: relative(SRC, file), import: imp });
-        }
-      }
-    }
-  }
-  return violations;
+      })
+      .map((specifier) => `${relative(SRC, file)} → ${specifier}`),
+  );
 }
 
-// ──────────────────────────────────────────────────────────
-// Layer rules (each layer may only depend on layers below it)
-//
-// config       → no internal imports at all; no external libraries
-// entities     → no internal imports except sibling entities; only zod externally
-// infrastructure → entities only; any external lib
-// usecases     → infrastructure + entities; any external lib
-// ui-kit       → entities + use cases + config; any external lib; no app
-// app          → ui-kit + use cases + entities + config; no infrastructure
-// ──────────────────────────────────────────────────────────
-
-describe("config — must not import any other layer", () => {
-  it("must not import from entities", () => {
-    expect(findViolations("config", "@/entities")).toEqual([]);
+describe("extractImports", () => {
+  it("reads imports written on several lines", () => {
+    const source = `import {\n  a,\n  b,\n} from "@/infrastructure/x";\nexport { c } from "./y";`;
+    expect(extractImports("file.ts", source)).toEqual([
+      "@/infrastructure/x",
+      "./y",
+    ]);
   });
 
-  it("must not import from infrastructure", () => {
-    expect(findViolations("config", "@/infrastructure")).toEqual([]);
-  });
-
-  it("must not import from usecases", () => {
-    expect(findViolations("config", "@/usecases")).toEqual([]);
-  });
-
-  it("must not import from ui-kit", () => {
-    expect(findViolations("config", "@/ui-kit")).toEqual([]);
-  });
-
-  it("must not import from app", () => {
-    expect(findViolations("config", "@/app")).toEqual([]);
-  });
-
-  it("must not use any external library", () => {
-    expect(findExternalImports("config", [])).toEqual([]);
+  it("reads dynamic imports", () => {
+    expect(extractImports("file.ts", `await import("@/app/page");`)).toEqual([
+      "@/app/page",
+    ]);
   });
 });
 
-describe("entities — must not import upper or sibling layers", () => {
-  it("must not import from infrastructure", () => {
-    expect(findViolations("entities", "@/infrastructure")).toEqual([]);
-  });
-
-  it("must not import from usecases", () => {
-    expect(findViolations("entities", "@/usecases")).toEqual([]);
-  });
-
-  it("must not import from ui-kit", () => {
-    expect(findViolations("entities", "@/ui-kit")).toEqual([]);
-  });
-
-  it("must not import from app", () => {
-    expect(findViolations("entities", "@/app")).toEqual([]);
-  });
-
-  it("must only use zod as external library", () => {
-    expect(findExternalImports("entities", ["zod"])).toEqual([]);
-  });
-});
-
-describe("infrastructure — must not import upper layers", () => {
-  it("must not import from usecases", () => {
-    expect(findViolations("infrastructure", "@/usecases")).toEqual([]);
-  });
-
-  it("must not import from ui-kit", () => {
-    expect(findViolations("infrastructure", "@/ui-kit")).toEqual([]);
-  });
-
-  it("must not import from app", () => {
-    expect(findViolations("infrastructure", "@/app")).toEqual([]);
-  });
-});
-
-describe("usecases — must not import upper layers", () => {
-  it("must not import from ui-kit", () => {
-    expect(findViolations("usecases", "@/ui-kit")).toEqual([]);
-  });
-
-  it("must not import from app", () => {
-    expect(findViolations("usecases", "@/app")).toEqual([]);
-  });
-});
-
-describe("ui-kit — must not import infrastructure or app", () => {
-  it("must not import from infrastructure", () => {
-    expect(findViolations("ui-kit", "@/infrastructure")).toEqual([]);
-  });
-
-  it("must not import from app", () => {
-    expect(findViolations("ui-kit", "@/app")).toEqual([]);
-  });
-});
-
-describe("app — must not import infrastructure directly", () => {
-  it("must not import from infrastructure", () => {
-    expect(findViolations("app", "@/infrastructure")).toEqual([]);
+describe.each(LAYERS)("%s layer", (layer) => {
+  it("only imports the layers and packages it is allowed to", () => {
+    expect(violations(layer)).toEqual([]);
   });
 });
