@@ -1,8 +1,5 @@
 import type { Category } from "@/entities/articles/articles";
-import {
-  type CategorySlug,
-  CategorySlugSchema,
-} from "@/entities/shared/values";
+import type { CategorySlug } from "@/entities/shared/values";
 
 /** ASCII-safe URL slug for a category (e.g. "Nos rôles modèles" -> "nos-roles-modeles").
  *
@@ -19,5 +16,7 @@ export function slugifyCategory(category: Category): CategorySlug {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  return CategorySlugSchema.parse(slug);
+  // Not parsed with CategorySlugSchema: this runs in the browser, which
+  // would then download Zod. Every category gives a valid slug (tested).
+  return slug as CategorySlug;
 }

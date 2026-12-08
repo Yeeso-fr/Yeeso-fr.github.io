@@ -1,4 +1,6 @@
-import { z } from "zod";
+// The contact form validates in the browser: zod/mini keeps Zod's
+// validation for a fraction of its weight in the client bundle.
+import * as z from "zod/mini";
 
 export const CONTACT_SUBJECTS = [
   "Rejoindre l'association",
@@ -7,15 +9,18 @@ export const CONTACT_SUBJECTS = [
   "Autre",
 ] as const;
 
-const required = (message: string) => z.string().trim().min(1, message);
+const required = (message: string) =>
+  z.string().check(z.trim(), z.minLength(1, message));
 
 /** A message sent from the contact form; each rule carries its own error. */
 export const ContactMessageSchema = z.object({
   lastName: required("Indiquez votre nom."),
   firstName: required("Indiquez votre prénom."),
-  email: required("Indiquez votre adresse e-mail.").regex(
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-    "Ajoutez un « @ » et un domaine, par exemple vous@exemple.fr.",
+  email: required("Indiquez votre adresse e-mail.").check(
+    z.regex(
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      "Ajoutez un « @ » et un domaine, par exemple vous@exemple.fr.",
+    ),
   ),
   subject: z.enum(CONTACT_SUBJECTS),
   message: required("Décrivez votre demande avant d'envoyer le message."),
