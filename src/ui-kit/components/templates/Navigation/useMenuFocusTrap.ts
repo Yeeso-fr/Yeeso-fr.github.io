@@ -25,6 +25,31 @@ function handleMenuKey(
   onEscape();
 }
 
+/** Starts the trap; returns the function that stops it. */
+function trapFocus(
+  nav: HTMLElement,
+  burger: HTMLButtonElement,
+  close: () => void,
+): () => void {
+  // The burger button toggles into the close control, so it stays part of
+  // the trapped loop (first) alongside the menu links (last = last link) —
+  // otherwise Tab/Shift+Tab can never reach it back once inside the menu.
+  const links = Array.from(
+    nav.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+  );
+  const focusables = [burger, ...links];
+  links[0]?.focus();
+
+  const handleKeyDown = (event: KeyboardEvent) =>
+    handleMenuKey(event, focusables, () => {
+      close();
+      burger.focus();
+    });
+
+  document.addEventListener("keydown", handleKeyDown);
+  return () => document.removeEventListener("keydown", handleKeyDown);
+}
+
 /**
  * While the mobile menu is open, keeps keyboard focus inside it, and
  * Escape closes it and gives the focus back to the burger button.
@@ -39,23 +64,6 @@ export function useMenuFocusTrap(
     const nav = navRef.current;
     const burger = burgerRef.current;
     if (!isOpen || !nav || !burger) return;
-
-    // The burger button toggles into the close control, so it stays part of
-    // the trapped loop (first) alongside the menu links (last = last link) —
-    // otherwise Tab/Shift+Tab can never reach it back once inside the menu.
-    const links = Array.from(
-      nav.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-    );
-    const focusables = [burger, ...links];
-    links[0]?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) =>
-      handleMenuKey(event, focusables, () => {
-        close();
-        burger.focus();
-      });
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    return trapFocus(nav, burger, close);
   }, [isOpen, navRef, burgerRef, close]);
 }
