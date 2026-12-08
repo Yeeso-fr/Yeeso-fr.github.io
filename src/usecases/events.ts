@@ -1,4 +1,8 @@
-import type { MeetupEvent, Video } from "@/entities/events/events";
+import type {
+  MeetupEvent,
+  MeetupEventDetails,
+  Video,
+} from "@/entities/events/events";
 import {
   type ParisDateTime,
   type PublicPath,
@@ -107,44 +111,65 @@ export function selectUpcomingEvents(
     }));
 }
 
-export async function getUpcomingEvents(
-  now = parisNow(),
-): Promise<UpcomingEvent[]> {
-  const events = selectUpcomingEvents(await readMeetupEvents(), now);
-  return Promise.all(
-    events.map(async (event) => {
-      const details = await readMeetupEventDetails(event);
-      const { imageUrl: _remote, ...local } = details ?? {};
-      const withDetails = { ...event, ...local };
-      // A "[VISIO]" title wins over the venue Meetup may still list, and
-      // holds even when the event page could not be read.
-      if (event.tag === "Visio") {
-        return {
-          ...withDetails,
-          isOnline: true,
-          venue: undefined,
-          city: undefined,
-        };
-      }
-      return withDetails;
-    }),
-  );
+/** What the event use cases need from Meetup and YouTube. */
+export type EventSource = {
+  readMeetupEvents(): Promise<MeetupEvent[]>;
+  readMeetupEventDetails(
+    event: MeetupEvent,
+  ): Promise<(MeetupEventDetails & { image?: PublicPath }) | undefined>;
+  readReplays(): Promise<Video[]>;
+  storeVideoThumbnail(video: Video): Promise<PublicPath | undefined>;
+  storeVideoPoster(video: Video): Promise<PublicPath | undefined>;
+};
+
+export function createEventUseCases(source: EventSource) {
+  async function getUpcomingEvents(now = parisNow()): Promise<UpcomingEvent[]> {
+    const events = selectUpcomingEvents(await source.readMeetupEvents(), now);
+    return Promise.all(
+      events.map(async (event) => {
+        const details = await source.readMeetupEventDetails(event);
+        const { imageUrl: _remote, ...local } = details ?? {};
+        const withDetails = { ...event, ...local };
+        // A "[VISIO]" title wins over the venue Meetup may still list, and
+        // holds even when the event page could not be read.
+        if (event.tag === "Visio") {
+          return {
+            ...withDetails,
+            isOnline: true,
+            venue: undefined,
+            city: undefined,
+          };
+        }
+        return withDetails;
+      }),
+    );
+  }
+
+  /** Most recent replays first, with locally stored thumbnails. */
+  async function getLatestReplays(
+    count: number,
+  ): Promise<VideoWithThumbnail[]> {
+    const latest = [...(await source.readReplays())]
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+      .slice(0, count);
+    return Promise.all(
+      latest.map(async (video, index) => ({
+        ...video,
+        thumbnail: await source.storeVideoThumbnail(video),
+        // Only the first video is shown large before anything is played: the
+        // others start playing when picked, so they never need a poster.
+        poster: index === 0 ? await source.storeVideoPoster(video) : undefined,
+      })),
+    );
+  }
+
+  return { getUpcomingEvents, getLatestReplays };
 }
 
-/** Most recent replays first, with locally stored thumbnails. */
-export async function getLatestReplays(
-  count: number,
-): Promise<VideoWithThumbnail[]> {
-  const latest = [...(await readReplays())]
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-    .slice(0, count);
-  return Promise.all(
-    latest.map(async (video, index) => ({
-      ...video,
-      thumbnail: await storeVideoThumbnail(video),
-      // Only the first video is shown large before anything is played: the
-      // others start playing when picked, so they never need a poster.
-      poster: index === 0 ? await storeVideoPoster(video) : undefined,
-    })),
-  );
-}
+export const { getUpcomingEvents, getLatestReplays } = createEventUseCases({
+  readMeetupEvents,
+  readMeetupEventDetails,
+  readReplays,
+  storeVideoThumbnail,
+  storeVideoPoster,
+});

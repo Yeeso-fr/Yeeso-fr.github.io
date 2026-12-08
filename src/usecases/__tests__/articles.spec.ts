@@ -1,25 +1,22 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { type Article, ArticleSchema } from "@/entities/articles/articles";
 import { PageNumberSchema } from "@/entities/shared/values";
 
-vi.mock("@/infrastructure/articles/articles.repository", () => ({
-  readArticles: vi.fn(),
-}));
+import {
+  createArticleUseCases,
+  getExcerpt,
+  getReadingTime,
+} from "@/usecases/articles";
 
-const { readArticles } = await import(
-  "@/infrastructure/articles/articles.repository"
-);
+/** The articles "stored", as each test sets them. */
+let stored: Article[] = [];
 const {
   getCategoryBySlug,
-  getExcerpt,
   getPaginatedArticles,
-  getReadingTime,
   getSuggestedArticle,
   getUsedCategorySlugs,
-} = await import("@/usecases/articles");
-
-const mockedReadArticles = vi.mocked(readArticles);
+} = createArticleUseCases({ readArticles: () => stored });
 const page = (value: number) => PageNumberSchema.parse(value);
 
 function makeArticle(
@@ -91,7 +88,7 @@ describe("getPaginatedArticles", () => {
   );
 
   beforeEach(() => {
-    mockedReadArticles.mockReturnValue(articles);
+    stored = articles;
   });
 
   it("sorts articles by publish date, most recent first", () => {
@@ -114,7 +111,7 @@ describe("getPaginatedArticles", () => {
   });
 
   it("returns an empty page without erroring when there are no articles", () => {
-    mockedReadArticles.mockReturnValue([]);
+    stored = [];
     const {
       totalPages,
       currentPage,
@@ -132,7 +129,7 @@ describe("getSuggestedArticle", () => {
   const latest = makeArticle({ slug: "recent", publishedAt: "2026-01-01" });
 
   beforeEach(() => {
-    mockedReadArticles.mockReturnValue([middle, latest, older]);
+    stored = [middle, latest, older];
   });
 
   it("suggests the most recent article when reading an older one", () => {
@@ -150,7 +147,7 @@ describe("getSuggestedArticle", () => {
   });
 
   it("suggests nothing when the current article is the only one", () => {
-    mockedReadArticles.mockReturnValue([latest]);
+    stored = [latest];
     expect(getSuggestedArticle("recent")).toBeUndefined();
   });
 });
@@ -159,7 +156,7 @@ describe("categories", () => {
   const article = makeArticle({ categories: ["Nos rôles modèles"] });
 
   beforeEach(() => {
-    mockedReadArticles.mockReturnValue([article]);
+    stored = [article];
   });
 
   it("finds a category and its articles from its URL slug", () => {
@@ -175,7 +172,7 @@ describe("categories", () => {
 
   it("lists only the categories that have articles", () => {
     expect(getUsedCategorySlugs()).toEqual(["nos-roles-modeles"]);
-    mockedReadArticles.mockReturnValue([]);
+    stored = [];
     expect(getUsedCategorySlugs()).toEqual([]);
   });
 });

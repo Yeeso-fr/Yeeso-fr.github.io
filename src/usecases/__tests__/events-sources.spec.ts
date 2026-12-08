@@ -8,22 +8,20 @@ import {
   ParisDateTimeSchema,
   PublicPathSchema,
 } from "@/entities/shared/values";
-import {
-  readMeetupEventDetails,
-  readMeetupEvents,
-  readReplays,
-} from "@/infrastructure/events/events.repository";
-import { getLatestReplays, getUpcomingEvents } from "@/usecases/events";
+import { createEventUseCases, type EventSource } from "@/usecases/events";
 
 const at = (value: string) => ParisDateTimeSchema.parse(value);
 
-vi.mock("@/infrastructure/events/events.repository", () => ({
-  readMeetupEvents: vi.fn(),
-  readMeetupEventDetails: vi.fn(),
-  readReplays: vi.fn(),
-  storeVideoThumbnail: vi.fn(async (video: Video) => `/thumb-${video.id}.jpg`),
-  storeVideoPoster: vi.fn(async (video: Video) => `/poster-${video.id}.jpg`),
-}));
+const source = {
+  readMeetupEvents: vi.fn<EventSource["readMeetupEvents"]>(),
+  readMeetupEventDetails: vi.fn<EventSource["readMeetupEventDetails"]>(),
+  readReplays: vi.fn<EventSource["readReplays"]>(),
+  storeVideoThumbnail: async (video: Video) =>
+    PublicPathSchema.parse(`/thumb-${video.id}.jpg`),
+  storeVideoPoster: async (video: Video) =>
+    PublicPathSchema.parse(`/poster-${video.id}.jpg`),
+};
+const { getUpcomingEvents, getLatestReplays } = createEventUseCases(source);
 
 const meetup = (id: string, title: string): MeetupEvent =>
   MeetupEventSchema.parse({
@@ -43,10 +41,8 @@ const video = (id: string, publishedAt: string): Video => ({
 
 describe("getUpcomingEvents", () => {
   it("adds the venue and the local picture from the event page", async () => {
-    vi.mocked(readMeetupEvents).mockResolvedValue([
-      meetup("1", "[LILLE] Talks"),
-    ]);
-    vi.mocked(readMeetupEventDetails).mockResolvedValue({
+    source.readMeetupEvents.mockResolvedValue([meetup("1", "[LILLE] Talks")]);
+    source.readMeetupEventDetails.mockResolvedValue({
       isOnline: false,
       venue: "SFEIR",
       city: "Lille",
@@ -67,10 +63,8 @@ describe("getUpcomingEvents", () => {
   });
 
   it("shows a [VISIO] event as online, even when Meetup lists a venue", async () => {
-    vi.mocked(readMeetupEvents).mockResolvedValue([
-      meetup("2", "[VISIO] Atelier"),
-    ]);
-    vi.mocked(readMeetupEventDetails).mockResolvedValue({
+    source.readMeetupEvents.mockResolvedValue([meetup("2", "[VISIO] Atelier")]);
+    source.readMeetupEventDetails.mockResolvedValue({
       isOnline: false,
       venue: "Ancienne salle",
       city: "Paris",
@@ -86,8 +80,8 @@ describe("getUpcomingEvents", () => {
   });
 
   it("keeps an event whose page could not be read", async () => {
-    vi.mocked(readMeetupEvents).mockResolvedValue([meetup("3", "Talks")]);
-    vi.mocked(readMeetupEventDetails).mockResolvedValue(undefined);
+    source.readMeetupEvents.mockResolvedValue([meetup("3", "Talks")]);
+    source.readMeetupEventDetails.mockResolvedValue(undefined);
 
     expect(await getUpcomingEvents(at("2027-01-01T00:00:00"))).toHaveLength(1);
   });
@@ -95,7 +89,7 @@ describe("getUpcomingEvents", () => {
 
 describe("getLatestReplays", () => {
   it("keeps the most recent videos, with a poster for the first one only", async () => {
-    vi.mocked(readReplays).mockResolvedValue([
+    source.readReplays.mockResolvedValue([
       video("old", "2026-01-01T00:00:00+00:00"),
       video("new", "2026-09-01T00:00:00+00:00"),
       video("mid", "2026-05-01T00:00:00+00:00"),

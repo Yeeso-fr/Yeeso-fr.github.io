@@ -4,7 +4,11 @@ import {
   type Article,
   type Category,
 } from "@/entities/articles/articles";
-import type { CategorySlug, PageNumber } from "@/entities/shared/values";
+import {
+  type CategorySlug,
+  FIRST_PAGE,
+  type PageNumber,
+} from "@/entities/shared/values";
 import { readArticles } from "@/infrastructure/articles/articles.repository";
 
 // Re-exported for existing importers — see slugifyCategory.ts for why the
@@ -16,9 +20,8 @@ import { slugifyCategory } from "@/usecases/slugifyCategory";
 const ARTICLES_PER_PAGE = 6;
 const WORDS_PER_MINUTE = 200;
 
-export function getAllArticles() {
-  return readArticles();
-}
+/** What the article use cases need from storage. */
+export type ArticleSource = { readArticles(): Article[] };
 
 function sortByMostRecent(articles: Article[]) {
   return [...articles].sort((a, b) =>
@@ -26,59 +29,87 @@ function sortByMostRecent(articles: Article[]) {
   );
 }
 
-export function getLastArticles(limit: number) {
-  return sortByMostRecent(readArticles()).slice(0, limit);
+export function createArticleUseCases(source: ArticleSource) {
+  function getAllArticles() {
+    return source.readArticles();
+  }
+
+  function getLastArticles(limit: number) {
+    return sortByMostRecent(source.readArticles()).slice(0, limit);
+  }
+
+  /**
+   * The article to suggest at the end of `currentSlug`: the most recent one,
+   * or — when the reader is already on it — the one published just before.
+   * `isLatest` tells which case applies, so the call to action can be worded
+   * accordingly. Undefined when there is no other article to suggest.
+   */
+  function getSuggestedArticle(
+    currentSlug: string,
+  ): { article: Article; isLatest: boolean } | undefined {
+    const [latest, previous] = sortByMostRecent(source.readArticles());
+    if (!latest) return undefined;
+    if (latest.slug !== currentSlug) return { article: latest, isLatest: true };
+    return previous ? { article: previous, isLatest: false } : undefined;
+  }
+
+  function getPaginatedArticles(page: PageNumber) {
+    const sorted = sortByMostRecent(source.readArticles());
+    const totalPages = Math.ceil(sorted.length / ARTICLES_PER_PAGE);
+    const currentPage = Math.min(page, Math.max(totalPages, 1));
+    const start = (currentPage - 1) * ARTICLES_PER_PAGE;
+    const end = start + ARTICLES_PER_PAGE;
+    return { articles: sorted.slice(start, end), totalPages, currentPage };
+  }
+
+  /** Slugs of the categories that have at least one article. */
+  function getUsedCategorySlugs(): CategorySlug[] {
+    const used = new Set(
+      source.readArticles().flatMap((article) => article.categories),
+    );
+    return ARTICLE_CATEGORIES.filter((category) => used.has(category)).map(
+      slugifyCategory,
+    );
+  }
+
+  /** The category behind a URL slug, with its articles; undefined if empty. */
+  function getCategoryBySlug(
+    slug: string,
+  ): { category: Category; articles: Article[] } | undefined {
+    const category = ARTICLE_CATEGORIES.find(
+      (candidate) => slugifyCategory(candidate) === slug,
+    );
+    if (!category) return undefined;
+    const articles = source
+      .readArticles()
+      .filter((article) => article.categories.includes(category));
+    return articles.length > 0 ? { category, articles } : undefined;
+  }
+
+  function getTotalArticlePages() {
+    return getPaginatedArticles(FIRST_PAGE).totalPages;
+  }
+
+  return {
+    getAllArticles,
+    getLastArticles,
+    getSuggestedArticle,
+    getPaginatedArticles,
+    getUsedCategorySlugs,
+    getCategoryBySlug,
+    getTotalArticlePages,
+  };
 }
 
-/**
- * The article to suggest at the end of `currentSlug`: the most recent one,
- * or — when the reader is already on it — the one published just before.
- * `isLatest` tells which case applies, so the call to action can be worded
- * accordingly. Undefined when there is no other article to suggest.
- */
-export function getSuggestedArticle(
-  currentSlug: string,
-): { article: Article; isLatest: boolean } | undefined {
-  const [latest, previous] = sortByMostRecent(readArticles());
-  if (!latest) return undefined;
-  if (latest.slug !== currentSlug) return { article: latest, isLatest: true };
-  return previous ? { article: previous, isLatest: false } : undefined;
-}
-
-export function getPaginatedArticles(page: PageNumber) {
-  const sorted = sortByMostRecent(readArticles());
-  const totalPages = Math.ceil(sorted.length / ARTICLES_PER_PAGE);
-  const currentPage = Math.min(page, Math.max(totalPages, 1));
-  const start = (currentPage - 1) * ARTICLES_PER_PAGE;
-  const end = start + ARTICLES_PER_PAGE;
-  return { articles: sorted.slice(start, end), totalPages, currentPage };
-}
-
-/** Slugs of the categories that have at least one article. */
-export function getUsedCategorySlugs(): CategorySlug[] {
-  const used = new Set(readArticles().flatMap((article) => article.categories));
-  return ARTICLE_CATEGORIES.filter((category) => used.has(category)).map(
-    slugifyCategory,
-  );
-}
-
-/** The category behind a URL slug, with its articles; undefined if empty. */
-export function getCategoryBySlug(
-  slug: string,
-): { category: Category; articles: Article[] } | undefined {
-  const category = ARTICLE_CATEGORIES.find(
-    (candidate) => slugifyCategory(candidate) === slug,
-  );
-  if (!category) return undefined;
-  const articles = readArticles().filter((article) =>
-    article.categories.includes(category),
-  );
-  return articles.length > 0 ? { category, articles } : undefined;
-}
-
-export function getTotalArticlePages() {
-  return Math.ceil(readArticles().length / ARTICLES_PER_PAGE);
-}
+export const {
+  getAllArticles,
+  getLastArticles,
+  getSuggestedArticle,
+  getPaginatedArticles,
+  getUsedCategorySlugs,
+  getCategoryBySlug,
+  getTotalArticlePages,
+} = createArticleUseCases({ readArticles });
 
 function stripMarkdown(content: string): string {
   return content
