@@ -39,6 +39,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Known vulnerabilities in production dependencies
+        run: pnpm check:audit
+
       - name: Unit, architecture and component tests (coverage ≥ 80 %)
         run: pnpm test:coverage
 
@@ -76,3 +79,6 @@ jobs:
         run: pnpm build
         env:
           NODE_ENV: production
+
+      - name: JavaScript budget per page
+        run: pnpm check:bundle

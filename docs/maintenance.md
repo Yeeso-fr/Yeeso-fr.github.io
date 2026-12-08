@@ -63,6 +63,17 @@ Un jeton expiré ne fait pas tomber le site, mais une mise à jour automatique s
 6. Vérifier : modifier une fiche sur `main` de l'annuaire, puis regarder l'onglet *Actions* du site.
 7. Mettre à jour la date d'expiration dans le tableau ci-dessus, et un rappel dans un agenda partagé un mois avant.
 
+## Sécurité et poids des pages
+
+La CI d'une pull request vérifie deux choses en plus des tests :
+
+- **Failles connues** (`pnpm check:audit`) : elle échoue si une dépendance utilisée par le site publié a une faille de gravité haute ou critique. La correction est presque toujours une mise à jour : `pnpm update <paquet>`, ou attendre la pull request de Dependabot.
+- **Poids du JavaScript** (`pnpm check:bundle`, après `pnpm build`) : elle échoue si une page charge plus de 800 Ko de JavaScript. Le message donne la page en cause ; la cause habituelle est une bibliothèque lourde importée dans un composant `"use client"`. Ne remontez le plafond (`BUDGET_KB` dans `scripts/check-bundle-size.mjs`) qu'en sachant ce qui a alourdi la page.
+
+Dependabot (`.github/dependabot.yml`) ouvre chaque semaine une pull request groupée pour les mises à jour mineures, et tout de suite une pour une faille publiée. Les `overrides` de `pnpm-workspace.yaml` corrigent des failles dans des outils de développement ; retirez-les quand les paquets qui les embarquent sont à jour (`pnpm audit` doit rester propre).
+
+Deux avertissements de `pnpm audit` (sans `--prod`) sont acceptés : `zod` 3 embarqué par l'outil Lighthouse et `minimatch` embarqué par Stryker. Ils ne servent qu'en développement et ne lisent que nos propres fichiers.
+
 ## Décisions d'architecture
 
 Les choix structurants sont expliqués dans [`docs/adr/`](adr/).
