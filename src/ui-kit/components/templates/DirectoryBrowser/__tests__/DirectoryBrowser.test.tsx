@@ -46,6 +46,19 @@ describe("DirectoryBrowser", () => {
     expect(cards()).toEqual(["Houleymatou Baldé"]);
   });
 
+  it("labels each card with the person's highest role", () => {
+    render(<DirectoryBrowser entries={entries} />);
+    fireEvent.change(screen.getByRole("combobox", { name: "Rôle" }), {
+      target: { value: "" },
+    });
+
+    expect(
+      [...document.querySelectorAll(".directory-card__badge")].map(
+        (badge) => badge.textContent,
+      ),
+    ).toEqual(["Yeeso leader · Direction", "Membre"]);
+  });
+
   it("shows the patrons when switching to organizations", () => {
     render(<DirectoryBrowser entries={entries} />);
 

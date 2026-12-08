@@ -24,7 +24,7 @@ Une seule tâche, dans cet ordre. La première étape en échec arrête les suiv
 | Lint | `pnpm lint` | Format, règle Biome, fonction trop complexe (complexité > 4) | `pnpm format`, puis découper la fonction signalée |
 | Failles connues | `pnpm check:audit` | Une dépendance du site publié a une faille haute ou critique | `pnpm update <paquet>`, ou merger la PR de Dependabot |
 | Tests unitaires, d'architecture et de composants | `pnpm test:coverage` | Un test échoue, ou la couverture d'`entities`, `usecases`, `infrastructure` passe sous 80 % | Lire le test en échec ; ajouter les tests manquants |
-| Accessibilité et Storybook | `pnpm test:ui` (avec `pnpm dev` lancé) | Une violation axe-core (WCAG 2.2 AA, RGAA 4, bonnes pratiques) sur une page ou une story, ou une story cassée | Rapport Playwright, téléchargeable dans l'onglet *Summary* du run |
+| Accessibilité et Storybook | `pnpm test:ui` (avec `pnpm dev` lancé) | Une violation axe-core (WCAG 2.2 AA, RGAA 4, bonnes pratiques) sur une page ou une story, une story cassée, ou la fiche de l'annuaire qui ne se ferme plus avec Échap | Rapport Playwright, téléchargeable dans l'onglet *Summary* du run |
 | Build | `pnpm build` | Erreur de type, contenu invalide, page qui ne se génère pas | `pnpm build` |
 | Poids du JavaScript | `pnpm check:bundle` (après `pnpm build`) | Une page charge plus de 600 Ko de JavaScript | Voir ci-dessous |
 | Content-Security-Policy | `pnpm test:csp` (avec `pnpm start` lancé) | Le navigateur bloque une ressource du site | Voir ci-dessous |
