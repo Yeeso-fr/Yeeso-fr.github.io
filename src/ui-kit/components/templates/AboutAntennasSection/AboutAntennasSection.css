@@ -49,6 +49,7 @@
 
 @media screen and (min-width: 768px) {
   .about-antennas-section__content {
-    grid-template-columns: minmax(260px, 420px) 1fr;
+    /* Leaders on the left, map on the right. */
+    grid-template-columns: 1fr minmax(260px, 420px);
   }
 }
