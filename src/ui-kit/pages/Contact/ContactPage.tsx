@@ -1,15 +1,14 @@
 import { faLinkedin } from "@fortawesome/free-brands-svg-icons";
 import { faEnvelope, faLocationDot } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ANTENNA_LEADERS } from "@/config/antenna-leaders";
+import { basePath } from "@/config/site";
 import { CONTACT_EMAIL, LINKEDIN_URL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { ContactForm } from "@/ui-kit/components/organisms/ContactForm/ContactForm";
 import { MembershipCallout } from "@/ui-kit/components/templates/MembershipCallout/MembershipCallout";
 import { PageHeader } from "@/ui-kit/components/templates/PageHeader/PageHeader";
 import "./ContactPage.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 export const ContactPage = () => {
   return (
@@ -33,7 +32,7 @@ export const ContactPage = () => {
                   className="contact-info-card__row"
                 >
                   <span className="contact-info-card__icon contact-info-card__icon--green">
-                    <FontAwesomeIcon icon={faEnvelope} aria-hidden />
+                    <Icon icon={faEnvelope} />
                   </span>
                   <span className="contact-info-card__row-text">
                     <span className="contact-info-card__label">E-mail</span>
@@ -43,7 +42,7 @@ export const ContactPage = () => {
 
                 <div className="contact-info-card__row">
                   <span className="contact-info-card__icon contact-info-card__icon--purple">
-                    <FontAwesomeIcon icon={faLocationDot} aria-hidden />
+                    <Icon icon={faLocationDot} />
                   </span>
                   <span className="contact-info-card__row-text">
                     <span className="contact-info-card__label">Siège</span>
@@ -56,7 +55,7 @@ export const ContactPage = () => {
                   className="contact-info-card__row"
                 >
                   <span className="contact-info-card__icon contact-info-card__icon--orange">
-                    <FontAwesomeIcon icon={faLinkedin} aria-hidden />
+                    <Icon icon={faLinkedin} />
                   </span>
                   <span className="contact-info-card__row-text">
                     <span className="contact-info-card__label">LinkedIn</span>

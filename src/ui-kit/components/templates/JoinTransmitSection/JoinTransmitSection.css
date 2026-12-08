@@ -29,7 +29,7 @@
   display: block;
   font-family: var(--font-secondary), sans-serif;
   font-weight: 700;
-  color: var(--color-lightblue);
+  color: var(--color-primary-strong);
   font-size: 1.5rem;
   line-height: 1;
   margin-bottom: 0.5rem;
@@ -70,13 +70,6 @@
   padding-left: 1.25rem;
   margin: 0 0 1.5rem;
 }
-
-.join-transmit-section__tagline {
-  font-weight: 800;
-  color: var(--color-primary-strong);
-  margin: 0 0 1.5rem;
-}
-
 .join-transmit-section__cta {
   display: flex;
   flex-wrap: wrap;

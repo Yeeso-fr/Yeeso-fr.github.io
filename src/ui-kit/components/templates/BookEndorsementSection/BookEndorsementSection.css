@@ -9,73 +9,84 @@
   margin: 0 0 2.5rem;
 }
 
-.book-endorsement-card {
+/* An editorial quote on the page background: no coloured card, so it reads
+   well after the navy book block, in both themes. */
+.book-endorsement {
+  /* Phones: quote, then a round photo next to the name. From 768px: the
+     full cut-out portrait on the right of the quote and the name. */
   display: grid;
-  gap: 0;
-  align-items: end;
-  background: var(--color-primary);
-  color: var(--color-light);
-  border-radius: var(--br-normal);
-  /* No padding: the photo column must reach the card's bottom edge, so the
-     inner spacing lives on __content instead. overflow clips the photo to
-     the card's rounded corners. */
-  overflow: hidden;
-  margin-bottom: 2rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "quote quote"
+    "photo author";
+  align-items: center;
+  column-gap: 1.25rem;
+  margin: 0 0 2.5rem;
+  padding-left: 1.5rem;
+  border-left: 0.25rem solid var(--color-lightpurple);
 }
 
-.book-endorsement-card__content {
-  display: grid;
-  gap: 1.5rem;
-  padding: 2rem;
-}
+.book-endorsement__quote {
+  grid-area: quote;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 0;
 
-.book-endorsement-card__quote {
-  margin: 0;
-
-  p {
-    font-size: 1.35rem;
+  /* The global blockquote rule sets its last paragraph in the body font,
+     for an author line; here the only paragraph is the quote. */
+  p,
+  p:last-child {
+    margin: 0;
+    font-family: var(--font-secondary), serif;
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
     font-style: italic;
-    line-height: 1.55;
-    margin: 0 0 1rem;
-  }
-
-  footer {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 1.05rem;
-    font-weight: 800;
-    letter-spacing: 0.01em;
+    font-weight: 700;
+    line-height: 1.45;
   }
 }
 
-.book-endorsement-card__linkedin {
-  flex: none;
-  font-size: 0.85rem;
-  /* Fixed white, not the theme-reactive --font-color/--border-color the icon
-     variant defaults to: this card's background is always navy regardless of
-     theme, so the default would go dark-on-navy in light mode. Set via the
-     --styled-link-icon-* custom properties StyledLink exposes for this. */
-  --styled-link-icon-size: 2.25rem;
-  --styled-link-icon-color: var(--color-light);
-  --styled-link-icon-border-color: rgb(255 255 255 / 45%);
-  --styled-link-icon-hover-color: var(--color-lightpurple);
+.book-endorsement__author {
+  grid-area: author;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
 }
 
-.book-endorsement-card__credentials-title {
+.book-endorsement__photo {
+  grid-area: photo;
+  width: 6rem;
+  height: 6rem;
+  border-radius: var(--br-circle);
+  object-fit: cover;
+  object-position: top;
+  background: var(--color-lightblue);
+}
+
+.book-endorsement__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.book-endorsement__name {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.book-endorsement__role {
+  color: var(--font-color-muted);
+  font-size: 0.9rem;
+}
+
+.book-endorsement__credentials-title {
   font-size: 0.8rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  /* Fixed white rather than an accent tint: --color-lightpurple only reaches
-     ~6.8:1 against this navy, under the AAA 7:1 bar this codebase holds small
-     text to. The accent carries the bullets instead, where contrast is
-     decorative rather than textual. */
-  color: var(--color-light);
   margin: 0 0 0.85rem;
 }
 
-.book-endorsement-card__credentials ul {
+.book-endorsement__credentials ul {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
@@ -84,58 +95,64 @@
   list-style: none;
 }
 
-.book-endorsement-card__credentials li {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  /* Translucent white lifts each item off the flat navy so the list reads as
-     a set of distinct credentials rather than a run of body copy. Stays a
-     white-on-navy blend, so text contrast remains above AAA. */
-  background: rgb(255 255 255 / 10%);
-  border: 1px solid rgb(255 255 255 / 24%);
+/* Same look as the directory's role badges: fixed light blue and navy, so
+   the contrast holds in both themes. */
+.book-endorsement__credentials li {
   border-radius: var(--br-rounded);
   padding: 0.45rem 0.9rem;
+  background: var(--color-lightblue);
+  color: var(--color-blue);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
-  color: var(--color-light);
 }
 
-.book-endorsement-card__credentials li::before {
-  content: "";
-  flex: none;
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: var(--br-circle);
-  background: var(--color-lightpurple);
-}
+@media (min-width: 768px) {
+  /* The quote and the name stay together, centred next to the portrait. */
+  .book-endorsement {
+    max-width: 60rem;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas:
+      ". photo"
+      "quote photo"
+      "author photo"
+      ". photo";
+    column-gap: 3rem;
+  }
 
-.book-endorsement-card__photo {
-  margin: 0;
-  align-self: end;
-
-  img {
-    display: block;
+  .book-endorsement__photo {
     width: 100%;
-    max-width: 260px;
     height: auto;
-    margin: 0 auto;
+    border-radius: 0;
+    background: none;
   }
 }
 
-.book-endorsement-section__cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-@media screen and (min-width: 640px) {
-  .book-endorsement-card {
-    grid-template-columns: 1fr 260px;
-    column-gap: 2rem;
+/* Phones: the longest credentials would wrap inside their badge, so they
+   become a plain bulleted list. */
+@media (max-width: 575.98px) {
+  .book-endorsement__credentials ul {
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
-  .book-endorsement-card__content {
-    padding: 2.5rem;
+  .book-endorsement__credentials li {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-weight: 600;
+  }
+
+  .book-endorsement__credentials li::before {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-top: 0.45rem;
+    border-radius: var(--br-circle);
+    background: var(--color-lightpurple);
   }
 }

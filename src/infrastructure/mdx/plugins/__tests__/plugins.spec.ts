@@ -1,0 +1,197 @@
+import type { Element, Root as HastRoot } from "hast";
+import type { Root as MdastRoot } from "mdast";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+import { describe, expect, it } from "vitest";
+import { myRemarkDirectivePlugin } from "@/infrastructure/mdx/plugins/my-remark-directive";
+import { rehypeAutolinkHeadingsPlugin } from "@/infrastructure/mdx/plugins/rehype-autolink-headings";
+import { copyCodeTransformer } from "@/infrastructure/mdx/plugins/rehype-shiki";
+import { rehypeSlug } from "@/infrastructure/mdx/plugins/rehype-slug";
+import { rehypeTableAccessibility } from "@/infrastructure/mdx/plugins/rehype-table-accessibility";
+import { remarkBasePath } from "@/infrastructure/mdx/plugins/remark-base-path";
+import { remarkDirective } from "@/infrastructure/mdx/plugins/remark-directive";
+import { remarkGifPlayer } from "@/infrastructure/mdx/plugins/remark-gif-player";
+import { remarkTypographyPlugin } from "@/infrastructure/mdx/plugins/remark-typography";
+
+// ── Helpers ───────────────────────────────────────────────
+
+/** An MDX tree holding one raw JSX <img>, as MDX parses `<img src="…" />`. */
+const jsxImage = (src: string) =>
+  ({
+    type: "root",
+    children: [
+      {
+        type: "mdxJsxFlowElement",
+        name: "img",
+        attributes: [{ type: "mdxJsxAttribute", name: "src", value: src }],
+        children: [],
+      },
+    ],
+  }) as unknown as MdastRoot;
+
+const jsxNode = (tree: MdastRoot) =>
+  tree.children[0] as unknown as {
+    name: string;
+    attributes: { value: string }[];
+  };
+
+const element = (
+  tagName: string,
+  children: Element["children"] = [],
+  properties: Element["properties"] = {},
+): Element => ({ type: "element", tagName, properties, children });
+
+const text = (value: string) => ({ type: "text" as const, value });
+
+const hast = (...children: Element[]): HastRoot => ({ type: "root", children });
+
+const parseMarkdown = (markdown: string) =>
+  unified().use(remarkParse).use(remarkDirective).parse(markdown);
+
+// ── remark ────────────────────────────────────────────────
+
+describe("remarkBasePath", () => {
+  it("prefixes root-relative image paths with the GitHub Pages base path", () => {
+    const tree = jsxImage("/img/photo.webp");
+
+    remarkBasePath({ basePath: "/site" })(tree);
+
+    expect(jsxNode(tree).attributes[0].value).toBe("/site/img/photo.webp");
+  });
+
+  it("leaves external images untouched", () => {
+    const tree = jsxImage("https://example.org/photo.webp");
+
+    remarkBasePath({ basePath: "/site" })(tree);
+
+    expect(jsxNode(tree).attributes[0].value).toBe(
+      "https://example.org/photo.webp",
+    );
+  });
+
+  it("changes nothing when the site is served at the domain root", () => {
+    const tree = jsxImage("/img/photo.webp");
+
+    remarkBasePath({ basePath: "" })(tree);
+
+    expect(jsxNode(tree).attributes[0].value).toBe("/img/photo.webp");
+  });
+});
+
+describe("remarkGifPlayer", () => {
+  it("renders animated GIFs with the GIF player", () => {
+    const tree = jsxImage("/img/demo.GIF?v=2");
+    remarkGifPlayer()(tree);
+    expect(jsxNode(tree).name).toBe("GifPlayer");
+  });
+
+  it("keeps other images as images", () => {
+    const tree = jsxImage("/img/photo.png");
+    remarkGifPlayer()(tree);
+    expect(jsxNode(tree).name).toBe("img");
+  });
+});
+
+describe("myRemarkDirectivePlugin", () => {
+  it("turns a ::: block into an alert of its type", () => {
+    const tree = parseMarkdown(":::warning\nAttention\n:::");
+
+    myRemarkDirectivePlugin()(tree);
+
+    expect(tree.children[0].data).toEqual({
+      hName: "div",
+      hProperties: { className: ["alert", "alert-warning"] },
+    });
+  });
+});
+
+describe("remarkTypographyPlugin", () => {
+  it("replaces typed symbols with typographic ones", () => {
+    const tree = parseMarkdown("(c) Yeeso (R) (tm) +-");
+
+    remarkTypographyPlugin()(tree);
+
+    expect(JSON.stringify(tree)).toContain("© Yeeso ® ™ ±");
+  });
+});
+
+// ── rehype ────────────────────────────────────────────────
+
+describe("rehypeTableAccessibility", () => {
+  const table = () =>
+    element("table", [
+      element("thead", [element("tr", [element("th", [text("Nom")])])]),
+      element("tbody", [
+        element("tr", [element("th", [text("Ada")]), element("td")]),
+      ]),
+    ]);
+
+  it("gives header cells a column or row scope", () => {
+    const tree = hast(table());
+
+    rehypeTableAccessibility()(tree);
+
+    const scopes = JSON.stringify(tree).match(/"scope":"\w+"/g);
+    expect(scopes).toEqual(['"scope":"col"', '"scope":"row"']);
+  });
+
+  it("wraps a bare table in a focusable, scrollable wrapper", () => {
+    const tree = hast(table());
+
+    rehypeTableAccessibility()(tree);
+
+    expect(tree.children[0]).toMatchObject({
+      tagName: "div",
+      properties: { className: ["table-wrapper"], tabIndex: 0 },
+      children: [{ tagName: "table" }],
+    });
+  });
+
+  it("makes an existing wrapper focusable without wrapping twice", () => {
+    const tree = hast(
+      element("div", [table()], { className: ["table-wrapper"] }),
+    );
+
+    rehypeTableAccessibility()(tree);
+
+    expect(tree.children[0]).toMatchObject({
+      tagName: "div",
+      properties: { tabIndex: 0 },
+      children: [{ tagName: "table" }],
+    });
+  });
+});
+
+describe("rehypeAutolinkHeadingsPlugin", () => {
+  it("appends an anchor link kept out of the tab order and hidden from screen readers", async () => {
+    const tree = hast(element("h2", [text("Nos actions")]));
+
+    await unified()
+      .use(rehypeSlug)
+      .use([rehypeAutolinkHeadingsPlugin])
+      .run(tree);
+
+    expect((tree.children[0] as Element).children[1]).toMatchObject({
+      tagName: "a",
+      properties: {
+        href: "#nos-actions",
+        className: ["anchor"],
+        ariaHidden: true,
+        tabIndex: -1,
+      },
+    });
+  });
+});
+
+describe("copyCodeTransformer", () => {
+  it("keeps the raw code on the block, for the copy button", () => {
+    const code = 'const yeeso = "IT";';
+    const pre = element("pre", [
+      element("code", [element("span", [text(code)])]),
+    ]);
+
+    copyCodeTransformer.pre(pre);
+
+    expect(pre.properties["data-code"]).toBe(code);
+  });
+});

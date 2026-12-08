@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildPageMetadata } from "@/config/seo";
+import { basePath } from "@/config/site";
+import { PageNumberSchema } from "@/entities/shared/values";
 import { ArticlesListPage } from "@/ui-kit/pages/Articles/ArticlesListPage";
 import {
   getAllArticles,
@@ -9,8 +11,6 @@ import {
 } from "@/usecases/articles";
 import { getAllAuthors } from "@/usecases/authors";
 
-const basePath = process.env.PAGES_BASE_PATH ?? "";
-
 type PageProps = {
   params: Promise<{
     page: string;
@@ -18,12 +18,9 @@ type PageProps = {
 };
 
 export default async function Page({ params }: PageProps) {
-  const { page } = await params;
-  const currentPage = Number(page);
-
-  if (Number.isNaN(currentPage) || currentPage < 1) {
-    notFound();
-  }
+  const parsed = PageNumberSchema.safeParse((await params).page);
+  if (!parsed.success) notFound();
+  const currentPage = parsed.data;
 
   const { articles, totalPages } = getPaginatedArticles(currentPage);
 
@@ -61,7 +58,7 @@ export async function generateMetadata({
   const currentPage = Number(page);
 
   return buildPageMetadata({
-    title: currentPage === 1 ? "Articles" : `Articles – page ${currentPage}`,
+    title: currentPage === 1 ? "Articles" : `Articles, page ${currentPage}`,
     description:
       "Le blog de Yeeso : articles rédigés par la communauté autour de l'IT, de la diversité et de l'inclusion dans la tech.",
     path: currentPage === 1 ? "/articles" : `/articles/page/${currentPage}`,

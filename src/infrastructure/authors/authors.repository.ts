@@ -1,6 +1,7 @@
-import { type Author, AuthorSchema } from "@/entities/authors/authors";
+import { AuthorSchema } from "@/entities/authors/authors";
 import { readContent } from "@/infrastructure/shared/read-content";
+import { readOncePerBuild } from "@/infrastructure/shared/read-once";
 
-export function readAuthors(): Author[] {
-  return readContent("authors", AuthorSchema);
-}
+export const readAuthors = readOncePerBuild(() =>
+  readContent("authors", AuthorSchema),
+);

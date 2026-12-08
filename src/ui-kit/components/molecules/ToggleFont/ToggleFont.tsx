@@ -1,8 +1,8 @@
 "use client";
 
 import { faFont } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import "./ToggleFont.css";
 
 type FontChoice = "default" | "opendyslexic" | "luciole";
@@ -15,6 +15,16 @@ const FONT_OPTIONS: { value: FontChoice; label: string }[] = [
 
 const isFontChoice = (value: string | null): value is FontChoice =>
   value === "opendyslexic" || value === "luciole";
+
+/** Switches the reading font, and remembers the choice. */
+function applyFont(font: FontChoice): void {
+  if (font === "default") {
+    document.documentElement.removeAttribute("data-font");
+  } else {
+    document.documentElement.setAttribute("data-font", font);
+  }
+  localStorage.setItem("font", font);
+}
 
 export const ToggleFont = () => {
   const [font, setFont] = useState<FontChoice>("default");
@@ -30,13 +40,7 @@ export const ToggleFont = () => {
   }, []);
 
   useEffect(() => {
-    if (!mounted) return;
-    if (font === "default") {
-      document.documentElement.removeAttribute("data-font");
-    } else {
-      document.documentElement.setAttribute("data-font", font);
-    }
-    localStorage.setItem("font", font);
+    if (mounted) applyFont(font);
   }, [font, mounted]);
 
   useEffect(() => {
@@ -84,7 +88,7 @@ export const ToggleFont = () => {
         aria-controls="font-toggle-panel"
         onClick={() => setIsOpen((prev) => !prev)}
       >
-        <FontAwesomeIcon icon={faFont} aria-hidden />
+        <Icon icon={faFont} />
         <span className="sr-only">Choisir une police de lecture</span>
       </button>
       <fieldset

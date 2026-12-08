@@ -1,10 +1,9 @@
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { HELLOASSO_URL, MEMBERSHIP_URL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./JoinNetworkSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const POINTS = [
   "Intégrer IT Women Network, notre réseau de femmes de la Tech et d'allié·es.",
@@ -45,14 +44,11 @@ export const JoinNetworkSection = () => {
           <ul className="join-network-section__list">
             {POINTS.map((point) => (
               <li key={point}>
-                <FontAwesomeIcon icon={faCheck} aria-hidden />
+                <Icon icon={faCheck} />
                 {point}
               </li>
             ))}
           </ul>
-          <p className="join-network-section__tagline">
-            Rencontrer • Échanger • Créer des liens
-          </p>
           <div className="join-network-section__cta">
             <StyledLink href={MEMBERSHIP_URL} filled brandColor="mint">
               J'adhère à Yeeso

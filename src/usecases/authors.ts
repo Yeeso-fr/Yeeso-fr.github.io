@@ -1,9 +1,14 @@
 import type { Author } from "@/entities/authors/authors";
 import { readAuthors } from "@/infrastructure/authors/authors.repository";
 
-export function getAllAuthors() {
-  return readAuthors();
+/** What the author use cases need from storage. */
+export type AuthorSource = { readAuthors(): Author[] };
+
+export function createAuthorUseCases(source: AuthorSource) {
+  return { getAllAuthors: () => source.readAuthors() };
 }
+
+export const { getAllAuthors } = createAuthorUseCases({ readAuthors });
 
 export type AuthorCredit = {
   name: string;

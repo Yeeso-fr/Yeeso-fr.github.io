@@ -8,7 +8,7 @@
   display: block;
   font-family: var(--font-secondary), sans-serif;
   font-weight: 700;
-  color: var(--color-lightblue);
+  color: var(--color-primary-strong);
   font-size: 1.5rem;
   line-height: 1;
   margin-bottom: 0.5rem;
@@ -21,7 +21,7 @@
 
 .join-voice-section__list {
   list-style: none;
-  margin: 0 0 1rem;
+  margin: 0 0 1.5rem;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -40,19 +40,6 @@
     color: var(--color-primary-strong);
   }
 }
-
-.join-voice-section__formats {
-  color: var(--font-color-muted);
-  font-size: 0.85rem;
-  margin: 0 0 1.5rem;
-}
-
-.join-voice-section__tagline {
-  font-weight: 800;
-  color: var(--color-primary-strong);
-  margin: 0 0 1.5rem;
-}
-
 .join-voice-section__cta {
   display: flex;
   flex-wrap: wrap;

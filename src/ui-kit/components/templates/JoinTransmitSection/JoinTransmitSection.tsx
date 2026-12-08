@@ -1,10 +1,9 @@
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { HELLOASSO_URL, MEMBERSHIP_URL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./JoinTransmitSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const POINTS = [
   "Rencontrer les jeunes dans les écoles, collèges et lycées.",
@@ -27,7 +26,7 @@ export const JoinTransmitSection = () => {
             src={`${basePath}/img/photos/houleymatou-balde-conference.webp`}
             srcSet={`${basePath}/img/photos/houleymatou-balde-conference-sm.webp 744w, ${basePath}/img/photos/houleymatou-balde-conference.webp 1142w`}
             sizes="(min-width: 768px) 50vw, 100vw"
-            alt="Houleymatou Balde lors d'une conférence"
+            alt="Houleymatou Baldé lors d'une conférence"
             width={1142}
             height={856}
           />
@@ -45,18 +44,15 @@ export const JoinTransmitSection = () => {
           <ul className="join-transmit-section__list">
             {POINTS.map((point) => (
               <li key={point}>
-                <FontAwesomeIcon icon={faCheck} aria-hidden />
+                <Icon icon={faCheck} />
                 {point}
               </li>
             ))}
           </ul>
           <p className="join-transmit-section__highlight">
             Transmettre fait aussi grandir : raconter son parcours, vulgariser
-            son métier et prendre la parole développent aussi de nouvelles
+            son métier et prendre la parole développent de nouvelles
             compétences.
-          </p>
-          <p className="join-transmit-section__tagline">
-            Transmettre • Sensibiliser • Inspirer
           </p>
           <div className="join-transmit-section__cta">
             <StyledLink href={MEMBERSHIP_URL} filled brandColor="mint">

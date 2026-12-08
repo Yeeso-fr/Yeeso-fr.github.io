@@ -1,10 +1,9 @@
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { HELLOASSO_URL, MEMBERSHIP_URL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./JoinVoiceSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const POINTS = [
   "Partager votre parcours, votre métier et votre expertise.",
@@ -35,18 +34,11 @@ export const JoinVoiceSection = () => {
           <ul className="join-voice-section__list">
             {POINTS.map((point) => (
               <li key={point}>
-                <FontAwesomeIcon icon={faCheck} aria-hidden />
+                <Icon icon={faCheck} />
                 {point}
               </li>
             ))}
           </ul>
-          <p className="join-voice-section__formats" aria-hidden="true">
-            Portraits & campagnes • Livre Yeeso • YouTube • Articles & contenus
-            • Conférences & IT Women Talks
-          </p>
-          <p className="join-voice-section__tagline">
-            Partager • Être visible • Inspirer
-          </p>
           <div className="join-voice-section__cta">
             <StyledLink href={MEMBERSHIP_URL} filled brandColor="mint">
               J'adhère à Yeeso

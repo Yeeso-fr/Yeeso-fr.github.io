@@ -1,83 +1,8 @@
 import { faLinkedin } from "@fortawesome/free-brands-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { BUREAU, SQUAD_LEADERS } from "@/config/team";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./AboutTeamSection.css";
-
-const BUREAU = [
-  {
-    name: "Sandrine Waleckx",
-    role: "Présidente",
-    job: "Soignante",
-    linkedin: "https://www.linkedin.com/in/sandrine-waleckx-a1a631215/",
-  },
-  {
-    name: "Ibrahima Bah",
-    role: "Trésorier",
-    job: "Consultant IT Senior",
-    linkedin: "https://www.linkedin.com/in/ibrahima-amadou-bah/",
-  },
-  {
-    name: "David Dérigent",
-    role: "Vice-Président",
-    job: "Architecte Solutions",
-    linkedin: "https://www.linkedin.com/in/david-d%C3%A9rigent-3220981/",
-  },
-  {
-    name: "Pauline Bicheler Diallo",
-    role: "Secrétaire Générale",
-    job: "Responsable Diversité et Inclusion",
-    linkedin: "https://www.linkedin.com/in/paulinebicheler/",
-  },
-] as const;
-
-const SQUAD_LEADERS = [
-  {
-    domain: "Communication",
-    name: "Virginie",
-    linkedin:
-      "https://www.linkedin.com/in/virginie-voyenet-%F0%9F%92%8E-59b7811/",
-  },
-  {
-    domain: "Média et PR",
-    name: "Ibrahima",
-    linkedin: "https://www.linkedin.com/in/ibrahima-amadou-bah/",
-  },
-  {
-    domain: "Stratégie",
-    name: "Jeanne",
-    linkedin: "https://www.linkedin.com/in/jeanne-teillac/",
-  },
-  {
-    domain: "Sensibilisation",
-    name: "Jessica",
-    linkedin: "https://www.linkedin.com/in/jprot/",
-  },
-  {
-    domain: "Animation",
-    name: "Floriane",
-    linkedin: "https://www.linkedin.com/in/floriane-poupeney-69800696/",
-  },
-  {
-    domain: "Mentorat",
-    name: "Marie-Laure",
-    linkedin: "https://www.linkedin.com/in/marie-laure-mabongo-8463b891/",
-  },
-  {
-    domain: "Partenariats",
-    name: "Pauline",
-    linkedin: "https://www.linkedin.com/in/paulinebicheler/",
-  },
-  {
-    domain: "DAF, SI, Admin",
-    name: "David",
-    linkedin: "https://www.linkedin.com/in/david-d%C3%A9rigent-3220981/",
-  },
-  {
-    domain: "Support IT",
-    name: "Angélique",
-    linkedin: "https://www.linkedin.com/in/angelique-henry/",
-  },
-] as const;
 
 export const AboutTeamSection = () => {
   return (
@@ -109,7 +34,7 @@ export const AboutTeamSection = () => {
                 ariaLabel={`Voir le profil LinkedIn de ${member.name}`}
                 className="about-team-card__linkedin"
               >
-                <FontAwesomeIcon icon={faLinkedin} aria-hidden />
+                <Icon icon={faLinkedin} />
               </StyledLink>
             </li>
           ))}

@@ -1,5 +1,5 @@
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import {
   Timeline,
   type TimelineTone,
@@ -74,7 +74,7 @@ export const ConferencePartnershipSection = () => {
         <ul className="conference-partnership-section__extras-list">
           {EXTRAS.map((extra) => (
             <li key={extra}>
-              <FontAwesomeIcon icon={faPlus} aria-hidden />
+              <Icon icon={faPlus} />
               {extra}
             </li>
           ))}

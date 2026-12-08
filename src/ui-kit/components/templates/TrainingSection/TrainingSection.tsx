@@ -1,6 +1,6 @@
 import { faGraduationCap } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { PARTNERSHIP_EMAIL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { OfferBlock } from "@/ui-kit/components/molecules/OfferBlock/OfferBlock";
 import { Tabs } from "@/ui-kit/components/molecules/Tabs/Tabs";
 import "./TrainingSection.css";
@@ -12,8 +12,8 @@ export const TrainingSection = () => {
         <span className="section-eyebrow">Formations</span>
         <h2 className="training-section__title">Faire grandir les équipes</h2>
         <p className="training-section__lead">
-          <FontAwesomeIcon icon={faGraduationCap} aria-hidden /> Des formats
-          courts pour sensibiliser et outiller vos équipes, animés par Yeeso.
+          <Icon icon={faGraduationCap} /> Des formats courts pour sensibiliser
+          et outiller vos équipes, animés par Yeeso.
         </p>
 
         <Tabs
@@ -27,7 +27,7 @@ export const TrainingSection = () => {
                   modifier="offer-block--noir"
                   kicker="Formation • Prise de parole en public"
                   title="Trouver sa voix. Porter son message. Marquer les esprits."
-                  description="Une formation pratique et interactive pour gagner en confiance, structurer ses idées et prendre la parole avec impact, nourrie d'une expérience concrète de la scène et de l'accompagnement d'intervenants."
+                  description="Une formation pratique et interactive pour gagner en confiance, structurer ses idées et prendre la parole avec assurance, tirée d'une expérience concrète de la scène et de l'accompagnement d'intervenants."
                   bulletsIntro="Vous bénéficiez de :"
                   bullets={[
                     "une formation sur mesure",

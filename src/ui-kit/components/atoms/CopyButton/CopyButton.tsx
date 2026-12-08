@@ -1,8 +1,8 @@
 "use client";
 
 import { faCheck, faCopy } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 
 interface CopyButtonProps {
   code: string;
@@ -28,7 +28,7 @@ export const CopyButton = ({ code, className = "" }: CopyButtonProps) => {
       className={`copy ${className}`}
       onClick={copyToClipboard}
     >
-      <FontAwesomeIcon icon={isCopied ? faCheck : faCopy} aria-hidden />
+      <Icon icon={isCopied ? faCheck : faCopy} />
       <span className="sr-only">
         {isCopied ? "Code copié dans le presse-papier" : "Copier le code"}
       </span>

@@ -116,7 +116,7 @@ export const Timeline = ({
           <div
             className="timeline-row"
             data-reverse={rowIndex % 2 === 1}
-            style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` }}
+            style={{ "--timeline-columns": columns } as React.CSSProperties}
             key={row[0].title}
           >
             {row.map((step, colIndex) => {

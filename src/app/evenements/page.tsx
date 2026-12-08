@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/config/seo";
+import { basePath } from "@/config/site";
+import { EventsPage } from "@/ui-kit/pages/Events/EventsPage";
+import { getLatestReplays, getUpcomingEvents } from "@/usecases/events";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Événements",
+  description:
+    "Les prochains événements Yeeso (IT Women Talks, cafés networking, masterclasses), nos replays et comment prendre la parole lors de nos événements.",
+  path: "/evenements",
+  basePath,
+});
+
+export default async function Page() {
+  const [events, replays] = await Promise.all([
+    getUpcomingEvents(),
+    getLatestReplays(4),
+  ]);
+  return <EventsPage events={events} replays={replays} />;
+}
