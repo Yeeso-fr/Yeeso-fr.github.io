@@ -85,16 +85,6 @@ export const ArticleDetailPage = ({
                 ))}
               </div>
             )}
-            {article.originalUrl && (
-              <p className="article-page__original">
-                <StyledLink
-                  href={article.originalUrl}
-                  ariaLabel="Lire l'article original (lien externe, ouvre un nouvel onglet)"
-                >
-                  Lire l&apos;article original
-                </StyledLink>
-              </p>
-            )}
 
             {article.coverImage && (
               <img

@@ -8,7 +8,6 @@ export const ArticleSchema = z.object({
   coAuthor: z.string().optional(),
   publishedAt: z.iso.date(),
   categories: z.array(z.string()),
-  originalUrl: z.url().optional(),
   coverImage: z
     .object({
       src: z.union([z.url(), z.string().startsWith("/")]),
