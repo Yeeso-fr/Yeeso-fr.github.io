@@ -1,7 +1,5 @@
 import { faLinkedin } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Badge } from "@/ui-kit/components/molecules/Badge/Badge";
-import { BookPurchaseLinks } from "@/ui-kit/components/molecules/BookPurchaseLinks/BookPurchaseLinks";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./BookEndorsementSection.css";
 
@@ -19,9 +17,9 @@ const CREDENTIALS = [
 
 export const BookEndorsementSection = () => {
   return (
-    <section className="book-endorsement-section" id="livre">
+    <section className="book-endorsement-section" id="signataires">
       <div className="container">
-        <span className="section-eyebrow">Le livre</span>
+        <span className="section-eyebrow">Signataires</span>
         <h2 className="book-endorsement-section__title">
           #techForAll : elles soutiennent le livre Yeeso
         </h2>
@@ -30,52 +28,47 @@ export const BookEndorsementSection = () => {
           d'être signataires du livre Yeeso. Parmi elles, Élisabeth Moreno.
         </p>
 
-        <div className="book-endorsement-card">
-          <div className="book-endorsement-card__content">
-            <Badge filled color="var(--color-lightpurple)">
-              Signataire du livre #techForAll
-            </Badge>
-            <blockquote className="book-endorsement-card__quote">
-              <p>
-                « Un monde digital sans les femmes, c'est comme une IA sans
-                données : inefficace et incomplète. Il est urgent de
-                reprogrammer le système. »
-              </p>
-              <footer>
-                Élisabeth Moreno
-                <StyledLink
-                  href={ELISABETH_MORENO_LINKEDIN_URL}
-                  iconOnly
-                  ariaLabel="Voir le profil LinkedIn d'Élisabeth Moreno"
-                  className="book-endorsement-card__linkedin"
-                >
-                  <FontAwesomeIcon icon={faLinkedin} aria-hidden />
-                </StyledLink>
-              </footer>
-            </blockquote>
-            <div className="book-endorsement-card__credentials">
-              <h3 className="book-endorsement-card__credentials-title">
-                Ses engagements
-              </h3>
-              <ul>
-                {CREDENTIALS.map((credential) => (
-                  <li key={credential}>{credential}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <figure className="book-endorsement-card__photo">
-            <img
-              src={`${basePath}/img/photos/elisabeth-moreno.webp`}
-              alt=""
-              width={890}
-              height={1350}
-            />
-          </figure>
-        </div>
+        <figure className="book-endorsement">
+          <blockquote className="book-endorsement__quote">
+            <p>
+              « Un monde digital sans les femmes, c'est comme une IA sans
+              données : inefficace et incomplète. Il est urgent de reprogrammer
+              le système. »
+            </p>
+          </blockquote>
+          <img
+            className="book-endorsement__photo"
+            src={`${basePath}/img/photos/elisabeth-moreno.webp`}
+            alt=""
+            width={890}
+            height={1350}
+          />
+          <figcaption className="book-endorsement__author">
+            <span className="book-endorsement__identity">
+              <span className="book-endorsement__name">Élisabeth Moreno</span>
+              <span className="book-endorsement__role">
+                Signataire du livre #techForAll
+              </span>
+            </span>
+            <StyledLink
+              href={ELISABETH_MORENO_LINKEDIN_URL}
+              iconOnly
+              ariaLabel="Voir le profil LinkedIn d'Élisabeth Moreno"
+            >
+              <FontAwesomeIcon icon={faLinkedin} aria-hidden />
+            </StyledLink>
+          </figcaption>
+        </figure>
 
-        <div className="book-endorsement-section__cta">
-          <BookPurchaseLinks />
+        <div className="book-endorsement__credentials">
+          <h3 className="book-endorsement__credentials-title">
+            Ses engagements
+          </h3>
+          <ul>
+            {CREDENTIALS.map((credential) => (
+              <li key={credential}>{credential}</li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
