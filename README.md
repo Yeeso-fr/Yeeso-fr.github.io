@@ -21,6 +21,7 @@ QA scores ([detail](https://yeeso.fr/a-propos#qualite)), refreshed by the `QA on
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 **Table of Contents**
 
+- [Documentation](#documentation)
 - [Getting Started](#getting-started)
   - [Production preview](#production-preview)
   - [Environment variables](#environment-variables)
@@ -57,6 +58,12 @@ QA scores ([detail](https://yeeso.fr/a-propos#qualite)), refreshed by the `QA on
 ![MDX badge](https://img.shields.io/badge/MDX-000000?style=flat&logo=markdown)
 ![Zod badge](https://img.shields.io/badge/Zod-000000?style=flat&logo=zod)
 ![Lefthook badge](https://img.shields.io/badge/Lefthook-000000?style=flat&logo=lefthook)
+
+## Documentation
+
+- [Mettre à jour le site](docs/maintenance.md) : ce qui se rafraîchit tout seul (événements, annuaire), ce qui passe par une pull request, et les secrets à renouveler.
+- [Décisions d'architecture (ADR)](docs/adr/README.md).
+- [Contribuer au blog](CONTRIBUTING.md).
 
 ## Getting Started
 
