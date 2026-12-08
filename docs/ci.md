@@ -82,4 +82,5 @@ Pour une mise à jour majeure, lire les notes de version avant de merger : elles
 
 - **La CI ne tourne que sur les pull requests vers `main`.** Une pull request vers une autre branche (`release/v2`, par exemple) n'est pas vérifiée : lancer les commandes ci-dessus en local avant de la merger.
 - **Node 22 en CI.** Utiliser la même version majeure en local évite les écarts.
+- **Deux serveurs dans le même run.** Les tests d'accessibilité lisent `pnpm dev` sur le port 3000 ; la CSP et Lighthouse lisent le site construit, servi sur le port 4000 (`serve … --no-port-switching`). Un port à part évite qu'un serveur de dev resté actif soit testé à la place du site construit. En local, `CSP_BASE_URL` et `LIGHTHOUSE_BASE_URL` choisissent l'adresse testée.
 - **Lighthouse n'est pas bloquant.** Ses scores varient selon la machine ; il est lancé à la main par *QA on demand*. Le plafond de JavaScript, lui, est mesuré à chaque pull request.

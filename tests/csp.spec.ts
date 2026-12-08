@@ -39,13 +39,18 @@ async function watchViolations(page: Page): Promise<() => Promise<string[]>> {
 }
 
 test.describe("Content-Security-Policy", () => {
+  test.beforeAll(async ({ request }) => {
+    const html = await (await request.get(`${baseUrl}/`)).text();
+    expect(
+      html,
+      `${baseUrl} serves no CSP: it must be the built site (pnpm build, then serve out), not pnpm dev`,
+    ).toContain('http-equiv="Content-Security-Policy"');
+  });
+
   for (const path of exportedPaths()) {
     test(`blocks nothing the site needs on ${path}`, async ({ page }) => {
       const violations = await watchViolations(page);
       await page.goto(baseUrl + path, { waitUntil: "networkidle" });
-      await expect(
-        page.locator('meta[http-equiv="Content-Security-Policy"]'),
-      ).toHaveCount(1);
       expect(await violations()).toEqual([]);
     });
   }
