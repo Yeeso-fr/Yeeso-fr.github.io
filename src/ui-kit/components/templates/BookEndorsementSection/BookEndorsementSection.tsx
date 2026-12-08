@@ -1,18 +1,9 @@
 import { faLinkedin } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { BOOK_ENDORSEMENT } from "@/config/book-endorsement";
 import { basePath } from "@/config/site";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./BookEndorsementSection.css";
-
-const ELISABETH_MORENO_LINKEDIN_URL =
-  "https://www.linkedin.com/in/elisabeth-s-moreno/";
-
-const CREDENTIALS = [
-  "Ministre de l'égalité femmes-hommes 2020-2022",
-  "Présidente de la Fondation Femmes@Numérique",
-  "Présidente du CA de Ring Capital et Ring Africa",
-  "Présidente de La Puissance du Lien",
-] as const;
 
 export const BookEndorsementSection = () => {
   return (
@@ -50,7 +41,7 @@ export const BookEndorsementSection = () => {
               </span>
             </span>
             <StyledLink
-              href={ELISABETH_MORENO_LINKEDIN_URL}
+              href={BOOK_ENDORSEMENT.linkedin}
               iconOnly
               ariaLabel="Voir le profil LinkedIn d'Élisabeth Moreno"
             >
@@ -64,7 +55,7 @@ export const BookEndorsementSection = () => {
             Ses engagements
           </h3>
           <ul>
-            {CREDENTIALS.map((credential) => (
+            {BOOK_ENDORSEMENT.credentials.map((credential) => (
               <li key={credential}>{credential}</li>
             ))}
           </ul>

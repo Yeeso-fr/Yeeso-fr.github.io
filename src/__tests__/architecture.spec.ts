@@ -20,7 +20,7 @@ type Layer =
 // ──────────────────────────────────────────────────────────
 const RULES: Record<Layer, { internal: Layer[]; external: string[] | "any" }> =
   {
-    config: { internal: [], external: [] },
+    config: { internal: ["config"], external: [] },
     entities: { internal: ["entities"], external: ["zod"] },
     infrastructure: {
       internal: ["infrastructure", "entities", "config"],

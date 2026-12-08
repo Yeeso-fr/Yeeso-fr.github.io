@@ -4,6 +4,7 @@ import { clsx } from "clsx";
 import type { CSSProperties } from "react";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { basePath } from "@/config/site";
+import { HOME_HERO_LEADERS } from "@/config/team";
 import { Badge } from "@/ui-kit/components/molecules/Badge/Badge";
 import { ScrollCue } from "@/ui-kit/components/molecules/ScrollCue/ScrollCue";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
@@ -19,97 +20,6 @@ const TICKER_ITEMS = [
   "Mentorat",
   "Élargir le champ des possibles",
 ];
-
-const LEADERS = [
-  {
-    name: "Albane",
-    role: "Leader d'antenne, Lyon",
-    photo: "albane.webp",
-    width: 920,
-    height: 900,
-    heightScale: 0.7,
-  },
-  {
-    name: "Angélique",
-    role: "Leader de squad, Support IT",
-    photo: "angelique.webp",
-    width: 1200,
-    height: 1200,
-    heightScale: 0.7,
-  },
-  {
-    name: "Angi",
-    role: "Leader d'antenne, Nantes",
-    photo: "angi.webp",
-    width: 1200,
-    height: 1200,
-    heightScale: 0.8,
-  },
-  {
-    name: "Emmanuelle",
-    role: "Leader d'antenne, Paris",
-    photo: "emmanuelle.webp",
-    width: 1024,
-    height: 950,
-    heightScale: 0.85,
-  },
-  {
-    name: "Floriane",
-    role: "Leader de squad, Animation",
-    photo: "floriane.webp",
-    width: 800,
-    height: 800,
-    heightScale: 0.7,
-  },
-  {
-    name: "Jacqueline",
-    role: "Leader d'antenne, Lille",
-    photo: "jacqueline.webp",
-    width: 800,
-    height: 720,
-    heightScale: 0.7,
-  },
-  {
-    name: "Jeanne",
-    role: "Leader de squad, Stratégie",
-    photo: "jeanne.webp",
-    width: 974,
-    height: 900,
-    heightScale: 0.6,
-  },
-  {
-    name: "Loudie",
-    role: "Leader d'antenne, Biarritz",
-    photo: "loudie.webp",
-    width: 1917,
-    height: 1821,
-    heightScale: 0.6,
-  },
-  {
-    name: "Manon",
-    role: "Leader d'antenne, Rennes",
-    photo: "manon.webp",
-    width: 800,
-    height: 1280,
-    heightScale: 1,
-  },
-  {
-    name: "Marie-Laure",
-    role: "Leader de squad, Mentorat",
-    photo: "marie-laure.webp",
-    width: 800,
-    height: 1200,
-    heightScale: 1,
-  },
-  {
-    name: "Marie",
-    role: "Leader d'antenne, Toulouse",
-    photo: "marie.webp",
-    width: 1200,
-    height: 1200,
-    heightScale: 0.68,
-  },
-] as const;
 
 const ROTATE_INTERVAL_MS = 10_000;
 
@@ -140,7 +50,7 @@ function pickTwoDistinctIndexes(
   return [first, second];
 }
 
-type Leader = (typeof LEADERS)[number];
+type Leader = (typeof HOME_HERO_LEADERS)[number];
 
 const teamPhoto = (file: string) => `${basePath}/img/photos/team/${file}`;
 
@@ -180,7 +90,9 @@ export const HomeHero = () => {
   const [pair, setPair] = useState<[number, number] | null>(null);
 
   useLayoutEffect(() => {
-    setPair((current) => pickTwoDistinctIndexes(LEADERS.length, current ?? []));
+    setPair((current) =>
+      pickTwoDistinctIndexes(HOME_HERO_LEADERS.length, current ?? []),
+    );
   }, []);
 
   useEffect(() => {
@@ -194,13 +106,15 @@ export const HomeHero = () => {
         return;
       }
       setPair((current) =>
-        pickTwoDistinctIndexes(LEADERS.length, current ?? []),
+        pickTwoDistinctIndexes(HOME_HERO_LEADERS.length, current ?? []),
       );
     }, ROTATE_INTERVAL_MS);
     return () => clearInterval(id);
   }, []);
 
-  const [left, right] = pair ? [LEADERS[pair[0]], LEADERS[pair[1]]] : [];
+  const [left, right] = pair
+    ? [HOME_HERO_LEADERS[pair[0]], HOME_HERO_LEADERS[pair[1]]]
+    : [];
 
   return (
     <div className="home-hero-block">

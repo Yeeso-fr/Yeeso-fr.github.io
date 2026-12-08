@@ -35,7 +35,11 @@ Une fiche invalide ou sans consentement est écartée sans casser le build.
 |---|---|
 | Articles du blog et auteur·ices | `src/content/` (voir [CONTRIBUTING.md](../CONTRIBUTING.md)) |
 | Leaders et villes des antennes | [`src/config/antenna-leaders.ts`](../src/config/antenna-leaders.ts) |
-| Logos du bandeau « Ils collaborent avec Yeeso » | Liste `PARTNERS` de [`PartnersSection.tsx`](../src/ui-kit/components/templates/PartnersSection/PartnersSection.tsx), logos dans `public/` |
+| Bureau, leaders de squads, leaders en photo sur l'accueil | [`src/config/team.ts`](../src/config/team.ts), photos dans `public/img/photos/team/` |
+| Logos du bandeau « Ils collaborent avec Yeeso » | [`src/config/partners.ts`](../src/config/partners.ts), logos dans `public/img/logos/` |
+| Signataire du livre (Élisabeth Moreno) | [`src/config/book-endorsement.ts`](../src/config/book-endorsement.ts) |
+| Questions de la FAQ | [`faq-items.tsx`](../src/ui-kit/components/templates/FaqSection/faq-items.tsx) |
+| Catégories du blog | `ARTICLE_CATEGORIES` dans [`src/entities/articles/articles.ts`](../src/entities/articles/articles.ts) |
 | Liens externes (HelloAsso, Meetup, YouTube, Conference Hall…) | [`src/config/social-links.ts`](../src/config/social-links.ts) |
 | Scores qualité (Lighthouse, axe, EcoIndex) | Workflow *QA on demand*, lancé à la main : il ouvre une PR avec `src/content/qa-scores.json` |
 
