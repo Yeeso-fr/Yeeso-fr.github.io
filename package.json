@@ -14,7 +14,7 @@
   ],
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "next build && node scripts/add-csp.mjs",
     "start": "serve out -l 3000",
     "lint": "biome check",
     "format": "biome format --write",
@@ -29,6 +29,7 @@
     "test:ui": "vitest run --project storybook --reporter=default --reporter=json --outputFile=storybook-report.json && playwright test tests/a11y.spec.ts",
     "test:a11y:content": "playwright test tests/a11y-content.spec.ts",
     "test:lighthouse": "playwright test tests/lighthouse.spec.ts",
+    "test:csp": "playwright test tests/csp.spec.ts",
     "test:report": "playwright show-report",
     "qa:scores": "node scripts/generate-qa-scores.mjs",
     "check:bundle": "node scripts/check-bundle-size.mjs",

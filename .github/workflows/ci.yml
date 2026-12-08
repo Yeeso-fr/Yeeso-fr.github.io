@@ -82,3 +82,14 @@ jobs:
 
       - name: JavaScript budget per page
         run: pnpm check:bundle
+
+      - name: Serve the built site
+        run: pnpm start &
+
+      - name: Content-Security-Policy blocks nothing the site needs
+        run: |
+          for i in $(seq 1 30); do
+            curl -sSf http://localhost:3000 > /dev/null && break
+            sleep 1
+          done
+          pnpm test:csp
