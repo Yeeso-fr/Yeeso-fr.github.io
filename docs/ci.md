@@ -6,7 +6,7 @@ Ce que GitHub Actions vérifie, quand, et que faire quand une étape échoue. Le
 
 | Workflow | Se lance | Vérifie | Bloque |
 |---|---|---|---|
-| [**CI**](../.github/workflows/ci.yml) | Pull request vers `main` | Tout : lint, failles, tests, accessibilité, build, poids, CSP | Le merge (vérification requise) |
+| [**CI**](../.github/workflows/ci.yml) | Pull request vers `main` ou une branche `release/…` | Tout : lint, failles, tests, accessibilité, build, poids, CSP | Le merge (vérification requise) |
 | [**Content accessibility check**](../.github/workflows/pr-content-a11y.yml) | Pull request qui touche `src/content/` | Accessibilité des articles et fiches auteur·ice modifiés | Signale le problème dans la PR |
 | [**Deploy Yeeso to GitHub Pages**](../.github/workflows/deploy.yml) | Push sur `main`, chaque nuit, à la main | Lint et tests rapides, puis build et publication | La mise en ligne |
 | [**QA on demand**](../.github/workflows/qa-on-demand.yml) | À la main | Accessibilité, Storybook, Lighthouse, EcoIndex | Rien : met à jour les scores affichés sur le site |
@@ -82,7 +82,7 @@ Pour une mise à jour majeure, lire les notes de version avant de merger : elles
 
 ## Limites connues
 
-- **La CI ne tourne que sur les pull requests vers `main`.** Une pull request vers une autre branche (`release/v2`, par exemple) n'est pas vérifiée : lancer les commandes ci-dessus en local avant de la merger.
+- **La CI ne tourne que sur les pull requests vers `main` et les branches `release/…`.** Une pull request vers une autre branche n'est pas vérifiée : lancer les commandes ci-dessus en local avant de la merger.
 - **Node 22 en CI.** Utiliser la même version majeure en local évite les écarts.
 - **Deux serveurs dans le même run.** Les tests d'accessibilité lisent `pnpm dev` sur le port 3000 ; la CSP et Lighthouse lisent le site construit, servi sur le port 4000 (`serve … --no-port-switching`). Un port à part évite qu'un serveur de dev resté actif soit testé à la place du site construit. En local, `CSP_BASE_URL` et `LIGHTHOUSE_BASE_URL` choisissent l'adresse testée.
 - **Lighthouse n'est pas bloquant.** Ses scores varient selon la machine ; il est lancé à la main par *QA on demand*. Le plafond de JavaScript, lui, est mesuré à chaque pull request.
