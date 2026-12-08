@@ -1,4 +1,13 @@
-import type { MeetupEvent, Video } from "@/entities/events/events";
+import type {
+  MeetupEvent,
+  MeetupEventDetails,
+  Video,
+} from "@/entities/events/events";
+import {
+  type ParisDateTime,
+  type PublicPath,
+  toParisDateTime,
+} from "@/entities/shared/values";
 import {
   readMeetupEventDetails,
   readMeetupEvents,
@@ -6,6 +15,11 @@ import {
   storeVideoPoster,
   storeVideoThumbnail,
 } from "@/infrastructure/events/events.repository";
+import {
+  collapseWhitespace,
+  truncateOnWord,
+  unlinkMarkdown,
+} from "@/usecases/text";
 
 export type UpcomingEvent = MeetupEvent & {
   /** Bracketed prefix of the Meetup title (`[LILLE]`, `[VISIO]`…), if any. */
@@ -18,14 +32,14 @@ export type UpcomingEvent = MeetupEvent & {
   venue?: string;
   city?: string;
   /** Locally stored event picture. */
-  image?: string;
+  image?: PublicPath;
 };
 
 export type VideoWithThumbnail = Video & {
   /** Small thumbnail, for cards. */
-  thumbnail?: string;
+  thumbnail?: PublicPath;
   /** Sharpest available thumbnail, for the large player (first video only). */
-  poster?: string;
+  poster?: PublicPath;
 };
 
 /** `[LILLE] IT Women Talks` → `{ tag: "Lille", title: "IT Women Talks" }`. */
@@ -48,28 +62,27 @@ const SUMMARY_LENGTH = 180;
  * Meetup descriptions are Markdown, prefixed with the group name in capitals
  * (`IT WOMEN TALKS`). Keeps the first real paragraph, as plain text.
  */
-export function summarizeDescription(
-  description: string | undefined,
-): string | undefined {
-  if (!description) return undefined;
+export function summarizeDescription(description = ""): string | undefined {
+  const first = withoutGroupName(description)
+    .split(/\n\s*\n/)
+    .map(toPlainText)
+    .find(Boolean);
+  return first && truncateOnWord(first, SUMMARY_LENGTH);
+}
+
+/** Drops a first line written in capitals only. */
+function withoutGroupName(description: string): string {
   const [firstLine, ...rest] = description.split("\n");
   const isGroupName = /\p{Lu}/u.test(firstLine) && !/\p{Ll}/u.test(firstLine);
-  const body = isGroupName ? rest.join("\n") : description;
-  const first = body
-    .split(/\n\s*\n/)
-    .map((paragraph) =>
-      paragraph
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-        .replace(/(\*\*|__|\*|`)/g, "")
-        .replace(/^\s*[#>]+\s*/gm, "")
-        .replace(/\s+/g, " ")
-        .trim(),
-    )
-    .find(Boolean);
-  if (!first) return undefined;
-  if (first.length <= SUMMARY_LENGTH) return first;
-  return `${first.slice(0, SUMMARY_LENGTH).replace(/\s+\S*$/, "")}…`;
+  return isGroupName ? rest.join("\n") : description;
 }
+
+const toPlainText = (paragraph: string) =>
+  collapseWhitespace(
+    unlinkMarkdown(paragraph)
+      .replace(/(\*\*|__|\*|`)/g, "")
+      .replace(/^\s*[#>]+\s*/gm, ""),
+  );
 
 /**
  * Members-only, chosen non-mixity events say so in their Meetup description
@@ -82,16 +95,14 @@ export function isMembersOnlyEvent(description: string | undefined): boolean {
 }
 
 /** Current Paris wall-clock time, in the same format as `MeetupEvent` dates. */
-export function parisNow(now = new Date()): string {
-  return now
-    .toLocaleString("sv-SE", { timeZone: "Europe/Paris" })
-    .replace(" ", "T");
+export function parisNow(now = new Date()): ParisDateTime {
+  return toParisDateTime(now);
 }
 
 /** Events not over yet, soonest first. */
 export function selectUpcomingEvents(
   events: MeetupEvent[],
-  now: string,
+  now: ParisDateTime,
 ): UpcomingEvent[] {
   return events
     .filter((event) => event.endsAt >= now)
@@ -104,44 +115,65 @@ export function selectUpcomingEvents(
     }));
 }
 
-export async function getUpcomingEvents(
-  now = parisNow(),
-): Promise<UpcomingEvent[]> {
-  const events = selectUpcomingEvents(await readMeetupEvents(), now);
-  return Promise.all(
-    events.map(async (event) => {
-      const details = await readMeetupEventDetails(event);
-      const { imageUrl: _remote, ...local } = details ?? {};
-      const withDetails = { ...event, ...local };
-      // A "[VISIO]" title wins over the venue Meetup may still list, and
-      // holds even when the event page could not be read.
-      if (event.tag === "Visio") {
-        return {
-          ...withDetails,
-          isOnline: true,
-          venue: undefined,
-          city: undefined,
-        };
-      }
-      return withDetails;
-    }),
-  );
+/** What the event use cases need from Meetup and YouTube. */
+export type EventSource = {
+  readMeetupEvents(): Promise<MeetupEvent[]>;
+  readMeetupEventDetails(
+    event: MeetupEvent,
+  ): Promise<(MeetupEventDetails & { image?: PublicPath }) | undefined>;
+  readReplays(): Promise<Video[]>;
+  storeVideoThumbnail(video: Video): Promise<PublicPath | undefined>;
+  storeVideoPoster(video: Video): Promise<PublicPath | undefined>;
+};
+
+export function createEventUseCases(source: EventSource) {
+  async function getUpcomingEvents(now = parisNow()): Promise<UpcomingEvent[]> {
+    const events = selectUpcomingEvents(await source.readMeetupEvents(), now);
+    return Promise.all(
+      events.map(async (event) => {
+        const details = await source.readMeetupEventDetails(event);
+        const { imageUrl: _remote, ...local } = details ?? {};
+        const withDetails = { ...event, ...local };
+        // A "[VISIO]" title wins over the venue Meetup may still list, and
+        // holds even when the event page could not be read.
+        if (event.tag === "Visio") {
+          return {
+            ...withDetails,
+            isOnline: true,
+            venue: undefined,
+            city: undefined,
+          };
+        }
+        return withDetails;
+      }),
+    );
+  }
+
+  /** Most recent replays first, with locally stored thumbnails. */
+  async function getLatestReplays(
+    count: number,
+  ): Promise<VideoWithThumbnail[]> {
+    const latest = [...(await source.readReplays())]
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+      .slice(0, count);
+    return Promise.all(
+      latest.map(async (video, index) => ({
+        ...video,
+        thumbnail: await source.storeVideoThumbnail(video),
+        // Only the first video is shown large before anything is played: the
+        // others start playing when picked, so they never need a poster.
+        poster: index === 0 ? await source.storeVideoPoster(video) : undefined,
+      })),
+    );
+  }
+
+  return { getUpcomingEvents, getLatestReplays };
 }
 
-/** Most recent replays first, with locally stored thumbnails. */
-export async function getLatestReplays(
-  count: number,
-): Promise<VideoWithThumbnail[]> {
-  const latest = [...(await readReplays())]
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-    .slice(0, count);
-  return Promise.all(
-    latest.map(async (video, index) => ({
-      ...video,
-      thumbnail: await storeVideoThumbnail(video),
-      // Only the first video is shown large before anything is played: the
-      // others start playing when picked, so they never need a poster.
-      poster: index === 0 ? await storeVideoPoster(video) : undefined,
-    })),
-  );
-}
+export const { getUpcomingEvents, getLatestReplays } = createEventUseCases({
+  readMeetupEvents,
+  readMeetupEventDetails,
+  readReplays,
+  storeVideoThumbnail,
+  storeVideoPoster,
+});

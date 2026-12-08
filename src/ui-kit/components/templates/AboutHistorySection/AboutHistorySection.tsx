@@ -1,10 +1,9 @@
 import { faArrowRightLong } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { LINKEDIN_URL } from "@/config/social-links";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./AboutHistorySection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const TIMELINE = [
   {
@@ -78,6 +77,14 @@ export const AboutHistorySection = () => {
                 width={840}
                 height={1120}
               />
+              {/* Decorative: shown on hover only, so hidden from assistive
+                  tech. Same pronunciation as the footer. */}
+              <span
+                className="about-history-section__bubble"
+                aria-hidden="true"
+              >
+                On dit /yéːso/&nbsp;!
+              </span>
             </figure>
             <div className="about-history-section__bio">
               <h3>Houleymatou Baldé</h3>

@@ -1,10 +1,9 @@
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { HELLOASSO_URL, MEMBERSHIP_URL } from "@/config/social-links";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./JoinNetworkSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const POINTS = [
   "Intégrer IT Women Network, notre réseau de femmes de la Tech et d'allié·es.",

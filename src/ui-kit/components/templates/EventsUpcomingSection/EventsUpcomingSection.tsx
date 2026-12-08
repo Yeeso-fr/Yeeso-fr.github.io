@@ -7,13 +7,12 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
+import { basePath } from "@/config/site";
 import { MEETUP_URL } from "@/config/social-links";
 import { Badge } from "@/ui-kit/components/molecules/Badge/Badge";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import type { UpcomingEvent } from "@/usecases/events";
 import "./EventsUpcomingSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const MEMBERS_ONLY_LABEL =
   "Événement en non-mixité choisie : réservé aux adhérent·es";
@@ -65,6 +64,73 @@ const EventPlace = ({ event }: { event: UpcomingEvent }) => {
   );
 };
 
+/** The Meetup visual, or a date block when there is none (the visual
+ *  already carries its own title and branding). */
+const EventMedia = ({ event }: { event: UpcomingEvent }) => (
+  <div className="event-card__media">
+    {event.image ? (
+      <img
+        className="event-card__image"
+        src={`${basePath}${event.image}`}
+        alt=""
+        width={676}
+        height={380}
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <time
+        className="event-card__date"
+        dateTime={event.startsAt}
+        aria-hidden="true"
+      >
+        <span className="event-card__day">
+          {format(parseISO(event.startsAt), "d", { locale: fr })}
+        </span>
+        <span className="event-card__month">
+          {format(parseISO(event.startsAt), "MMM", { locale: fr })}
+        </span>
+      </time>
+    )}
+  </div>
+);
+
+const RegisterLink = ({ event }: { event: UpcomingEvent }) => (
+  <StyledLink
+    href={event.url}
+    filled
+    brandColor="mint"
+    className="event-card__link"
+    ariaLabel={`: ${event.title}${
+      event.isMembersOnly ? ` (${MEMBERS_ONLY_LABEL})` : ""
+    }`}
+  >
+    {event.isMembersOnly && <FontAwesomeIcon icon={faHeart} aria-hidden />}
+    S'inscrire
+  </StyledLink>
+);
+
+const EventCard = ({ event }: { event: UpcomingEvent }) => (
+  <li className="event-card">
+    <EventMedia event={event} />
+    <div className="event-card__body">
+      {event.tag && (
+        <div className="event-card__badges">
+          <Badge>{event.tag}</Badge>
+        </div>
+      )}
+      <h3 className="event-card__title">{event.title}</h3>
+      <p className="event-card__when">
+        {format(parseISO(event.startsAt), "EEEE d MMMM yyyy", { locale: fr })},{" "}
+        {formatTime(event.startsAt)} à {formatTime(event.endsAt)}
+      </p>
+      <EventPlace event={event} />
+      {event.summary && <p className="event-card__summary">{event.summary}</p>}
+    </div>
+    <RegisterLink event={event} />
+  </li>
+);
+
 export const EventsUpcomingSection = ({
   events,
 }: EventsUpcomingSectionProps) => {
@@ -98,71 +164,9 @@ export const EventsUpcomingSection = ({
 
         {events.length > 0 ? (
           <ul className="events-upcoming-section__list">
-            {events.map((event) => {
-              const start = parseISO(event.startsAt);
-              return (
-                <li key={event.id} className="event-card">
-                  <div className="event-card__media">
-                    {event.image ? (
-                      <img
-                        className="event-card__image"
-                        src={`${basePath}${event.image}`}
-                        alt=""
-                        width={676}
-                        height={380}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      // No Meetup visual: a date block takes its place (the
-                      // visual already carries its own title and branding).
-                      <time
-                        className="event-card__date"
-                        dateTime={event.startsAt}
-                        aria-hidden="true"
-                      >
-                        <span className="event-card__day">
-                          {format(start, "d", { locale: fr })}
-                        </span>
-                        <span className="event-card__month">
-                          {format(start, "MMM", { locale: fr })}
-                        </span>
-                      </time>
-                    )}
-                  </div>
-                  <div className="event-card__body">
-                    {event.tag && (
-                      <div className="event-card__badges">
-                        <Badge>{event.tag}</Badge>
-                      </div>
-                    )}
-                    <h3 className="event-card__title">{event.title}</h3>
-                    <p className="event-card__when">
-                      {format(start, "EEEE d MMMM yyyy", { locale: fr })},{" "}
-                      {formatTime(event.startsAt)} à {formatTime(event.endsAt)}
-                    </p>
-                    <EventPlace event={event} />
-                    {event.summary && (
-                      <p className="event-card__summary">{event.summary}</p>
-                    )}
-                  </div>
-                  <StyledLink
-                    href={event.url}
-                    filled
-                    brandColor="mint"
-                    className="event-card__link"
-                    ariaLabel={`: ${event.title}${
-                      event.isMembersOnly ? ` (${MEMBERS_ONLY_LABEL})` : ""
-                    }`}
-                  >
-                    {event.isMembersOnly && (
-                      <FontAwesomeIcon icon={faHeart} aria-hidden />
-                    )}
-                    S'inscrire
-                  </StyledLink>
-                </li>
-              );
-            })}
+            {events.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
           </ul>
         ) : (
           <p className="events-upcoming-section__empty">

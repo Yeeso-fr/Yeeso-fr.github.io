@@ -7,6 +7,7 @@ import type {
   MeetupEventDetails,
   Video,
 } from "@/entities/events/events";
+import type { PublicPath } from "@/entities/shared/values";
 import { parseMeetupIcal } from "@/infrastructure/events/ical";
 import { parseMeetupEventPage } from "@/infrastructure/events/meetup-page";
 import { parseYoutubeFeed } from "@/infrastructure/events/youtube-feed";
@@ -45,21 +46,32 @@ export async function readMeetupEvents(): Promise<MeetupEvent[]> {
 /** Venue, attendance mode and picture, with the picture stored locally. */
 export async function readMeetupEventDetails(
   event: MeetupEvent,
-): Promise<(MeetupEventDetails & { image?: string }) | undefined> {
-  const html = await fetchText(event.url);
-  let details: MeetupEventDetails | undefined;
-  try {
-    details = html ? parseMeetupEventPage(html) : undefined;
-  } catch (error) {
-    console.warn(`[events] could not read ${event.url}`, error);
-  }
+): Promise<(MeetupEventDetails & { image?: PublicPath }) | undefined> {
+  const details = await readEventPage(event.url);
   if (!details) return undefined;
+  return { ...details, image: await storeEventImage(event, details) };
+}
+
+async function readEventPage(
+  url: string,
+): Promise<MeetupEventDetails | undefined> {
+  const html = await fetchText(url);
+  try {
+    return html ? parseMeetupEventPage(html) : undefined;
+  } catch (error) {
+    console.warn(`[events] could not read ${url}`, error);
+    return undefined;
+  }
+}
+
+/** Stored under the Meetup event number, which stays stable. */
+function storeEventImage(
+  event: MeetupEvent,
+  details: MeetupEventDetails,
+): Promise<PublicPath | undefined> {
   const eventId = event.url.match(/events\/(\d+)/)?.[1];
-  const image =
-    details.imageUrl && eventId
-      ? await storeRemoteImage(details.imageUrl, `meetup-${eventId}`)
-      : undefined;
-  return { ...details, image };
+  if (!details.imageUrl || !eventId) return Promise.resolve(undefined);
+  return storeRemoteImage(details.imageUrl, `meetup-${eventId}`);
 }
 
 export async function readReplays(): Promise<Video[]> {
@@ -68,7 +80,9 @@ export async function readReplays(): Promise<Video[]> {
 }
 
 /** 480×360 YouTube thumbnail, stored locally (~20 KB): for small cards. */
-export function storeVideoThumbnail(video: Video): Promise<string | undefined> {
+export function storeVideoThumbnail(
+  video: Video,
+): Promise<PublicPath | undefined> {
   return storeRemoteImage(
     `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
     `youtube-${video.id}`,
@@ -79,7 +93,9 @@ export function storeVideoThumbnail(video: Video): Promise<string | undefined> {
  * Sharpest thumbnail YouTube has for the large player: 1280×720 (WebP, then
  * JPEG) when the uploaded thumbnail was that big, else 640×480, else 480×360.
  */
-export function storeVideoPoster(video: Video): Promise<string | undefined> {
+export function storeVideoPoster(
+  video: Video,
+): Promise<PublicPath | undefined> {
   return storeRemoteImage(
     [
       `https://i.ytimg.com/vi_webp/${video.id}/maxresdefault.webp`,

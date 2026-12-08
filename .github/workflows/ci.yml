@@ -39,11 +39,8 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      - name: Arch unit tests
-        run: pnpm test:arch-unit
-
-      - name: Component tests
-        run: pnpm test:component
+      - name: Unit, architecture and component tests (coverage ≥ 80 %)
+        run: pnpm test:coverage
 
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium

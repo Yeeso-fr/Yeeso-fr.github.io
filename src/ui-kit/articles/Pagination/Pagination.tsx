@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { visiblePages } from "@/usecases/pagination";
 import "./Pagination.css";
 
 type PaginationProps = {
@@ -8,6 +9,63 @@ type PaginationProps = {
   indexHref: string; // ex: "/articles" - href used for page 1
 };
 
+type PageLinkProps = {
+  page: number;
+  previousPage?: number;
+  currentPage: number;
+  href: string;
+};
+
+const PageItem = ({ page, previousPage, currentPage, href }: PageLinkProps) => (
+  <li className="pagination__item">
+    {previousPage !== undefined && page - previousPage > 1 && (
+      <span className="pagination-ellipsis" aria-hidden="true">
+        …
+      </span>
+    )}
+    {page === currentPage ? (
+      <span aria-current="page">{page}</span>
+    ) : (
+      <Link
+        className="pagination__item-link"
+        href={href}
+        aria-label={`Aller à la page ${page}`}
+      >
+        {page}
+      </Link>
+    )}
+  </li>
+);
+
+const StepLink = ({
+  href,
+  direction,
+}: {
+  href: string;
+  direction: "prev" | "next";
+}) => (
+  <li className="pagination__item">
+    <Link
+      className="pagination__item-link"
+      href={href}
+      rel={direction}
+      aria-label={direction === "prev" ? "Page précédente" : "Page suivante"}
+    >
+      {direction === "prev" ? (
+        <>
+          <span aria-hidden="true">←</span>
+          <span className="sr-only">Précédent</span>
+        </>
+      ) : (
+        <>
+          <span className="sr-only">Suivant</span>
+          <span aria-hidden="true">→</span>
+        </>
+      )}
+    </Link>
+  </li>
+);
+
 export function Pagination({
   currentPage,
   totalPages,
@@ -15,79 +73,27 @@ export function Pagination({
   indexHref,
 }: PaginationProps) {
   if (totalPages <= 1) return null;
-
   const hrefForPage = (page: number) =>
     page === 1 ? indexHref : `${basePath}/${page}`;
-
-  const pages = new Set<number>();
-
-  pages.add(1);
-
-  for (let i = currentPage - 1; i <= currentPage + 1; i++) {
-    if (i > 1 && i < totalPages) {
-      pages.add(i);
-    }
-  }
-
-  pages.add(totalPages);
-
-  const orderedPages = Array.from(pages).sort((a, b) => a - b);
+  const pages = visiblePages(currentPage, totalPages);
 
   return (
     <nav aria-label="Pagination">
       <ul className="pagination">
         {currentPage > 1 && (
-          <li className="pagination__item">
-            <Link
-              className="pagination__item-link"
-              href={hrefForPage(currentPage - 1)}
-              rel="prev"
-              aria-label="Page précédente"
-            >
-              <span aria-hidden="true">←</span>
-              <span className="sr-only">Précédent</span>
-            </Link>
-          </li>
+          <StepLink href={hrefForPage(currentPage - 1)} direction="prev" />
         )}
-
-        {orderedPages.map((page, index) => {
-          const prevPage = orderedPages[index - 1];
-
-          return (
-            <li key={page} className="pagination__item">
-              {prevPage && page - prevPage > 1 && (
-                <span className="pagination-ellipsis" aria-hidden="true">
-                  …
-                </span>
-              )}
-
-              {page === currentPage ? (
-                <span aria-current="page">{page}</span>
-              ) : (
-                <Link
-                  className="pagination__item-link"
-                  href={hrefForPage(page)}
-                  aria-label={`Aller à la page ${page}`}
-                >
-                  {page}
-                </Link>
-              )}
-            </li>
-          );
-        })}
-
+        {pages.map((page, index) => (
+          <PageItem
+            key={page}
+            page={page}
+            previousPage={pages[index - 1]}
+            currentPage={currentPage}
+            href={hrefForPage(page)}
+          />
+        ))}
         {currentPage < totalPages && (
-          <li className="pagination__item">
-            <Link
-              className="pagination__item-link"
-              href={`${basePath}/${currentPage + 1}`}
-              rel="next"
-              aria-label="Page suivante"
-            >
-              <span className="sr-only">Suivant</span>
-              <span aria-hidden="true">→</span>
-            </Link>
-          </li>
+          <StepLink href={hrefForPage(currentPage + 1)} direction="next" />
         )}
       </ul>
     </nav>

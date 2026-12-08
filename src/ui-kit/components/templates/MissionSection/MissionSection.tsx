@@ -1,5 +1,6 @@
 import { faHeart, faStar, faUsers } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import {
   DIVERSITES_ET_ENTREPRISES_URL,
   FEMMES_NUMERIQUE_URL,
@@ -7,8 +8,6 @@ import {
 } from "@/config/social-links";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./MissionSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const PILLARS = [
   {

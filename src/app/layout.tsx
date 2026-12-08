@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import type { Metadata } from "next";
 import { Arimo, Fira_Code } from "next/font/google";
+import { basePath, siteUrl } from "@/config/site";
 import "@/ui-kit/styles/theme.css";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import type React from "react";
@@ -23,9 +24,6 @@ const monospaceFont = Fira_Code({
   subsets: ["latin"],
   variable: "--font-mono",
 });
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
-const siteUrl = process.env.PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 const themeInitScript = `
 (function () {

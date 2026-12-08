@@ -1,11 +1,10 @@
 import { compareDesc } from "date-fns";
 import { SITE_DESCRIPTION } from "@/config/seo";
+import { siteUrl } from "@/config/site";
 import { getAllArticles } from "@/usecases/articles";
 import { getAllAuthors } from "@/usecases/authors";
 
 export const dynamic = "force-static";
-
-const siteUrl = process.env.PUBLIC_SITE_URL ?? "http://localhost:3000/";
 
 const escapeXml = (value: string) =>
   value

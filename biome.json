@@ -35,6 +35,14 @@
             "allow": ["warn", "error"]
           }
         }
+      },
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 4
+          }
+        }
       }
     },
     "domains": {
@@ -48,5 +56,25 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/__tests__/**",
+        "**/*.stories.tsx",
+        "src/design-system/**",
+        "scripts/**",
+        "tests/**",
+        "*.config.*",
+        ".storybook/**"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveCognitiveComplexity": "off"
+          }
+        }
+      }
+    }
+  ]
 }

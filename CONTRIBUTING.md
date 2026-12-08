@@ -37,8 +37,7 @@ Champs disponibles (validés par [`ArticleSchema`](./src/entities/articles/artic
 | `author` | oui | `slug` d'un fichier existant dans `src/content/authors` (en pratique, toujours `"yeeso"` pour l'instant) |
 | `coAuthor` | non | `slug` d'un·e second·e auteur·ice à créditer |
 | `publishedAt` | oui | Date au format `AAAA-MM-JJ` |
-| `categories` | oui | Tableau de chaînes ; toutes les publications actuelles utilisent `["Nos rôles modèles"]` |
-| `originalUrl` | non | URL de l'article d'origine si republié depuis l'ancien site |
+| `categories` | oui | Au moins une catégorie de la liste `ARTICLE_CATEGORIES` (`src/entities/articles/articles.ts`), aujourd'hui `["Nos rôles modèles"]`. Pour une nouvelle catégorie, ajoutez-la d'abord à cette liste |
 | `coverImage` | non | `src` (chemin depuis `public/`, commence par `/`) et `alt` (texte alternatif obligatoire si l'image est présente) |
 
 3. Écrivez le contenu en Markdown après le frontmatter (voir la syntaxe disponible ci-dessous).

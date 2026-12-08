@@ -18,11 +18,13 @@ config/         ← Static, environment-independent constants; no imports from a
 ### Layer rules
 
 - **`entities/`** — no imports from any other internal layer or from external libraries. Only Zod schemas and derived TypeScript types.
-- **`infrastructure/`** — implements adapters for the outside world (file system, remark, rehype, shiki). Imports from `entities/` for types only. Never imported by `entities/`, `ui-kit/`, `app/`, or `usecases/` other than through `usecases/`.
-- **`usecases/`** — defines use cases (e.g. `getAllArticles`, `getPaginatedArticles`). Calls `read*` functions from `infrastructure/` and exposes clean, named functions to the rest of the app. Pagination and sorting logic live here.
+- **`infrastructure/`** — implements adapters for the outside world (file system, remark, rehype, shiki). Imports from `entities/` (types) and `config/` (constants such as feed URLs). Never imported by `entities/`, `ui-kit/`, `app/`, or `usecases/` other than through `usecases/`.
+- **`usecases/`** — defines use cases (e.g. `getAllArticles`, `getPaginatedArticles`). Each module declares the port it needs as a type (`ArticleSource`, `EventSource`…) and a factory taking it (`createArticleUseCases(source)`); it then exports the use cases wired to the real `infrastructure/` functions. Tests call the factory with an in-memory source instead of mocking modules. Pagination and sorting logic live here.
 - **`ui-kit/`** — React components. Imports from `entities/` (types), `usecases/` (services), and `config/` (constants). No direct infrastructure imports.
 - **`app/`** — Next.js App Router pages. Thin wrappers: imports from `usecases/` and `ui-kit/`, never from `infrastructure/` directly.
-- **`config/`** — plain constants with no runtime dependency on request/environment context (e.g. hardcoded social links). Not for values that legitimately vary per environment — those stay as `process.env` reads (e.g. `PUBLIC_SITE_URL` in `app/layout.tsx`). Importable by any layer; imports nothing itself.
+- **`config/`** — plain constants with no runtime dependency on request/environment context (e.g. hardcoded social links). The only environment values are in `config/site.ts`: `basePath` (`PAGES_BASE_PATH`) and `siteUrl` (`PUBLIC_SITE_URL`), read and checked once; import them from there rather than reading `process.env`. Importable by any layer except `entities/`; imports only other `config/` modules. Editable lists (team, partners, antenna leaders…) live here as typed constants, so updating them never means reading JSX.
+
+These rules are enforced by `src/__tests__/architecture.spec.ts`, an allowlist per layer: any import of a layer that is not listed there fails the test.
 
 ### Ports & adapters
 
@@ -57,7 +59,7 @@ Biome enforces: double quotes, semicolons, no `any`, no `console.log` (only `con
 
 ### Frontend
 
-- No `style` attributes in the DOM. Never use inline styles (`style={{...}}` in JSX, or setting `.style.*` in JS/TS) — all styling must come from CSS files (CSS Modules, global stylesheets). This includes dynamic/conditional styling: express it with CSS classes and CSS variables (`var(--...)`) set via `className`, not inline `style` props.
+- No inline styles. All styling comes from CSS files (CSS Modules, global stylesheets), including dynamic/conditional styling, expressed with CSS classes. The one exception: a `style` prop may set CSS custom properties (`--*`) whose value comes from data (a brand color, a column count, a card's index for a staggered animation), which the CSS then reads with `var(--...)`. Never set regular properties (`style={{ color: … }}`) or `.style.*` from JS/TS.
 
 ## Testing
 

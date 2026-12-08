@@ -6,7 +6,7 @@ import { PageHeader } from "@/ui-kit/components/templates/PageHeader/PageHeader"
 import "./MentionsLegalesPage.css";
 
 type MentionsLegalesPageProps = {
-  qaScores: QaScores | null;
+  qaScores?: QaScores;
 };
 
 export const MentionsLegalesPage = ({ qaScores }: MentionsLegalesPageProps) => {
@@ -20,7 +20,7 @@ export const MentionsLegalesPage = ({ qaScores }: MentionsLegalesPageProps) => {
             <p>
               En vertu de l'article 6 de la loi n° 2004-575 du 21 juin 2004 pour
               la confiance dans l'économie numérique, il est précisé aux
-              utilisateur·ices du site internet <strong>yeeso.fr</strong>{" "}
+              utilisateur·ices du site internet <strong>yeeso.org</strong>{" "}
               l'identité des différent·es intervenant·es dans le cadre de sa
               réalisation et de son suivi :
             </p>
@@ -102,12 +102,12 @@ export const MentionsLegalesPage = ({ qaScores }: MentionsLegalesPageProps) => {
             <p>
               Yeeso ne pourra être tenu pour responsable des dommages directs et
               indirects causés au matériel de l'utilisateur·ice lors de l'accès
-              au site yeeso.fr.
+              au site yeeso.org.
             </p>
             <p>
               Yeeso décline toute responsabilité quant à l'utilisation qui
               pourrait être faite des informations et contenus présents sur
-              yeeso.fr.
+              yeeso.org.
             </p>
           </section>
 

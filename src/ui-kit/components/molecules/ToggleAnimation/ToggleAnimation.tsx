@@ -5,6 +5,16 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useState } from "react";
 import "./ToggleAnimation.css";
 
+/** Pauses or plays the site's animations, and remembers the choice. */
+function applyAnimations(isPlaying: boolean): void {
+  if (isPlaying) {
+    document.documentElement.removeAttribute("data-animations");
+  } else {
+    document.documentElement.setAttribute("data-animations", "paused");
+  }
+  localStorage.setItem("animations", isPlaying ? "playing" : "paused");
+}
+
 export const ToggleAnimation = () => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [mounted, setMounted] = useState(false);
@@ -18,14 +28,7 @@ export const ToggleAnimation = () => {
   }, []);
 
   useEffect(() => {
-    if (!mounted) return;
-    if (isPlaying) {
-      document.documentElement.removeAttribute("data-animations");
-      localStorage.setItem("animations", "playing");
-    } else {
-      document.documentElement.setAttribute("data-animations", "paused");
-      localStorage.setItem("animations", "paused");
-    }
+    if (mounted) applyAnimations(isPlaying);
   }, [isPlaying, mounted]);
 
   return (

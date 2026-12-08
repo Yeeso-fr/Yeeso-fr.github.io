@@ -1,9 +1,8 @@
 import { faAsterisk } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./AboutActionSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const ACTIONS = [
   "Ateliers et interventions scolaires pour déconstruire les stéréotypes tôt.",

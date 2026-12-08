@@ -6,7 +6,9 @@ import {
   toAbsoluteUrl,
   toJsonLd,
 } from "@/config/seo";
+import { basePath, siteUrl } from "@/config/site";
 import type { Article } from "@/entities/articles/articles";
+import type { Author } from "@/entities/authors/authors";
 import { ArticleDetailPage } from "@/ui-kit/pages/Articles/ArticleDetailPage";
 import {
   getAllArticles,
@@ -15,9 +17,6 @@ import {
   getSuggestedArticle,
 } from "@/usecases/articles";
 import { getAllAuthors, resolveAuthorCredit } from "@/usecases/authors";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
-const siteUrl = process.env.PUBLIC_SITE_URL ?? "http://localhost:3000/";
 
 const resolveArticleImage = (article: Article) =>
   article.coverImage
@@ -71,6 +70,18 @@ export async function generateMetadata({
   };
 }
 
+const articleJsonLd = (article: Article, author?: Author) =>
+  toJsonLd({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: getExcerpt(article.content),
+    author: { "@type": "Person", name: author?.name ?? article.author },
+    datePublished: article.publishedAt,
+    image: toAbsoluteUrl(resolveArticleImage(article).url, siteUrl),
+    mainEntityOfPage: `${siteUrl}articles/${article.slug}/`,
+  });
+
 export default async function Page({
   params,
 }: {
@@ -88,18 +99,7 @@ export default async function Page({
     ? resolveAuthorCredit(article.coAuthor, authors)
     : undefined;
 
-  const readingTime = getReadingTime(article.content);
-
-  const jsonLd = toJsonLd({
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.title,
-    description: getExcerpt(article.content),
-    author: { "@type": "Person", name: author?.name ?? article.author },
-    datePublished: article.publishedAt,
-    image: toAbsoluteUrl(resolveArticleImage(article).url, siteUrl),
-    mainEntityOfPage: `${siteUrl}articles/${article.slug}/`,
-  });
+  const jsonLd = articleJsonLd(article, author);
 
   return (
     <>
@@ -112,7 +112,7 @@ export default async function Page({
         article={article}
         author={author}
         coAuthor={coAuthor}
-        readingTime={readingTime}
+        readingTime={getReadingTime(article.content)}
         suggestedArticle={getSuggestedArticle(article.slug)}
       />
     </>

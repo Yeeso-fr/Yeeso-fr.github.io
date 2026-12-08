@@ -1,32 +1,36 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Article } from "@/entities/articles/articles";
+import { beforeEach, describe, expect, it } from "vitest";
+import type { z } from "zod";
+import { type Article, ArticleSchema } from "@/entities/articles/articles";
+import { PageNumberSchema } from "@/entities/shared/values";
 
-vi.mock("@/infrastructure/articles/articles.repository", () => ({
-  readArticles: vi.fn(),
-}));
-
-const { readArticles } = await import(
-  "@/infrastructure/articles/articles.repository"
-);
-const {
+import {
+  createArticleUseCases,
   getExcerpt,
-  getPaginatedArticles,
   getReadingTime,
+} from "@/usecases/articles";
+
+/** The articles "stored", as each test sets them. */
+let stored: Article[] = [];
+const {
+  getCategoryBySlug,
+  getPaginatedArticles,
   getSuggestedArticle,
-} = await import("@/usecases/articles");
+  getUsedCategorySlugs,
+} = createArticleUseCases({ readArticles: () => stored });
+const page = (value: number) => PageNumberSchema.parse(value);
 
-const mockedReadArticles = vi.mocked(readArticles);
-
-function makeArticle(overrides: Partial<Article> = {}): Article {
-  return {
+function makeArticle(
+  overrides: Partial<z.input<typeof ArticleSchema>> = {},
+): Article {
+  return ArticleSchema.parse({
     title: "Titre",
     slug: "titre",
     author: "houleymatou-balde",
     publishedAt: "2026-01-01",
-    categories: ["Yeeso"],
+    categories: ["Nos rôles modèles"],
     content: "Un contenu quelconque.",
     ...overrides,
-  };
+  });
 }
 
 describe("getReadingTime", () => {
@@ -84,39 +88,35 @@ describe("getPaginatedArticles", () => {
   );
 
   beforeEach(() => {
-    mockedReadArticles.mockReturnValue(articles);
+    stored = articles;
   });
 
   it("sorts articles by publish date, most recent first", () => {
-    const { articles: page1 } = getPaginatedArticles(1);
+    const { articles: page1 } = getPaginatedArticles(page(1));
     expect(page1[0].slug).toBe("article-9");
   });
 
   it("slices articles into pages of 6", () => {
-    const { articles: page1, totalPages } = getPaginatedArticles(1);
+    const { articles: page1, totalPages } = getPaginatedArticles(page(1));
     expect(page1).toHaveLength(6);
     expect(totalPages).toBe(2);
   });
 
   it("clamps page numbers above the last page to the last page", () => {
-    const { currentPage, articles: lastPageArticles } =
-      getPaginatedArticles(99);
+    const { currentPage, articles: lastPageArticles } = getPaginatedArticles(
+      page(99),
+    );
     expect(currentPage).toBe(2);
     expect(lastPageArticles).toHaveLength(4);
   });
 
-  it("clamps page numbers below 1 to page 1", () => {
-    const { currentPage } = getPaginatedArticles(0);
-    expect(currentPage).toBe(1);
-  });
-
   it("returns an empty page without erroring when there are no articles", () => {
-    mockedReadArticles.mockReturnValue([]);
+    stored = [];
     const {
       totalPages,
       currentPage,
       articles: empty,
-    } = getPaginatedArticles(1);
+    } = getPaginatedArticles(page(1));
     expect(totalPages).toBe(0);
     expect(currentPage).toBe(1);
     expect(empty).toHaveLength(0);
@@ -129,7 +129,7 @@ describe("getSuggestedArticle", () => {
   const latest = makeArticle({ slug: "recent", publishedAt: "2026-01-01" });
 
   beforeEach(() => {
-    mockedReadArticles.mockReturnValue([middle, latest, older]);
+    stored = [middle, latest, older];
   });
 
   it("suggests the most recent article when reading an older one", () => {
@@ -147,7 +147,32 @@ describe("getSuggestedArticle", () => {
   });
 
   it("suggests nothing when the current article is the only one", () => {
-    mockedReadArticles.mockReturnValue([latest]);
+    stored = [latest];
     expect(getSuggestedArticle("recent")).toBeUndefined();
+  });
+});
+
+describe("categories", () => {
+  const article = makeArticle({ categories: ["Nos rôles modèles"] });
+
+  beforeEach(() => {
+    stored = [article];
+  });
+
+  it("finds a category and its articles from its URL slug", () => {
+    expect(getCategoryBySlug("nos-roles-modeles")).toEqual({
+      category: "Nos rôles modèles",
+      articles: [article],
+    });
+  });
+
+  it("finds nothing for an unknown slug", () => {
+    expect(getCategoryBySlug("inconnue")).toBeUndefined();
+  });
+
+  it("lists only the categories that have articles", () => {
+    expect(getUsedCategorySlugs()).toEqual(["nos-roles-modeles"]);
+    stored = [];
+    expect(getUsedCategorySlugs()).toEqual([]);
   });
 });

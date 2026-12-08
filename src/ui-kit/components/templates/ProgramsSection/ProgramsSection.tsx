@@ -29,7 +29,7 @@ const PROGRAMS = [
     title: "Événement Tech",
     description:
       "Accompagnement des équipes organisatrices d'événements tech et de meetups vers plus de mixité et d'inclusion.",
-    link: { href: "/conferences", label: "Devenir partenaire" },
+    link: { href: "/entreprises#partenariat", label: "Devenir partenaire" },
   },
   {
     icon: faBuilding,

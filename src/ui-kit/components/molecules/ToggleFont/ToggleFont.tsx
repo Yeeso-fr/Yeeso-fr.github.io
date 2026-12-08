@@ -16,6 +16,16 @@ const FONT_OPTIONS: { value: FontChoice; label: string }[] = [
 const isFontChoice = (value: string | null): value is FontChoice =>
   value === "opendyslexic" || value === "luciole";
 
+/** Switches the reading font, and remembers the choice. */
+function applyFont(font: FontChoice): void {
+  if (font === "default") {
+    document.documentElement.removeAttribute("data-font");
+  } else {
+    document.documentElement.setAttribute("data-font", font);
+  }
+  localStorage.setItem("font", font);
+}
+
 export const ToggleFont = () => {
   const [font, setFont] = useState<FontChoice>("default");
   const [mounted, setMounted] = useState(false);
@@ -30,13 +40,7 @@ export const ToggleFont = () => {
   }, []);
 
   useEffect(() => {
-    if (!mounted) return;
-    if (font === "default") {
-      document.documentElement.removeAttribute("data-font");
-    } else {
-      document.documentElement.setAttribute("data-font", font);
-    }
-    localStorage.setItem("font", font);
+    if (mounted) applyFont(font);
   }, [font, mounted]);
 
   useEffect(() => {

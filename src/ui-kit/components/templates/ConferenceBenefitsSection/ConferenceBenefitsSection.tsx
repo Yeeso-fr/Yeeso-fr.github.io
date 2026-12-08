@@ -1,10 +1,9 @@
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { PARTNERSHIP_EMAIL } from "@/config/social-links";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./ConferenceBenefitsSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const NEEDS = [
   "Accueillir un public plus diversifié",

@@ -1,14 +1,15 @@
 "use client";
 
+import { clsx } from "clsx";
 import type { CSSProperties } from "react";
 import { useEffect, useLayoutEffect, useState } from "react";
+import { basePath } from "@/config/site";
+import { HOME_HERO_LEADERS } from "@/config/team";
 import { Badge } from "@/ui-kit/components/molecules/Badge/Badge";
 import { ScrollCue } from "@/ui-kit/components/molecules/ScrollCue/ScrollCue";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { Ticker } from "@/ui-kit/components/molecules/Ticker/Ticker";
 import "./HomeHero.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const TICKER_ITEMS = [
   "Rôles modèles",
@@ -19,97 +20,6 @@ const TICKER_ITEMS = [
   "Mentorat",
   "Élargir le champ des possibles",
 ];
-
-const LEADERS = [
-  {
-    name: "Albane",
-    role: "Leader d'antenne, Lyon",
-    photo: "albane.webp",
-    width: 920,
-    height: 900,
-    heightScale: 0.7,
-  },
-  {
-    name: "Angélique",
-    role: "Leader de squad, Support IT",
-    photo: "angelique.webp",
-    width: 1200,
-    height: 1200,
-    heightScale: 0.7,
-  },
-  {
-    name: "Angi",
-    role: "Leader d'antenne, Nantes",
-    photo: "angi.webp",
-    width: 1200,
-    height: 1200,
-    heightScale: 0.8,
-  },
-  {
-    name: "Emmanuelle",
-    role: "Leader d'antenne, Paris",
-    photo: "emmanuelle.webp",
-    width: 1024,
-    height: 950,
-    heightScale: 0.85,
-  },
-  {
-    name: "Floriane",
-    role: "Leader de squad, Animation",
-    photo: "floriane.webp",
-    width: 800,
-    height: 800,
-    heightScale: 0.7,
-  },
-  {
-    name: "Jacqueline",
-    role: "Leader d'antenne, Lille",
-    photo: "jacqueline.webp",
-    width: 800,
-    height: 720,
-    heightScale: 0.7,
-  },
-  {
-    name: "Jeanne",
-    role: "Leader de squad, Stratégie",
-    photo: "jeanne.webp",
-    width: 974,
-    height: 900,
-    heightScale: 0.6,
-  },
-  {
-    name: "Loudie",
-    role: "Leader d'antenne, Biarritz",
-    photo: "loudie.webp",
-    width: 1917,
-    height: 1821,
-    heightScale: 0.6,
-  },
-  {
-    name: "Manon",
-    role: "Leader d'antenne, Rennes",
-    photo: "manon.webp",
-    width: 800,
-    height: 1280,
-    heightScale: 1,
-  },
-  {
-    name: "Marie-Laure",
-    role: "Leader de squad, Mentorat",
-    photo: "marie-laure.webp",
-    width: 800,
-    height: 1200,
-    heightScale: 1,
-  },
-  {
-    name: "Marie",
-    role: "Leader d'antenne, Toulouse",
-    photo: "marie.webp",
-    width: 1200,
-    height: 1200,
-    heightScale: 0.68,
-  },
-] as const;
 
 const ROTATE_INTERVAL_MS = 10_000;
 
@@ -140,6 +50,37 @@ function pickTwoDistinctIndexes(
   return [first, second];
 }
 
+type Leader = (typeof HOME_HERO_LEADERS)[number];
+
+const teamPhoto = (file: string) => `${basePath}/img/photos/team/${file}`;
+
+const SidePhoto = ({
+  leader,
+  side,
+}: {
+  leader: Leader;
+  side: "left" | "right";
+}) => (
+  <figure
+    className={clsx(
+      "home-hero__photo home-hero__photo--side",
+      `home-hero__photo--${side}`,
+      leader.heightScale < 1 && "home-hero__photo--compact",
+    )}
+    style={{ "--photo-scale": leader.heightScale } as CSSProperties}
+  >
+    <img
+      src={teamPhoto(leader.photo)}
+      srcSet={`${teamPhoto(leader.photo.replace(".webp", "-sm.webp"))} 432w, ${teamPhoto(leader.photo)} 680w`}
+      sizes="(min-width: 992px) 340px, 216px"
+      alt={`${leader.name}, ${leader.role}`}
+      width={leader.width}
+      height={leader.height}
+      className="home-hero__image"
+    />
+  </figure>
+);
+
 export const HomeHero = () => {
   // null until the client picks a random pair. The static/server HTML has
   // no random pair to render, so the side photos simply aren't rendered
@@ -149,7 +90,9 @@ export const HomeHero = () => {
   const [pair, setPair] = useState<[number, number] | null>(null);
 
   useLayoutEffect(() => {
-    setPair((current) => pickTwoDistinctIndexes(LEADERS.length, current ?? []));
+    setPair((current) =>
+      pickTwoDistinctIndexes(HOME_HERO_LEADERS.length, current ?? []),
+    );
   }, []);
 
   useEffect(() => {
@@ -163,14 +106,15 @@ export const HomeHero = () => {
         return;
       }
       setPair((current) =>
-        pickTwoDistinctIndexes(LEADERS.length, current ?? []),
+        pickTwoDistinctIndexes(HOME_HERO_LEADERS.length, current ?? []),
       );
     }, ROTATE_INTERVAL_MS);
     return () => clearInterval(id);
   }, []);
 
-  const left = pair ? LEADERS[pair[0]] : null;
-  const right = pair ? LEADERS[pair[1]] : null;
+  const [left, right] = pair
+    ? [HOME_HERO_LEADERS[pair[0]], HOME_HERO_LEADERS[pair[1]]]
+    : [];
 
   return (
     <div className="home-hero-block">
@@ -203,21 +147,11 @@ export const HomeHero = () => {
           <div className="home-hero__aside">
             <div className="home-hero__photo-group">
               {left && (
-                <figure
-                  className={`home-hero__photo home-hero__photo--side home-hero__photo--left${left.heightScale < 1 ? " home-hero__photo--compact" : ""}`}
-                  style={{ "--photo-scale": left.heightScale } as CSSProperties}
+                <SidePhoto
                   key={`left-${left.photo}`}
-                >
-                  <img
-                    src={`${basePath}/img/photos/team/${left.photo}`}
-                    srcSet={`${basePath}/img/photos/team/${left.photo.replace(".webp", "-sm.webp")} 432w, ${basePath}/img/photos/team/${left.photo} 680w`}
-                    sizes="(min-width: 992px) 340px, 216px"
-                    alt={`${left.name}, ${left.role}`}
-                    width={left.width}
-                    height={left.height}
-                    className="home-hero__image"
-                  />
-                </figure>
+                  leader={left}
+                  side="left"
+                />
               )}
 
               <figure className="home-hero__photo home-hero__photo--main">
@@ -231,23 +165,11 @@ export const HomeHero = () => {
               </figure>
 
               {right && (
-                <figure
-                  className={`home-hero__photo home-hero__photo--side home-hero__photo--right${right.heightScale < 1 ? " home-hero__photo--compact" : ""}`}
-                  style={
-                    { "--photo-scale": right.heightScale } as CSSProperties
-                  }
+                <SidePhoto
                   key={`right-${right.photo}`}
-                >
-                  <img
-                    src={`${basePath}/img/photos/team/${right.photo}`}
-                    srcSet={`${basePath}/img/photos/team/${right.photo.replace(".webp", "-sm.webp")} 432w, ${basePath}/img/photos/team/${right.photo} 680w`}
-                    sizes="(min-width: 992px) 340px, 216px"
-                    alt={`${right.name}, ${right.role}`}
-                    width={right.width}
-                    height={right.height}
-                    className="home-hero__image"
-                  />
-                </figure>
+                  leader={right}
+                  side="right"
+                />
               )}
             </div>
           </div>

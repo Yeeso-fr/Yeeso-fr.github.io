@@ -1,9 +1,8 @@
 import { faBook } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { BookPurchaseLinks } from "@/ui-kit/components/molecules/BookPurchaseLinks/BookPurchaseLinks";
 import "./BookSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 export const BookSection = () => {
   return (
