@@ -47,20 +47,31 @@ export async function readMeetupEvents(): Promise<MeetupEvent[]> {
 export async function readMeetupEventDetails(
   event: MeetupEvent,
 ): Promise<(MeetupEventDetails & { image?: PublicPath }) | undefined> {
-  const html = await fetchText(event.url);
-  let details: MeetupEventDetails | undefined;
-  try {
-    details = html ? parseMeetupEventPage(html) : undefined;
-  } catch (error) {
-    console.warn(`[events] could not read ${event.url}`, error);
-  }
+  const details = await readEventPage(event.url);
   if (!details) return undefined;
+  return { ...details, image: await storeEventImage(event, details) };
+}
+
+async function readEventPage(
+  url: string,
+): Promise<MeetupEventDetails | undefined> {
+  const html = await fetchText(url);
+  try {
+    return html ? parseMeetupEventPage(html) : undefined;
+  } catch (error) {
+    console.warn(`[events] could not read ${url}`, error);
+    return undefined;
+  }
+}
+
+/** Stored under the Meetup event number, which stays stable. */
+function storeEventImage(
+  event: MeetupEvent,
+  details: MeetupEventDetails,
+): Promise<PublicPath | undefined> {
   const eventId = event.url.match(/events\/(\d+)/)?.[1];
-  const image =
-    details.imageUrl && eventId
-      ? await storeRemoteImage(details.imageUrl, `meetup-${eventId}`)
-      : undefined;
-  return { ...details, image };
+  if (!details.imageUrl || !eventId) return Promise.resolve(undefined);
+  return storeRemoteImage(details.imageUrl, `meetup-${eventId}`);
 }
 
 export async function readReplays(): Promise<Video[]> {

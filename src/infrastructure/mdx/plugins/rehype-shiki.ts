@@ -1,5 +1,6 @@
 import rehypeShiki from "@shikijs/rehype";
 import type { Element, Root, Text } from "hast";
+import type { Pluggable } from "unified";
 
 /** Keeps the raw code of each block in `data-code`, for the copy button. */
 export const copyCodeTransformer = {
@@ -25,8 +26,7 @@ export const copyCodeTransformer = {
   },
 };
 
-// biome-ignore lint/suspicious/noExplicitAny: plugin hard to type
-export const rehypeShikiPlugin: any = [
+export const rehypeShikiPlugin: Pluggable = [
   rehypeShiki,
   {
     themes: {

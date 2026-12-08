@@ -15,6 +15,7 @@ import {
   storeVideoPoster,
   storeVideoThumbnail,
 } from "@/infrastructure/events/events.repository";
+import { truncateOnWord } from "@/usecases/text";
 
 export type UpcomingEvent = MeetupEvent & {
   /** Bracketed prefix of the Meetup title (`[LILLE]`, `[VISIO]`…), if any. */
@@ -57,28 +58,28 @@ const SUMMARY_LENGTH = 180;
  * Meetup descriptions are Markdown, prefixed with the group name in capitals
  * (`IT WOMEN TALKS`). Keeps the first real paragraph, as plain text.
  */
-export function summarizeDescription(
-  description: string | undefined,
-): string | undefined {
-  if (!description) return undefined;
+export function summarizeDescription(description = ""): string | undefined {
+  const first = withoutGroupName(description)
+    .split(/\n\s*\n/)
+    .map(toPlainText)
+    .find(Boolean);
+  return first && truncateOnWord(first, SUMMARY_LENGTH);
+}
+
+/** Drops a first line written in capitals only. */
+function withoutGroupName(description: string): string {
   const [firstLine, ...rest] = description.split("\n");
   const isGroupName = /\p{Lu}/u.test(firstLine) && !/\p{Ll}/u.test(firstLine);
-  const body = isGroupName ? rest.join("\n") : description;
-  const first = body
-    .split(/\n\s*\n/)
-    .map((paragraph) =>
-      paragraph
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-        .replace(/(\*\*|__|\*|`)/g, "")
-        .replace(/^\s*[#>]+\s*/gm, "")
-        .replace(/\s+/g, " ")
-        .trim(),
-    )
-    .find(Boolean);
-  if (!first) return undefined;
-  if (first.length <= SUMMARY_LENGTH) return first;
-  return `${first.slice(0, SUMMARY_LENGTH).replace(/\s+\S*$/, "")}…`;
+  return isGroupName ? rest.join("\n") : description;
 }
+
+const toPlainText = (paragraph: string) =>
+  paragraph
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/(\*\*|__|\*|`)/g, "")
+    .replace(/^\s*[#>]+\s*/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
 
 /**
  * Members-only, chosen non-mixity events say so in their Meetup description

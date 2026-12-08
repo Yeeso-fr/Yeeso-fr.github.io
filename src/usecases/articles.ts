@@ -16,6 +16,7 @@ import { readArticles } from "@/infrastructure/articles/articles.repository";
 export { slugifyCategory } from "@/usecases/slugifyCategory";
 
 import { slugifyCategory } from "@/usecases/slugifyCategory";
+import { truncateOnWord } from "@/usecases/text";
 
 const ARTICLES_PER_PAGE = 6;
 const WORDS_PER_MINUTE = 200;
@@ -134,7 +135,5 @@ export function getExcerpt(
   content: string,
   maxLength = EXCERPT_LENGTH,
 ): string {
-  const plainText = stripMarkdown(content);
-  if (plainText.length <= maxLength) return plainText;
-  return `${plainText.slice(0, maxLength).replace(/\s+\S*$/, "")}…`;
+  return truncateOnWord(stripMarkdown(content), maxLength);
 }

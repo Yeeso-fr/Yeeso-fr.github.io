@@ -169,7 +169,7 @@ describe("rehypeAutolinkHeadingsPlugin", () => {
 
     await unified()
       .use(rehypeSlug)
-      .use(...(rehypeAutolinkHeadingsPlugin as [never, never]))
+      .use([rehypeAutolinkHeadingsPlugin])
       .run(tree);
 
     expect((tree.children[0] as Element).children[1]).toMatchObject({
