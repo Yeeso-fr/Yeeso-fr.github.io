@@ -16,17 +16,24 @@ const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type SubmitStatus = "idle" | "submitting" | "success" | "error";
-type FieldErrors = Partial<Record<"name" | "email" | "message", string>>;
+type FieldErrors = Partial<
+  Record<"lastName" | "firstName" | "email" | "message", string>
+>;
 
 const validate = (values: {
-  name: string;
+  lastName: string;
+  firstName: string;
   email: string;
   message: string;
 }): FieldErrors => {
   const errors: FieldErrors = {};
 
-  if (!values.name.trim()) {
-    errors.name = "Indiquez votre nom et prénom.";
+  if (!values.lastName.trim()) {
+    errors.lastName = "Indiquez votre nom.";
+  }
+
+  if (!values.firstName.trim()) {
+    errors.firstName = "Indiquez votre prénom.";
   }
 
   if (!values.email.trim()) {
@@ -44,14 +51,16 @@ const validate = (values: {
 };
 
 export const ContactForm = () => {
-  const [name, setName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState(SUBJECTS[0]);
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [errors, setErrors] = useState<FieldErrors>({});
   const successTitleRef = useRef<HTMLHeadingElement>(null);
-  const nameRef = useRef<HTMLInputElement>(null);
+  const lastNameRef = useRef<HTMLInputElement>(null);
+  const firstNameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
@@ -64,14 +73,16 @@ export const ContactForm = () => {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const validationErrors = validate({ name, email, message });
+    const validationErrors = validate({ lastName, firstName, email, message });
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      const firstInvalidRef = validationErrors.name
-        ? nameRef
-        : validationErrors.email
-          ? emailRef
-          : messageRef;
+      const firstInvalidRef = validationErrors.lastName
+        ? lastNameRef
+        : validationErrors.firstName
+          ? firstNameRef
+          : validationErrors.email
+            ? emailRef
+            : messageRef;
       firstInvalidRef.current?.focus();
       return;
     }
@@ -94,7 +105,7 @@ export const ContactForm = () => {
         body: JSON.stringify({
           access_key: WEB3FORMS_ACCESS_KEY,
           subject: `[Contact Yeeso] ${subject}`,
-          from_name: name,
+          from_name: `${firstName.trim()} ${lastName.trim()}`,
           email,
           message,
         }),
@@ -103,7 +114,8 @@ export const ContactForm = () => {
 
       if (result.success) {
         setStatus("success");
-        setName("");
+        setLastName("");
+        setFirstName("");
         setEmail("");
         setSubject(SUBJECTS[0]);
         setMessage("");
@@ -157,33 +169,69 @@ export const ContactForm = () => {
         )}
 
         <div className="contact-form__field">
-          <label htmlFor="contact-name">
-            Nom et prénom <span aria-hidden="true">*</span>
+          <label htmlFor="contact-last-name">
+            Nom <span aria-hidden="true">*</span>
           </label>
           <input
-            id="contact-name"
-            ref={nameRef}
-            name="name"
+            id="contact-last-name"
+            ref={lastNameRef}
+            name="lastName"
             type="text"
             required
-            autoComplete="name"
-            value={name}
-            aria-invalid={errors.name ? "true" : undefined}
-            aria-describedby={errors.name ? "contact-name-error" : undefined}
+            autoComplete="family-name"
+            value={lastName}
+            aria-invalid={errors.lastName ? "true" : undefined}
+            aria-describedby={
+              errors.lastName ? "contact-last-name-error" : undefined
+            }
             onChange={(event) => {
-              setName(event.target.value);
-              if (errors.name) {
-                setErrors((prev) => ({ ...prev, name: undefined }));
+              setLastName(event.target.value);
+              if (errors.lastName) {
+                setErrors((prev) => ({ ...prev, lastName: undefined }));
               }
             }}
           />
-          {errors.name && (
+          {errors.lastName && (
             <p
-              id="contact-name-error"
+              id="contact-last-name-error"
               className="contact-form__error"
               role="alert"
             >
-              {errors.name}
+              {errors.lastName}
+            </p>
+          )}
+        </div>
+
+        <div className="contact-form__field">
+          <label htmlFor="contact-first-name">
+            Prénom <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="contact-first-name"
+            ref={firstNameRef}
+            name="firstName"
+            type="text"
+            required
+            autoComplete="given-name"
+            value={firstName}
+            aria-invalid={errors.firstName ? "true" : undefined}
+            aria-describedby={
+              errors.firstName ? "contact-first-name-error" : undefined
+            }
+            onChange={(event) => {
+              setFirstName(event.target.value);
+              if (errors.firstName) {
+                setErrors((prev) => ({ ...prev, firstName: undefined }));
+              }
+            }}
+          />
+          {errors.firstName && (
+            <p
+              id="contact-first-name-error"
+              className="contact-form__error"
+              role="alert"
+            >
+              {errors.firstName}
             </p>
           )}
         </div>
