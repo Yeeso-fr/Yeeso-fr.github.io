@@ -114,6 +114,18 @@ Unit tests (Vitest, architecture layer rules):
 pnpm test
 ```
 
+Coverage of the layers holding the logic (`entities`, `usecases`, `infrastructure`), which must stay at 80 % or more (checked in CI). The HTML report is written to `coverage/index.html`:
+
+```bash
+pnpm test:coverage
+```
+
+Mutation tests (Stryker): checks that the unit tests catch bugs, not only run the code. Fails below a 70 % mutation score; also runs on demand in CI (`Mutation tests` workflow). The report is written to `reports/mutation/index.html`:
+
+```bash
+pnpm test:mutation
+```
+
 Storybook component tests (Vitest, browser mode) + accessibility tests (Playwright + Axe-core) — requires `pnpm dev` to be running for the accessibility part:
 
 ```bash

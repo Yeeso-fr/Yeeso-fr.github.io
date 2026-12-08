@@ -62,3 +62,7 @@ storybook-static
 
 # Third-party images downloaded at build time (see storeRemoteImage)
 /public/generated/
+
+# Mutation testing (pnpm test:mutation)
+/reports/
+/.stryker-tmp/
