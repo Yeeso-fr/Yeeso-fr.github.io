@@ -1,0 +1,10 @@
+.directory-page__intro {
+  padding-block: 2.5rem 0;
+}
+
+.directory-page__lead {
+  max-width: 55ch;
+  margin: 0 0 2.5rem;
+  color: var(--font-color-muted);
+  font-size: 1.1rem;
+}
