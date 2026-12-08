@@ -1,11 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
-import type { MeetupEvent, Video } from "@/entities/events/events";
+import {
+  type MeetupEvent,
+  MeetupEventSchema,
+  type Video,
+} from "@/entities/events/events";
+import {
+  ParisDateTimeSchema,
+  PublicPathSchema,
+} from "@/entities/shared/values";
 import {
   readMeetupEventDetails,
   readMeetupEvents,
   readReplays,
 } from "@/infrastructure/events/events.repository";
 import { getLatestReplays, getUpcomingEvents } from "@/usecases/events";
+
+const at = (value: string) => ParisDateTimeSchema.parse(value);
 
 vi.mock("@/infrastructure/events/events.repository", () => ({
   readMeetupEvents: vi.fn(),
@@ -15,13 +25,14 @@ vi.mock("@/infrastructure/events/events.repository", () => ({
   storeVideoPoster: vi.fn(async (video: Video) => `/poster-${video.id}.jpg`),
 }));
 
-const meetup = (id: string, title: string): MeetupEvent => ({
-  id,
-  title,
-  url: `https://www.meetup.com/yeeso-itwomen-network/events/${id}/`,
-  startsAt: "2027-01-10T18:30:00",
-  endsAt: "2027-01-10T20:30:00",
-});
+const meetup = (id: string, title: string): MeetupEvent =>
+  MeetupEventSchema.parse({
+    id,
+    title,
+    url: `https://www.meetup.com/yeeso-itwomen-network/events/${id}/`,
+    startsAt: "2027-01-10T18:30:00",
+    endsAt: "2027-01-10T20:30:00",
+  });
 
 const video = (id: string, publishedAt: string): Video => ({
   id,
@@ -40,17 +51,17 @@ describe("getUpcomingEvents", () => {
       venue: "SFEIR",
       city: "Lille",
       imageUrl: "https://meetup/remote.jpg",
-      image: "/generated/meetup-1.jpg",
+      image: PublicPathSchema.parse("/generated/meetup-1.jpg"),
     });
 
-    const [event] = await getUpcomingEvents("2027-01-01T00:00:00");
+    const [event] = await getUpcomingEvents(at("2027-01-01T00:00:00"));
 
     expect(event).toMatchObject({
       tag: "Lille",
       title: "Talks",
       venue: "SFEIR",
       city: "Lille",
-      image: "/generated/meetup-1.jpg",
+      image: PublicPathSchema.parse("/generated/meetup-1.jpg"),
     });
     expect(event).not.toHaveProperty("imageUrl");
   });
@@ -65,7 +76,7 @@ describe("getUpcomingEvents", () => {
       city: "Paris",
     });
 
-    const [event] = await getUpcomingEvents("2027-01-01T00:00:00");
+    const [event] = await getUpcomingEvents(at("2027-01-01T00:00:00"));
 
     expect(event).toMatchObject({
       isOnline: true,
@@ -78,7 +89,7 @@ describe("getUpcomingEvents", () => {
     vi.mocked(readMeetupEvents).mockResolvedValue([meetup("3", "Talks")]);
     vi.mocked(readMeetupEventDetails).mockResolvedValue(undefined);
 
-    expect(await getUpcomingEvents("2027-01-01T00:00:00")).toHaveLength(1);
+    expect(await getUpcomingEvents(at("2027-01-01T00:00:00"))).toHaveLength(1);
   });
 });
 

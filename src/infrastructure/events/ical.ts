@@ -1,4 +1,5 @@
 import { type MeetupEvent, MeetupEventSchema } from "@/entities/events/events";
+import { toParisDateTime } from "@/entities/shared/values";
 
 /** Lines starting with a space or tab continue the previous one (RFC 5545 §3.1). */
 function unfold(ical: string): string[] {
@@ -27,9 +28,7 @@ function toDateTime(value: string): string | undefined {
   const [, year, month, day, hours, minutes, seconds, utc] = match;
   const local = `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
   if (!utc) return local;
-  return new Date(`${local}Z`)
-    .toLocaleString("sv-SE", { timeZone: "Europe/Paris" })
-    .replace(" ", "T");
+  return toParisDateTime(new Date(`${local}Z`));
 }
 
 /**

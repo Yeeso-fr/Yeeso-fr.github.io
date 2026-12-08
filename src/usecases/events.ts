@@ -1,5 +1,10 @@
 import type { MeetupEvent, Video } from "@/entities/events/events";
 import {
+  type ParisDateTime,
+  type PublicPath,
+  toParisDateTime,
+} from "@/entities/shared/values";
+import {
   readMeetupEventDetails,
   readMeetupEvents,
   readReplays,
@@ -18,14 +23,14 @@ export type UpcomingEvent = MeetupEvent & {
   venue?: string;
   city?: string;
   /** Locally stored event picture. */
-  image?: string;
+  image?: PublicPath;
 };
 
 export type VideoWithThumbnail = Video & {
   /** Small thumbnail, for cards. */
-  thumbnail?: string;
+  thumbnail?: PublicPath;
   /** Sharpest available thumbnail, for the large player (first video only). */
-  poster?: string;
+  poster?: PublicPath;
 };
 
 /** `[LILLE] IT Women Talks` → `{ tag: "Lille", title: "IT Women Talks" }`. */
@@ -82,16 +87,14 @@ export function isMembersOnlyEvent(description: string | undefined): boolean {
 }
 
 /** Current Paris wall-clock time, in the same format as `MeetupEvent` dates. */
-export function parisNow(now = new Date()): string {
-  return now
-    .toLocaleString("sv-SE", { timeZone: "Europe/Paris" })
-    .replace(" ", "T");
+export function parisNow(now = new Date()): ParisDateTime {
+  return toParisDateTime(now);
 }
 
 /** Events not over yet, soonest first. */
 export function selectUpcomingEvents(
   events: MeetupEvent[],
-  now: string,
+  now: ParisDateTime,
 ): UpcomingEvent[] {
   return events
     .filter((event) => event.endsAt >= now)

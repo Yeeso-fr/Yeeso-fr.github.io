@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { type PublicPath, PublicPathSchema } from "@/entities/shared/values";
 
 /**
  * Served at `/generated/…` and git-ignored. Pages are prerendered before
@@ -14,6 +15,9 @@ const EXTENSIONS: Record<string, string> = {
   "image/png": "png",
   "image/webp": "webp",
 };
+
+const publicPath = (fileName: string) =>
+  PublicPathSchema.parse(`/generated/${fileName}`);
 
 /**
  * Downloads a third-party image (YouTube thumbnail, Meetup visual) once, at
@@ -29,11 +33,11 @@ export async function storeRemoteImage(
   urls: string | string[],
   baseName: string,
   dir = GENERATED_DIR,
-): Promise<string | undefined> {
+): Promise<PublicPath | undefined> {
   const existing = Object.values(EXTENSIONS).find((ext) =>
     existsSync(join(dir, `${baseName}.${ext}`)),
   );
-  if (existing) return `/generated/${baseName}.${existing}`;
+  if (existing) return publicPath(`${baseName}.${existing}`);
 
   for (const url of Array.isArray(urls) ? urls : [urls]) {
     try {
@@ -49,7 +53,7 @@ export async function storeRemoteImage(
         join(dir, fileName),
         Buffer.from(await response.arrayBuffer()),
       );
-      return `/generated/${fileName}`;
+      return publicPath(fileName);
     } catch (error) {
       console.warn(`[images] could not download ${url}`, error);
     }

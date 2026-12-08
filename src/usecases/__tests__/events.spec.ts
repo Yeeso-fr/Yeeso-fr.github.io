@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { MeetupEvent } from "@/entities/events/events";
+import type { z } from "zod";
+import { type MeetupEvent, MeetupEventSchema } from "@/entities/events/events";
+import { ParisDateTimeSchema } from "@/entities/shared/values";
 import {
   isMembersOnlyEvent,
   parisNow,
@@ -8,15 +10,19 @@ import {
   summarizeDescription,
 } from "@/usecases/events";
 
-function makeEvent(overrides: Partial<MeetupEvent> = {}): MeetupEvent {
-  return {
+const at = (value: string) => ParisDateTimeSchema.parse(value);
+
+function makeEvent(
+  overrides: Partial<z.input<typeof MeetupEventSchema>> = {},
+): MeetupEvent {
+  return MeetupEventSchema.parse({
     id: "event",
     title: "Événement",
     url: "https://www.meetup.com/yeeso-itwomen-network/events/1/",
     startsAt: "2026-12-11T12:30:00",
     endsAt: "2026-12-11T13:30:00",
     ...overrides,
-  };
+  });
 }
 
 describe("splitEventTitle", () => {
@@ -56,7 +62,7 @@ describe("selectUpcomingEvents", () => {
     startsAt: "2026-12-07T22:00:00",
     endsAt: "2026-12-07T23:00:00",
   });
-  const now = "2026-12-07T22:30:00";
+  const now = at("2026-12-07T22:30:00");
 
   it("drops finished events, keeps ongoing ones, soonest first", () => {
     expect(

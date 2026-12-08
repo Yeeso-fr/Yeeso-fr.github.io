@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ARTICLE_CATEGORIES } from "@/entities/articles/articles";
 import { slugifyCategory } from "@/usecases/slugifyCategory";
 
 describe("slugifyCategory", () => {
@@ -6,7 +7,9 @@ describe("slugifyCategory", () => {
     expect(slugifyCategory("Nos rôles modèles")).toBe("nos-roles-modeles");
   });
 
-  it("collapses punctuation and trims separators", () => {
-    expect(slugifyCategory("  Tech & Société !  ")).toBe("tech-societe");
+  it("gives a valid slug for every category", () => {
+    for (const category of ARTICLE_CATEGORIES) {
+      expect(slugifyCategory(category)).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    }
   });
 });

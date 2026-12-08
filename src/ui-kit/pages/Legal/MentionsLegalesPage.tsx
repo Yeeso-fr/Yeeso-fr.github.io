@@ -6,7 +6,7 @@ import { PageHeader } from "@/ui-kit/components/templates/PageHeader/PageHeader"
 import "./MentionsLegalesPage.css";
 
 type MentionsLegalesPageProps = {
-  qaScores: QaScores | null;
+  qaScores?: QaScores;
 };
 
 export const MentionsLegalesPage = ({ qaScores }: MentionsLegalesPageProps) => {

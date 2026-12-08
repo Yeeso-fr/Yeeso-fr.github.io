@@ -1,13 +1,5 @@
 import { z } from "zod";
-
-/**
- * Local Paris wall-clock date-time, as Meetup publishes it
- * (`YYYY-MM-DDTHH:mm:ss`, no offset): every Yeeso event is in France, and
- * the site displays the time as is.
- */
-const ParisDateTimeSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/);
+import { ParisDateTimeSchema } from "../shared/values";
 
 export const MeetupEventSchema = z.object({
   id: z.string(),

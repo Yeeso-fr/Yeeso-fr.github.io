@@ -19,7 +19,7 @@ import { Badge } from "@/ui-kit/components/molecules/Badge/Badge";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 
 type FooterProps = {
-  qaScores?: QaScores | null;
+  qaScores?: QaScores;
 };
 
 export const Footer = ({ qaScores }: FooterProps) => {

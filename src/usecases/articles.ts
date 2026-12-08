@@ -1,10 +1,17 @@
 import { compareDesc } from "date-fns";
-import type { Article } from "@/entities/articles/articles";
+import {
+  ARTICLE_CATEGORIES,
+  type Article,
+  type Category,
+} from "@/entities/articles/articles";
+import type { CategorySlug, PageNumber } from "@/entities/shared/values";
 import { readArticles } from "@/infrastructure/articles/articles.repository";
 
 // Re-exported for existing importers — see slugifyCategory.ts for why the
 // implementation itself lives in its own fs-free module.
 export { slugifyCategory } from "@/usecases/slugifyCategory";
+
+import { slugifyCategory } from "@/usecases/slugifyCategory";
 
 const ARTICLES_PER_PAGE = 6;
 const WORDS_PER_MINUTE = 200;
@@ -38,13 +45,35 @@ export function getSuggestedArticle(
   return previous ? { article: previous, isLatest: false } : undefined;
 }
 
-export function getPaginatedArticles(page: number) {
+export function getPaginatedArticles(page: PageNumber) {
   const sorted = sortByMostRecent(readArticles());
   const totalPages = Math.ceil(sorted.length / ARTICLES_PER_PAGE);
-  const currentPage = Math.min(Math.max(page, 1), Math.max(totalPages, 1));
+  const currentPage = Math.min(page, Math.max(totalPages, 1));
   const start = (currentPage - 1) * ARTICLES_PER_PAGE;
   const end = start + ARTICLES_PER_PAGE;
   return { articles: sorted.slice(start, end), totalPages, currentPage };
+}
+
+/** Slugs of the categories that have at least one article. */
+export function getUsedCategorySlugs(): CategorySlug[] {
+  const used = new Set(readArticles().flatMap((article) => article.categories));
+  return ARTICLE_CATEGORIES.filter((category) => used.has(category)).map(
+    slugifyCategory,
+  );
+}
+
+/** The category behind a URL slug, with its articles; undefined if empty. */
+export function getCategoryBySlug(
+  slug: string,
+): { category: Category; articles: Article[] } | undefined {
+  const category = ARTICLE_CATEGORIES.find(
+    (candidate) => slugifyCategory(candidate) === slug,
+  );
+  if (!category) return undefined;
+  const articles = readArticles().filter((article) =>
+    article.categories.includes(category),
+  );
+  return articles.length > 0 ? { category, articles } : undefined;
 }
 
 export function getTotalArticlePages() {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MeetupEvent } from "@/entities/events/events";
+import { MeetupEventSchema } from "@/entities/events/events";
 import {
   readMeetupEventDetails,
   readMeetupEvents,
@@ -26,13 +26,13 @@ const ical = [
   "END:VCALENDAR",
 ].join("\r\n");
 
-const event: MeetupEvent = {
+const event = MeetupEventSchema.parse({
   id: "event_1@meetup.com",
   title: "IT Women Talks",
   url: "https://www.meetup.com/yeeso-itwomen-network/events/42/",
   startsAt: "2027-02-15T18:45:00",
   endsAt: "2027-02-15T21:00:00",
-};
+});
 
 const eventPage = `<script type="application/ld+json">${JSON.stringify({
   "@type": "Event",

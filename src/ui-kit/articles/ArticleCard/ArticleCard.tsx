@@ -1,5 +1,6 @@
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
+import type { Category } from "@/entities/articles/articles";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { slugifyCategory } from "@/usecases/slugifyCategory";
 import "./ArticleCard.css";
@@ -13,7 +14,7 @@ type ArticleCardProps = {
   author?: string;
   authorUrl?: string;
   description?: string;
-  categories?: string[];
+  categories?: Category[];
   coverImage?: { src: string; alt: string };
   showAuthor?: boolean;
   headingLevel?: 2 | 3;

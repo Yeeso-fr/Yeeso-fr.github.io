@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildPageMetadata } from "@/config/seo";
+import { PageNumberSchema } from "@/entities/shared/values";
 import { ArticlesListPage } from "@/ui-kit/pages/Articles/ArticlesListPage";
 import {
   getAllArticles,
@@ -18,12 +19,9 @@ type PageProps = {
 };
 
 export default async function Page({ params }: PageProps) {
-  const { page } = await params;
-  const currentPage = Number(page);
-
-  if (Number.isNaN(currentPage) || currentPage < 1) {
-    notFound();
-  }
+  const parsed = PageNumberSchema.safeParse((await params).page);
+  if (!parsed.success) notFound();
+  const currentPage = parsed.data;
 
   const { articles, totalPages } = getPaginatedArticles(currentPage);
 
