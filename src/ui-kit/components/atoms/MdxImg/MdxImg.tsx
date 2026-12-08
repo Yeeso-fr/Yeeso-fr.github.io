@@ -1,7 +1,6 @@
 import type React from "react";
+import { basePath } from "@/config/site";
 import { GifPlayer } from "@/ui-kit/components/molecules/GifPlayer/GifPlayer";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 export const MdxImg = ({
   src,

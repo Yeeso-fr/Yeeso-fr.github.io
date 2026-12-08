@@ -5,6 +5,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
+import { basePath } from "@/config/site";
 import type { Article } from "@/entities/articles/articles";
 import type { Author } from "@/entities/authors/authors";
 import { ArticleContent } from "@/ui-kit/articles/ArticleContent/ArticleContent";
@@ -14,8 +15,6 @@ import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink"
 import { slugifyCategory } from "@/usecases/articles";
 import type { AuthorCredit } from "@/usecases/authors";
 import "./ArticleDetailPage.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 interface ArticleDetailPageProps {
   article: Article;

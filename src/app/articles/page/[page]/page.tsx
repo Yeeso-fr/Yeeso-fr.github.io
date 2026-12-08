@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildPageMetadata } from "@/config/seo";
+import { basePath } from "@/config/site";
 import { PageNumberSchema } from "@/entities/shared/values";
 import { ArticlesListPage } from "@/ui-kit/pages/Articles/ArticlesListPage";
 import {
@@ -9,8 +10,6 @@ import {
   getTotalArticlePages,
 } from "@/usecases/articles";
 import { getAllAuthors } from "@/usecases/authors";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 type PageProps = {
   params: Promise<{

@@ -1,10 +1,9 @@
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { MEETUP_URL } from "@/config/social-links";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./NetworkSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const NETWORK_POINTS = [
   "Des mentors pour accompagner les femmes et minorités de genre dans l'IT",

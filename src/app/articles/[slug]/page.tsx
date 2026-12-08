@@ -6,6 +6,7 @@ import {
   toAbsoluteUrl,
   toJsonLd,
 } from "@/config/seo";
+import { basePath, siteUrl } from "@/config/site";
 import type { Article } from "@/entities/articles/articles";
 import { ArticleDetailPage } from "@/ui-kit/pages/Articles/ArticleDetailPage";
 import {
@@ -15,9 +16,6 @@ import {
   getSuggestedArticle,
 } from "@/usecases/articles";
 import { getAllAuthors, resolveAuthorCredit } from "@/usecases/authors";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
-const siteUrl = process.env.PUBLIC_SITE_URL ?? "http://localhost:3000/";
 
 const resolveArticleImage = (article: Article) =>
   article.coverImage

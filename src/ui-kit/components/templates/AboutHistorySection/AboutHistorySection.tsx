@@ -1,10 +1,9 @@
 import { faArrowRightLong } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { LINKEDIN_URL } from "@/config/social-links";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./AboutHistorySection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const TIMELINE = [
   {

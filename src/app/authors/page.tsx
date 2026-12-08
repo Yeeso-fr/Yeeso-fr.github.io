@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/config/seo";
+import { basePath } from "@/config/site";
 import { AuthorsListPage } from "@/ui-kit/pages/Author/AuthorsListPage";
 import { getAllAuthors } from "@/usecases/authors";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "L'équipe éditoriale",

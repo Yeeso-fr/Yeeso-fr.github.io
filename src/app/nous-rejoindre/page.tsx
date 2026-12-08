@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/config/seo";
+import { basePath } from "@/config/site";
 import { NousRejoindrePage } from "@/ui-kit/pages/NousRejoindre/NousRejoindrePage";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Adhésion & Don",

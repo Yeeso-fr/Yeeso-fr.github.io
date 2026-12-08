@@ -1,11 +1,10 @@
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
+import { basePath } from "@/config/site";
 import type { Category } from "@/entities/articles/articles";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { slugifyCategory } from "@/usecases/slugifyCategory";
 import "./ArticleCard.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 type ArticleCardProps = {
   title: string;

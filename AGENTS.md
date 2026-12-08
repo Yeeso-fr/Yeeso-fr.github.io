@@ -19,10 +19,10 @@ config/         ← Static, environment-independent constants; no imports from a
 
 - **`entities/`** — no imports from any other internal layer or from external libraries. Only Zod schemas and derived TypeScript types.
 - **`infrastructure/`** — implements adapters for the outside world (file system, remark, rehype, shiki). Imports from `entities/` (types) and `config/` (constants such as feed URLs). Never imported by `entities/`, `ui-kit/`, `app/`, or `usecases/` other than through `usecases/`.
-- **`usecases/`** — defines use cases (e.g. `getAllArticles`, `getPaginatedArticles`). Calls `read*` functions from `infrastructure/` and exposes clean, named functions to the rest of the app. Pagination and sorting logic live here.
+- **`usecases/`** — defines use cases (e.g. `getAllArticles`, `getPaginatedArticles`). Each module declares the port it needs as a type (`ArticleSource`, `EventSource`…) and a factory taking it (`createArticleUseCases(source)`); it then exports the use cases wired to the real `infrastructure/` functions. Tests call the factory with an in-memory source instead of mocking modules. Pagination and sorting logic live here.
 - **`ui-kit/`** — React components. Imports from `entities/` (types), `usecases/` (services), and `config/` (constants). No direct infrastructure imports.
 - **`app/`** — Next.js App Router pages. Thin wrappers: imports from `usecases/` and `ui-kit/`, never from `infrastructure/` directly.
-- **`config/`** — plain constants with no runtime dependency on request/environment context (e.g. hardcoded social links). Not for values that legitimately vary per environment — those stay as `process.env` reads (e.g. `PUBLIC_SITE_URL` in `app/layout.tsx`). Importable by any layer except `entities/`; imports nothing itself.
+- **`config/`** — plain constants with no runtime dependency on request/environment context (e.g. hardcoded social links). The only environment values are in `config/site.ts`: `basePath` (`PAGES_BASE_PATH`) and `siteUrl` (`PUBLIC_SITE_URL`), read and checked once; import them from there rather than reading `process.env`. Importable by any layer except `entities/`; imports nothing itself.
 
 These rules are enforced by `src/__tests__/architecture.spec.ts`, an allowlist per layer: any import of a layer that is not listed there fails the test.
 

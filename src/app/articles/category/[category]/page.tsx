@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildPageMetadata } from "@/config/seo";
+import { basePath } from "@/config/site";
 import { CategoryPage } from "@/ui-kit/pages/Articles/CategoryPage";
 import { getCategoryBySlug, getUsedCategorySlugs } from "@/usecases/articles";
 import { getAllAuthors } from "@/usecases/authors";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 type PageProps = {
   params: Promise<{ category: string }>;

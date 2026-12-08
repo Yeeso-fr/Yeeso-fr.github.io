@@ -5,9 +5,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useEffect, useRef, useState } from "react";
+import { basePath } from "@/config/site";
 import type { VideoWithThumbnail } from "@/usecases/events";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const formatDate = (date: string) =>
   format(parseISO(date), "d MMMM yyyy", { locale: fr });

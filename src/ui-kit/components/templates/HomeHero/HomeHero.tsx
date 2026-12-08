@@ -2,13 +2,12 @@
 
 import type { CSSProperties } from "react";
 import { useEffect, useLayoutEffect, useState } from "react";
+import { basePath } from "@/config/site";
 import { Badge } from "@/ui-kit/components/molecules/Badge/Badge";
 import { ScrollCue } from "@/ui-kit/components/molecules/ScrollCue/ScrollCue";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { Ticker } from "@/ui-kit/components/molecules/Ticker/Ticker";
 import "./HomeHero.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const TICKER_ITEMS = [
   "Rôles modèles",

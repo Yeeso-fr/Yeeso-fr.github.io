@@ -1,7 +1,6 @@
 import { clsx } from "clsx";
+import { basePath } from "@/config/site";
 import "./Avatar.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 export type AvatarProps = {
   src: string;

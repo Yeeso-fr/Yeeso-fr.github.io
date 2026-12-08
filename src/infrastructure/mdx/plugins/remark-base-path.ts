@@ -1,5 +1,6 @@
 import type { Root } from "mdast";
 import { visit } from "unist-util-visit";
+import { basePath as siteBasePath } from "@/config/site";
 
 const SRC_TAGS = new Set(["img"]);
 
@@ -7,9 +8,7 @@ const SRC_TAGS = new Set(["img"]);
 // entirely (unlike markdown-syntax elements), so MdxImg's basePath prefixing
 // never runs for them. Prefix root-relative `src` values here instead, at
 // compile time, so local assets resolve correctly under the GitHub Pages sub-path.
-export const remarkBasePath = () => {
-  const basePath = process.env.PAGES_BASE_PATH ?? "";
-
+export const remarkBasePath = ({ basePath = siteBasePath } = {}) => {
   return (tree: Root) => {
     if (!basePath) return;
 

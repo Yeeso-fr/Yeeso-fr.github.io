@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/config/seo";
+import { basePath } from "@/config/site";
 import { EventsPage } from "@/ui-kit/pages/Events/EventsPage";
 import { getLatestReplays, getUpcomingEvents } from "@/usecases/events";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Événements",

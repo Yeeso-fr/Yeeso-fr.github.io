@@ -7,13 +7,12 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
+import { basePath } from "@/config/site";
 import { MEETUP_URL } from "@/config/social-links";
 import { Badge } from "@/ui-kit/components/molecules/Badge/Badge";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import type { UpcomingEvent } from "@/usecases/events";
 import "./EventsUpcomingSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const MEMBERS_ONLY_LABEL =
   "Événement en non-mixité choisie : réservé aux adhérent·es";

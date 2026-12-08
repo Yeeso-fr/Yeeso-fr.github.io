@@ -1,3 +1,4 @@
+import { basePath } from "@/config/site";
 import {
   ADOD_URL,
   BECOMTECH_URL,
@@ -16,8 +17,6 @@ import {
 } from "@/config/social-links";
 import { Ticker } from "@/ui-kit/components/molecules/Ticker/Ticker";
 import "./PartnersSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 type Partner = {
   name: string;

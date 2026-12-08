@@ -1,8 +1,7 @@
 import { ANTENNA_LEADERS } from "@/config/antenna-leaders";
+import { basePath } from "@/config/site";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./AboutAntennasSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const CITIES = new Intl.ListFormat("fr", { type: "conjunction" }).format(
   ANTENNA_LEADERS.map((leader) => leader.city),

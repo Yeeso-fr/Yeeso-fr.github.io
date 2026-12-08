@@ -1,9 +1,8 @@
 import { faLinkedin } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./BookEndorsementSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const ELISABETH_MORENO_LINKEDIN_URL =
   "https://www.linkedin.com/in/elisabeth-s-moreno/";

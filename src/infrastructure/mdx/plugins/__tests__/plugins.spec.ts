@@ -2,7 +2,7 @@ import type { Element, Root as HastRoot } from "hast";
 import type { Root as MdastRoot } from "mdast";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { myRemarkDirectivePlugin } from "@/infrastructure/mdx/plugins/my-remark-directive";
 import { rehypeAutolinkHeadingsPlugin } from "@/infrastructure/mdx/plugins/rehype-autolink-headings";
 import { copyCodeTransformer } from "@/infrastructure/mdx/plugins/rehype-shiki";
@@ -48,27 +48,21 @@ const hast = (...children: Element[]): HastRoot => ({ type: "root", children });
 const parseMarkdown = (markdown: string) =>
   unified().use(remarkParse).use(remarkDirective).parse(markdown);
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
-
 // ── remark ────────────────────────────────────────────────
 
 describe("remarkBasePath", () => {
   it("prefixes root-relative image paths with the GitHub Pages base path", () => {
-    vi.stubEnv("PAGES_BASE_PATH", "/site");
     const tree = jsxImage("/img/photo.webp");
 
-    remarkBasePath()(tree);
+    remarkBasePath({ basePath: "/site" })(tree);
 
     expect(jsxNode(tree).attributes[0].value).toBe("/site/img/photo.webp");
   });
 
   it("leaves external images untouched", () => {
-    vi.stubEnv("PAGES_BASE_PATH", "/site");
     const tree = jsxImage("https://example.org/photo.webp");
 
-    remarkBasePath()(tree);
+    remarkBasePath({ basePath: "/site" })(tree);
 
     expect(jsxNode(tree).attributes[0].value).toBe(
       "https://example.org/photo.webp",
@@ -76,10 +70,9 @@ describe("remarkBasePath", () => {
   });
 
   it("changes nothing when the site is served at the domain root", () => {
-    vi.stubEnv("PAGES_BASE_PATH", "");
     const tree = jsxImage("/img/photo.webp");
 
-    remarkBasePath()(tree);
+    remarkBasePath({ basePath: "" })(tree);
 
     expect(jsxNode(tree).attributes[0].value).toBe("/img/photo.webp");
   });
