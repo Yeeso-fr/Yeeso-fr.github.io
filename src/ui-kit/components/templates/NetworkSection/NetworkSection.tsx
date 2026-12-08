@@ -13,19 +13,16 @@ const NETWORK_POINTS = [
   "Un canal non-mixte pour libérer la parole et performer ensemble",
 ];
 
-type NetworkSectionProps = {
-  photoSrc?: string;
-  photoAlt?: string;
-  photoWidth?: number;
-  photoHeight?: number;
+const PHOTO = {
+  file: "yeeso-table-ronde.webp",
+  alt: "Table ronde animée par Yeeso avec des membres de l'IT Women Network",
+  width: 1181,
+  height: 787,
 };
 
-export const NetworkSection = ({
-  photoSrc = "yeeso-table-ronde.webp",
-  photoAlt = "Table ronde animée par Yeeso avec des membres de l'IT Women Network",
-  photoWidth = 1181,
-  photoHeight = 787,
-}: NetworkSectionProps = {}) => {
+const photoPath = (file: string) => `${basePath}/img/photos/${file}`;
+
+export const NetworkSection = () => {
   return (
     <section className="network-section" id="reseau">
       <div className="container network-section__container">
@@ -63,12 +60,12 @@ export const NetworkSection = ({
 
         <figure className="network-section__photo">
           <img
-            src={`${basePath}/img/photos/${photoSrc}`}
-            srcSet={`${basePath}/img/photos/${photoSrc.replace(".webp", "-sm.webp")} 744w, ${basePath}/img/photos/${photoSrc} ${photoWidth}w`}
+            src={photoPath(PHOTO.file)}
+            srcSet={`${photoPath(PHOTO.file.replace(".webp", "-sm.webp"))} 744w, ${photoPath(PHOTO.file)} ${PHOTO.width}w`}
             sizes="(min-width: 768px) 50vw, 100vw"
-            alt={photoAlt}
-            width={photoWidth}
-            height={photoHeight}
+            alt={PHOTO.alt}
+            width={PHOTO.width}
+            height={PHOTO.height}
           />
         </figure>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { clsx } from "clsx";
 import type { CSSProperties } from "react";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { basePath } from "@/config/site";
@@ -139,6 +140,37 @@ function pickTwoDistinctIndexes(
   return [first, second];
 }
 
+type Leader = (typeof LEADERS)[number];
+
+const teamPhoto = (file: string) => `${basePath}/img/photos/team/${file}`;
+
+const SidePhoto = ({
+  leader,
+  side,
+}: {
+  leader: Leader;
+  side: "left" | "right";
+}) => (
+  <figure
+    className={clsx(
+      "home-hero__photo home-hero__photo--side",
+      `home-hero__photo--${side}`,
+      leader.heightScale < 1 && "home-hero__photo--compact",
+    )}
+    style={{ "--photo-scale": leader.heightScale } as CSSProperties}
+  >
+    <img
+      src={teamPhoto(leader.photo)}
+      srcSet={`${teamPhoto(leader.photo.replace(".webp", "-sm.webp"))} 432w, ${teamPhoto(leader.photo)} 680w`}
+      sizes="(min-width: 992px) 340px, 216px"
+      alt={`${leader.name}, ${leader.role}`}
+      width={leader.width}
+      height={leader.height}
+      className="home-hero__image"
+    />
+  </figure>
+);
+
 export const HomeHero = () => {
   // null until the client picks a random pair. The static/server HTML has
   // no random pair to render, so the side photos simply aren't rendered
@@ -168,8 +200,7 @@ export const HomeHero = () => {
     return () => clearInterval(id);
   }, []);
 
-  const left = pair ? LEADERS[pair[0]] : null;
-  const right = pair ? LEADERS[pair[1]] : null;
+  const [left, right] = pair ? [LEADERS[pair[0]], LEADERS[pair[1]]] : [];
 
   return (
     <div className="home-hero-block">
@@ -202,21 +233,11 @@ export const HomeHero = () => {
           <div className="home-hero__aside">
             <div className="home-hero__photo-group">
               {left && (
-                <figure
-                  className={`home-hero__photo home-hero__photo--side home-hero__photo--left${left.heightScale < 1 ? " home-hero__photo--compact" : ""}`}
-                  style={{ "--photo-scale": left.heightScale } as CSSProperties}
+                <SidePhoto
                   key={`left-${left.photo}`}
-                >
-                  <img
-                    src={`${basePath}/img/photos/team/${left.photo}`}
-                    srcSet={`${basePath}/img/photos/team/${left.photo.replace(".webp", "-sm.webp")} 432w, ${basePath}/img/photos/team/${left.photo} 680w`}
-                    sizes="(min-width: 992px) 340px, 216px"
-                    alt={`${left.name}, ${left.role}`}
-                    width={left.width}
-                    height={left.height}
-                    className="home-hero__image"
-                  />
-                </figure>
+                  leader={left}
+                  side="left"
+                />
               )}
 
               <figure className="home-hero__photo home-hero__photo--main">
@@ -230,23 +251,11 @@ export const HomeHero = () => {
               </figure>
 
               {right && (
-                <figure
-                  className={`home-hero__photo home-hero__photo--side home-hero__photo--right${right.heightScale < 1 ? " home-hero__photo--compact" : ""}`}
-                  style={
-                    { "--photo-scale": right.heightScale } as CSSProperties
-                  }
+                <SidePhoto
                   key={`right-${right.photo}`}
-                >
-                  <img
-                    src={`${basePath}/img/photos/team/${right.photo}`}
-                    srcSet={`${basePath}/img/photos/team/${right.photo.replace(".webp", "-sm.webp")} 432w, ${basePath}/img/photos/team/${right.photo} 680w`}
-                    sizes="(min-width: 992px) 340px, 216px"
-                    alt={`${right.name}, ${right.role}`}
-                    width={right.width}
-                    height={right.height}
-                    className="home-hero__image"
-                  />
-                </figure>
+                  leader={right}
+                  side="right"
+                />
               )}
             </div>
           </div>

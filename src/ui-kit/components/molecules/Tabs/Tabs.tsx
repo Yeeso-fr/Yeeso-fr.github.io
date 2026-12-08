@@ -15,6 +15,14 @@ type TabsProps = {
   ariaLabel: string;
 };
 
+/** Keyboard navigation of the ARIA tabs pattern: the tab each key moves to. */
+const TARGET_TAB: Record<string, (index: number, count: number) => number> = {
+  ArrowRight: (index, count) => (index + 1) % count,
+  ArrowLeft: (index, count) => (index - 1 + count) % count,
+  Home: () => 0,
+  End: (_, count) => count - 1,
+};
+
 export const Tabs = ({ items, ariaLabel }: TabsProps) => {
   const [activeId, setActiveId] = useState(items[0]?.id);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -27,24 +35,10 @@ export const Tabs = ({ items, ariaLabel }: TabsProps) => {
   };
 
   const handleKeyDown = (event: KeyboardEvent, index: number) => {
-    switch (event.key) {
-      case "ArrowRight":
-        event.preventDefault();
-        focusTab((index + 1) % items.length);
-        break;
-      case "ArrowLeft":
-        event.preventDefault();
-        focusTab((index - 1 + items.length) % items.length);
-        break;
-      case "Home":
-        event.preventDefault();
-        focusTab(0);
-        break;
-      case "End":
-        event.preventDefault();
-        focusTab(items.length - 1);
-        break;
-    }
+    const target = TARGET_TAB[event.key];
+    if (!target) return;
+    event.preventDefault();
+    focusTab(target(index, items.length));
   };
 
   return (

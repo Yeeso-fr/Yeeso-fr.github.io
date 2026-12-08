@@ -18,12 +18,59 @@ export type OfferBlockProps = {
   modifier?: string;
 };
 
+const Bullets = ({
+  intro,
+  bullets,
+}: {
+  intro?: string;
+  bullets: ReactNode[];
+}) => (
+  <>
+    {intro && <p className="offer-block__bullets-intro">{intro}</p>}
+    <ul className="offer-block__bullets">
+      {bullets.map((bullet, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: bullets are static, order-stable content
+        <li key={index}>{bullet}</li>
+      ))}
+    </ul>
+  </>
+);
+
+const Meta = ({ label, children }: { label: string; children: ReactNode }) =>
+  children ? (
+    <p className="offer-block__meta">
+      <strong>{label} :</strong> {children}
+    </p>
+  ) : null;
+
+const OfferCta = ({
+  href,
+  label,
+  modifier,
+}: {
+  href: string;
+  label: string;
+  modifier?: string;
+}) => (
+  <StyledLink
+    href={href}
+    filled
+    // The green CTA reads fine on every card color except the block's own
+    // green variant, where a light-green button on a light-green background
+    // has no visible contour — switch to the navy fill there instead.
+    brandColor={modifier === "offer-block--green" ? undefined : "mint"}
+    className="offer-block__cta"
+  >
+    {label}
+  </StyledLink>
+);
+
 export const OfferBlock = ({
   kicker,
   title,
   description,
   bulletsIntro,
-  bullets,
+  bullets = [],
   idealFor,
   valorisation,
   trainer,
@@ -31,56 +78,21 @@ export const OfferBlock = ({
   ctaLabel,
   ctaHref,
   modifier,
-}: OfferBlockProps) => {
-  // The green CTA reads fine on every card color except the block's own
-  // green variant, where a light-green button on a light-green background
-  // has no visible contour — switch to the navy fill there instead.
-  const ctaColor = modifier === "offer-block--green" ? undefined : "mint";
+}: OfferBlockProps) => (
+  <article className={clsx("offer-block", modifier)}>
+    <p className="offer-block__kicker">{kicker}</p>
+    <h3 className="offer-block__title">{title}</h3>
+    <p className="offer-block__description">{description}</p>
 
-  return (
-    <article className={clsx("offer-block", modifier)}>
-      <p className="offer-block__kicker">{kicker}</p>
-      <h3 className="offer-block__title">{title}</h3>
-      <p className="offer-block__description">{description}</p>
+    {bullets.length > 0 && <Bullets intro={bulletsIntro} bullets={bullets} />}
 
-      {bullets && bullets.length > 0 && (
-        <>
-          {bulletsIntro && (
-            <p className="offer-block__bullets-intro">{bulletsIntro}</p>
-          )}
-          <ul className="offer-block__bullets">
-            {bullets.map((bullet, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: bullets are static, order-stable content
-              <li key={index}>{bullet}</li>
-            ))}
-          </ul>
-        </>
-      )}
+    <Meta label="Idéal pour">{idealFor}</Meta>
+    <Meta label="Valorisation">{valorisation}</Meta>
 
-      {idealFor && (
-        <p className="offer-block__meta">
-          <strong>Idéal pour :</strong> {idealFor}
-        </p>
-      )}
+    {trainer && <p className="offer-block__trainer">{trainer}</p>}
 
-      {valorisation && (
-        <p className="offer-block__meta">
-          <strong>Valorisation :</strong> {valorisation}
-        </p>
-      )}
+    {extra}
 
-      {trainer && <p className="offer-block__trainer">{trainer}</p>}
-
-      {extra}
-
-      <StyledLink
-        href={ctaHref}
-        filled
-        brandColor={ctaColor}
-        className="offer-block__cta"
-      >
-        {ctaLabel}
-      </StyledLink>
-    </article>
-  );
-};
+    <OfferCta href={ctaHref} label={ctaLabel} modifier={modifier} />
+  </article>
+);

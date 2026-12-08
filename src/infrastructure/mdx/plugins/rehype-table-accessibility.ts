@@ -40,11 +40,17 @@ function wrapIfBare(
   parent.children[index] = wrap(table);
 }
 
+function makeAccessible(
+  node: Element,
+  index: number | undefined,
+  parent: Parents | undefined,
+): void {
+  if (isWrapper(node)) node.properties.tabIndex = 0;
+  if (node.tagName !== "table") return;
+  scopeHeaders(node);
+  wrapIfBare(node, index, parent);
+}
+
 export const rehypeTableAccessibility = () => (tree: Root) => {
-  visit(tree, "element", (node: Element, index, parent) => {
-    if (isWrapper(node)) node.properties.tabIndex = 0;
-    if (node.tagName !== "table") return;
-    scopeHeaders(node);
-    wrapIfBare(node, index, parent);
-  });
+  visit(tree, "element", makeAccessible);
 };

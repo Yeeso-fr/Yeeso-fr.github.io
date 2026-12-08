@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { basePath } from "@/config/site";
+import { withBasePath } from "@/config/site";
 import "./Avatar.css";
 
 export type AvatarProps = {
@@ -22,7 +22,7 @@ export const Avatar = ({
       className={clsx("avatar-link", border && "avatar-border", className)}
     >
       <img
-        src={src.startsWith("/") ? `${basePath}${src}` : src}
+        src={withBasePath(src)}
         alt={alt}
         width={size}
         height={size}

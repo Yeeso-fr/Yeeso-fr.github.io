@@ -73,6 +73,25 @@ const TOOLS: {
   },
 ];
 
+const ToolLinks = ({ links = [] }: { links?: ToolLink[] }) =>
+  links.length > 0 ? (
+    <div className="education-tool-card__links">
+      {links.map((link) => (
+        <StyledLink
+          key={link.href}
+          href={link.href}
+          iconOnly={link.iconOnly}
+          ariaLabel={link.iconOnly ? link.label : undefined}
+        >
+          <ToolLinkContent link={link} />
+        </StyledLink>
+      ))}
+    </div>
+  ) : null;
+
+const ToolLinkContent = ({ link }: { link: ToolLink }) =>
+  link.icon ? <FontAwesomeIcon icon={link.icon} aria-hidden /> : link.label;
+
 export const EducationToolsSection = () => {
   return (
     <section className="education-tools-section" id="outils">
@@ -97,24 +116,7 @@ export const EducationToolsSection = () => {
               <p className="education-tool-card__description">
                 {tool.description}
               </p>
-              {tool.links && (
-                <div className="education-tool-card__links">
-                  {tool.links.map((link) => (
-                    <StyledLink
-                      key={link.href}
-                      href={link.href}
-                      iconOnly={link.iconOnly}
-                      ariaLabel={link.iconOnly ? link.label : undefined}
-                    >
-                      {link.icon ? (
-                        <FontAwesomeIcon icon={link.icon} aria-hidden />
-                      ) : (
-                        link.label
-                      )}
-                    </StyledLink>
-                  ))}
-                </div>
-              )}
+              <ToolLinks links={tool.links} />
             </div>
           ))}
         </div>

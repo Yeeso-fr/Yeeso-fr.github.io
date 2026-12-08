@@ -26,3 +26,7 @@ export const basePath = readBasePath(process.env.PAGES_BASE_PATH);
 
 /** Always ends with a `/`. */
 export const siteUrl = readSiteUrl(process.env.PUBLIC_SITE_URL);
+
+/** A path of the site, prefixed with the base path; other URLs unchanged. */
+export const withBasePath = (src: string): string =>
+  src.startsWith("/") ? `${basePath}${src}` : src;

@@ -30,6 +30,15 @@ function sortByMostRecent(articles: Article[]) {
   );
 }
 
+function suggestionAmong(
+  [latest, previous]: Article[],
+  currentSlug: string,
+): { article: Article; isLatest: boolean } | undefined {
+  if (!latest) return undefined;
+  if (latest.slug !== currentSlug) return { article: latest, isLatest: true };
+  return previous ? { article: previous, isLatest: false } : undefined;
+}
+
 export function createArticleUseCases(source: ArticleSource) {
   function getAllArticles() {
     return source.readArticles();
@@ -48,10 +57,10 @@ export function createArticleUseCases(source: ArticleSource) {
   function getSuggestedArticle(
     currentSlug: string,
   ): { article: Article; isLatest: boolean } | undefined {
-    const [latest, previous] = sortByMostRecent(source.readArticles());
-    if (!latest) return undefined;
-    if (latest.slug !== currentSlug) return { article: latest, isLatest: true };
-    return previous ? { article: previous, isLatest: false } : undefined;
+    return suggestionAmong(
+      sortByMostRecent(source.readArticles()),
+      currentSlug,
+    );
   }
 
   function getPaginatedArticles(page: PageNumber) {

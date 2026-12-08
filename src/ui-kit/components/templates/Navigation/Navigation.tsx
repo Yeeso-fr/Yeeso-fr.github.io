@@ -1,79 +1,70 @@
 "use client";
 
+import { clsx } from "clsx";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useCallback, useRef, useState } from "react";
 import { Logo } from "@/ui-kit/components/atoms/Images/Logo";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { ToggleAnimation } from "@/ui-kit/components/molecules/ToggleAnimation/ToggleAnimation";
 import { ToggleFont } from "@/ui-kit/components/molecules/ToggleFont/ToggleFont";
 import { ToggleTheme } from "@/ui-kit/components/molecules/ToggleTheme/ToggleTheme";
+import { useMenuFocusTrap } from "./useMenuFocusTrap";
 import "./Navigation.css";
 
 interface NavigationProps {
   hasArticles: boolean;
 }
 
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+/** Menu entries, in order; the blog only shows once it has articles. */
+const NAV_LINKS: {
+  href: string;
+  label: string;
+  ariaLabel?: string;
+  needsArticles?: boolean;
+}[] = [
+  { href: "/programmes", label: "Nos actions" },
+  { href: "/entreprises", label: "Nos prestations" },
+  { href: "/a-propos", label: "À propos", ariaLabel: "À propos de Yeeso" },
+  { href: "/evenements", label: "Événements" },
+  { href: "/articles", label: "Blog", needsArticles: true },
+  { href: "/contact", label: "Contact" },
+];
+
+const currentPage = (pathname: string | null, href: string) =>
+  pathname?.startsWith(href) ? "page" : undefined;
+
+const BurgerButton = ({
+  isOpen,
+  onClick,
+  ref,
+}: {
+  isOpen: boolean;
+  onClick: () => void;
+  ref: RefObject<HTMLButtonElement | null>;
+}) => (
+  <button
+    ref={ref}
+    type="button"
+    className="burger-button"
+    onClick={onClick}
+    aria-label={isOpen ? "Fermer le menu" : "Ouvrir le menu"}
+    aria-expanded={isOpen}
+    aria-controls="primary-navigation"
+  >
+    {[1, 2, 3].map((line) => (
+      <span key={line} className={clsx("burger-line", isOpen && "open")} />
+    ))}
+  </button>
+);
 
 export const Navigation = ({ hasArticles }: NavigationProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
-
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
-
-  useEffect(() => {
-    if (!isMenuOpen) return;
-
-    const nav = navRef.current;
-    const burger = burgerRef.current;
-    if (!nav || !burger) return;
-
-    // The burger button toggles into the close control, so it stays part of
-    // the trapped loop (first) alongside the menu links (last = last link) —
-    // otherwise Tab/Shift+Tab can never reach it back once inside the menu.
-    const navLinks = Array.from(
-      nav.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-    );
-    const focusables = [burger, ...navLinks];
-    navLinks[0]?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setIsMenuOpen(false);
-        burger.focus();
-        return;
-      }
-
-      if (event.key !== "Tab") return;
-
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (!first || !last) return;
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isMenuOpen]);
-
-  const currentPage = (prefix: string, exact = false): "page" | undefined => {
-    if (!pathname) return undefined;
-    const match = exact ? pathname === prefix : pathname.startsWith(prefix);
-    return match ? "page" : undefined;
-  };
+  const closeMenu = useCallback(() => setIsMenuOpen(false), []);
+  useMenuFocusTrap(isMenuOpen, navRef, burgerRef, closeMenu);
+  const links = NAV_LINKS.filter((link) => hasArticles || !link.needsArticles);
 
   return (
     <header className="navigation">
@@ -85,101 +76,43 @@ export const Navigation = ({ hasArticles }: NavigationProps) => {
           href="/"
           ariaLabel="Accueil"
           className="navigation__logo-link"
-          onClick={() => setIsMenuOpen(false)}
+          onClick={closeMenu}
           prefetch={false}
         >
           <Logo />
         </StyledLink>
         <div className="navigation__end">
-          <button
+          <BurgerButton
             ref={burgerRef}
-            type="button"
-            className="burger-button"
-            onClick={toggleMenu}
-            aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-            aria-expanded={isMenuOpen}
-            aria-controls="primary-navigation"
-          >
-            <span className={`burger-line ${isMenuOpen ? "open" : ""}`}></span>
-            <span className={`burger-line ${isMenuOpen ? "open" : ""}`}></span>
-            <span className={`burger-line ${isMenuOpen ? "open" : ""}`}></span>
-          </button>
+            isOpen={isMenuOpen}
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+          />
           <nav
             ref={navRef}
             id="primary-navigation"
             aria-label="Navigation principale"
-            className={`nav ${isMenuOpen ? "open" : ""}`}
+            className={clsx("nav", isMenuOpen && "open")}
           >
             <ul>
-              <li>
-                <StyledLink
-                  href="/programmes"
-                  aria-current={currentPage("/programmes")}
-                  onClick={() => setIsMenuOpen(false)}
-                  prefetch={false}
-                >
-                  Nos actions
-                </StyledLink>
-              </li>
-              <li>
-                <StyledLink
-                  href="/entreprises"
-                  aria-current={currentPage("/entreprises")}
-                  onClick={() => setIsMenuOpen(false)}
-                  prefetch={false}
-                >
-                  Nos prestations
-                </StyledLink>
-              </li>
-              <li>
-                <StyledLink
-                  href="/a-propos"
-                  aria-label="À propos de Yeeso"
-                  aria-current={currentPage("/a-propos")}
-                  onClick={() => setIsMenuOpen(false)}
-                  prefetch={false}
-                >
-                  À propos
-                </StyledLink>
-              </li>
-              <li>
-                <StyledLink
-                  href="/evenements"
-                  aria-current={currentPage("/evenements")}
-                  onClick={() => setIsMenuOpen(false)}
-                  prefetch={false}
-                >
-                  Événements
-                </StyledLink>
-              </li>
-              {hasArticles && (
-                <li>
+              {links.map(({ href, label, ariaLabel }) => (
+                <li key={href}>
                   <StyledLink
-                    href="/articles"
-                    aria-current={currentPage("/articles")}
-                    onClick={() => setIsMenuOpen(false)}
+                    href={href}
+                    aria-label={ariaLabel}
+                    aria-current={currentPage(pathname, href)}
+                    onClick={closeMenu}
                     prefetch={false}
                   >
-                    Blog
+                    {label}
                   </StyledLink>
                 </li>
-              )}
-              <li>
-                <StyledLink
-                  href="/contact"
-                  aria-current={currentPage("/contact")}
-                  onClick={() => setIsMenuOpen(false)}
-                  prefetch={false}
-                >
-                  Contact
-                </StyledLink>
-              </li>
+              ))}
               <li>
                 <StyledLink
                   href="/nous-rejoindre"
                   filled
                   brandColor="mint"
-                  onClick={() => setIsMenuOpen(false)}
+                  onClick={closeMenu}
                 >
                   Adhésion &amp; Don
                 </StyledLink>

@@ -4,7 +4,7 @@ import { faPlay } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { basePath } from "@/config/site";
 import type { VideoWithThumbnail } from "@/usecases/events";
 
@@ -14,6 +14,125 @@ const formatDate = (date: string) =>
 type ReplayGalleryProps = {
   videos: VideoWithThumbnail[];
 };
+
+const selectedVideo = (videos: VideoWithThumbnail[], id?: string) =>
+  videos.find((video) => video.id === id) ?? videos[0];
+
+const PlayerFrame = ({
+  video,
+  ref,
+}: {
+  video: VideoWithThumbnail;
+  ref: RefObject<HTMLIFrameElement | null>;
+}) => (
+  <iframe
+    ref={ref}
+    className="replay-player__frame"
+    src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1`}
+    title={video.title}
+    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+    allowFullScreen
+  />
+);
+
+/** The featured video: its still until played, then the YouTube player. */
+const ReplayPlayer = ({
+  video,
+  isPlaying,
+  frameRef,
+  onPlay,
+}: {
+  video: VideoWithThumbnail;
+  isPlaying: boolean;
+  frameRef: RefObject<HTMLIFrameElement | null>;
+  onPlay: () => void;
+}) => (
+  <div className="replay-player">
+    {isPlaying ? (
+      <PlayerFrame ref={frameRef} video={video} />
+    ) : (
+      <PlayerFacade video={video} onPlay={onPlay} />
+    )}
+  </div>
+);
+
+/** The video's still, until the visitor plays it. */
+const PlayerFacade = ({
+  video,
+  onPlay,
+}: {
+  video: VideoWithThumbnail;
+  onPlay: () => void;
+}) => {
+  const still = video.poster ?? video.thumbnail;
+  return (
+    <button type="button" className="replay-player__facade" onClick={onPlay}>
+      {still && (
+        <img
+          className="replay-player__thumbnail"
+          src={`${basePath}${still}`}
+          alt=""
+          width={480}
+          height={360}
+        />
+      )}
+      <span className="replay-player__play" aria-hidden="true">
+        <FontAwesomeIcon icon={faPlay} />
+      </span>
+      <span className="sr-only">Lancer la vidéo : {video.title}</span>
+    </button>
+  );
+};
+
+const ReplayCard = ({
+  video,
+  onPlay,
+}: {
+  video: VideoWithThumbnail;
+  onPlay: () => void;
+}) => (
+  <button type="button" className="replay-card" onClick={onPlay}>
+    <span className="replay-card__thumbnail">
+      {video.thumbnail && (
+        <img
+          src={`${basePath}${video.thumbnail}`}
+          alt=""
+          width={480}
+          height={360}
+          loading="lazy"
+          decoding="async"
+        />
+      )}
+      <span className="replay-card__play" aria-hidden="true">
+        <FontAwesomeIcon icon={faPlay} />
+      </span>
+    </span>
+    <span className="replay-card__text">
+      <span className="sr-only">Lancer la vidéo : </span>
+      <span className="replay-card__title">{video.title}</span>
+      <span className="replay-card__date">{formatDate(video.publishedAt)}</span>
+    </span>
+  </button>
+);
+
+const OtherReplays = ({
+  videos,
+  onPlay,
+}: {
+  videos: VideoWithThumbnail[];
+  onPlay: (video: VideoWithThumbnail) => void;
+}) => (
+  <div className="replay-gallery__others">
+    <h3 className="replay-gallery__others-title">Replays précédents</h3>
+    <ul className="replay-gallery__list">
+      {videos.map((video) => (
+        <li key={video.id}>
+          <ReplayCard video={video} onPlay={() => onPlay(video)} />
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
 /**
  * Featured replay plus the previous ones. Click-to-load: nothing is
@@ -32,47 +151,23 @@ export const ReplayGallery = ({ videos }: ReplayGalleryProps) => {
   useEffect(() => {
     if (isPlaying && selectedId) frameRef.current?.focus();
   }, [isPlaying, selectedId]);
-  const selected = videos.find((video) => video.id === selectedId) ?? videos[0];
+  const selected = selectedVideo(videos, selectedId);
   if (!selected) return null;
   const others = videos.filter((video) => video.id !== selected.id);
+  const play = (video: VideoWithThumbnail) => {
+    setSelectedId(video.id);
+    setIsPlaying(true);
+  };
 
   return (
     <div className="replay-gallery">
       <div className="replay-gallery__featured">
-        <div className="replay-player">
-          {isPlaying ? (
-            <iframe
-              ref={frameRef}
-              className="replay-player__frame"
-              src={`https://www.youtube-nocookie.com/embed/${selected.id}?autoplay=1`}
-              title={selected.title}
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-            />
-          ) : (
-            <button
-              type="button"
-              className="replay-player__facade"
-              onClick={() => setIsPlaying(true)}
-            >
-              {(selected.poster ?? selected.thumbnail) && (
-                <img
-                  className="replay-player__thumbnail"
-                  src={`${basePath}${selected.poster ?? selected.thumbnail}`}
-                  alt=""
-                  width={480}
-                  height={360}
-                />
-              )}
-              <span className="replay-player__play" aria-hidden="true">
-                <FontAwesomeIcon icon={faPlay} />
-              </span>
-              <span className="sr-only">
-                Lancer la vidéo : {selected.title}
-              </span>
-            </button>
-          )}
-        </div>
+        <ReplayPlayer
+          video={selected}
+          isPlaying={isPlaying}
+          frameRef={frameRef}
+          onPlay={() => play(selected)}
+        />
         <h3 className="replay-gallery__title">{selected.title}</h3>
         <p className="replay-gallery__meta">
           Publié le {formatDate(selected.publishedAt)}. La vidéo est chargée
@@ -80,48 +175,7 @@ export const ReplayGallery = ({ videos }: ReplayGalleryProps) => {
         </p>
       </div>
 
-      {others.length > 0 && (
-        <div className="replay-gallery__others">
-          <h3 className="replay-gallery__others-title">Replays précédents</h3>
-          <ul className="replay-gallery__list">
-            {others.map((video) => (
-              <li key={video.id}>
-                <button
-                  type="button"
-                  className="replay-card"
-                  onClick={() => {
-                    setSelectedId(video.id);
-                    setIsPlaying(true);
-                  }}
-                >
-                  <span className="replay-card__thumbnail">
-                    {video.thumbnail && (
-                      <img
-                        src={`${basePath}${video.thumbnail}`}
-                        alt=""
-                        width={480}
-                        height={360}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    )}
-                    <span className="replay-card__play" aria-hidden="true">
-                      <FontAwesomeIcon icon={faPlay} />
-                    </span>
-                  </span>
-                  <span className="replay-card__text">
-                    <span className="sr-only">Lancer la vidéo : </span>
-                    <span className="replay-card__title">{video.title}</span>
-                    <span className="replay-card__date">
-                      {formatDate(video.publishedAt)}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {others.length > 0 && <OtherReplays videos={others} onPlay={play} />}
     </div>
   );
 };

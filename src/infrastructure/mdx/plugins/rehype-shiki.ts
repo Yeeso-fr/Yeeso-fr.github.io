@@ -2,27 +2,24 @@ import rehypeShiki from "@shikijs/rehype";
 import type { Element, Root, Text } from "hast";
 import type { Pluggable } from "unified";
 
+type HastNode = Element | Text | Root;
+
+const textOf = (node: HastNode): string => {
+  if (node.type === "text") return node.value;
+  return "children" in node
+    ? (node.children as HastNode[]).map(textOf).join("")
+    : "";
+};
+
+const isCode = (node: Element["children"][number]): node is Element =>
+  node.type === "element" && node.tagName === "code";
+
 /** Keeps the raw code of each block in `data-code`, for the copy button. */
 export const copyCodeTransformer = {
   name: "copy-code",
   pre(node: Element) {
-    const codeNode = node.children.find(
-      (n): n is Element => n.type === "element" && n.tagName === "code",
-    );
-    if (codeNode) {
-      const extractText = (n: Element | Text | Root): string => {
-        if (n.type === "text") return n.value;
-        if ("children" in n && Array.isArray(n.children)) {
-          return (n.children as (Element | Text)[]).map(extractText).join("");
-        }
-        return "";
-      };
-      const codeText = codeNode.children
-        .map((n) => extractText(n as Element | Text))
-        .join("");
-      node.properties ??= {};
-      node.properties["data-code"] = codeText;
-    }
+    const code = node.children.find(isCode);
+    if (code) node.properties["data-code"] = textOf(code);
   },
 };
 

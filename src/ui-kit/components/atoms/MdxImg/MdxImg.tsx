@@ -1,5 +1,5 @@
 import type React from "react";
-import { basePath } from "@/config/site";
+import { withBasePath } from "@/config/site";
 import { GifPlayer } from "@/ui-kit/components/molecules/GifPlayer/GifPlayer";
 
 export const MdxImg = ({
@@ -8,7 +8,7 @@ export const MdxImg = ({
 }: Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src"> & {
   src: string;
 }) => {
-  const resolvedSrc = src.startsWith("/") ? `${basePath}${src}` : src;
+  const resolvedSrc = withBasePath(src);
 
   if (/\.gif($|\?)/i.test(src)) {
     return <GifPlayer src={resolvedSrc} {...props} />;
