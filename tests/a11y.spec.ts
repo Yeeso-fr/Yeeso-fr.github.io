@@ -19,6 +19,7 @@ const staticPages = [
   // /mentorat is not listed: its violations all come from the Huoltu
   // booking widget (injected by app.huoltu.com, outside our code).
   { name: "sitemap page", path: "/plan-du-site" },
+  { name: "directory page", path: "/annuaire" },
 ];
 
 const entityListPages = [

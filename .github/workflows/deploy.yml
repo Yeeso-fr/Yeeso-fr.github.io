@@ -9,6 +9,9 @@ on:
   # YouTube replays (fetched at build time) without a code change.
   schedule:
     - cron: "0 4 * * *"
+  # Sent by the directory repository when a profile changes on its main.
+  repository_dispatch:
+    types: [annuaire-updated]
 
 permissions:
   contents: read
@@ -25,6 +28,16 @@ jobs:
     steps:
       - name: Checkout infrastructure
         uses: actions/checkout@v4
+
+      # Profiles of the Annuaire page, read at build time (see
+      # src/infrastructure/directory). Public repository: no token needed.
+      # If it can't be checked out, the page is built with no profiles.
+      - name: Checkout directory
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: Yeeso-fr/annuaire
+          path: annuaire
 
       - name: Setup PNPM
         uses: pnpm/action-setup@v4
