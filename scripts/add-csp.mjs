@@ -17,8 +17,7 @@ const OUT_DIR = "out";
 const policy = (scriptHashes) =>
   [
     "default-src 'self'",
-    // Mentorat booking widget (Huoltu): its script, then its iframe.
-    `script-src 'self' https://app.huoltu.com ${scriptHashes.join(" ")}`,
+    `script-src 'self' ${scriptHashes.join(" ")}`,
     // React and the components set inline styles (CSS custom properties).
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
@@ -26,8 +25,8 @@ const policy = (scriptHashes) =>
     "media-src 'self'",
     // Contact form (Web3Forms).
     "connect-src 'self' https://api.web3forms.com",
-    // Replay player (YouTube, without tracking cookies) and Mentorat widget.
-    "frame-src https://www.youtube-nocookie.com https://app.huoltu.com",
+    // Replay player (YouTube, without tracking cookies).
+    "frame-src https://www.youtube-nocookie.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

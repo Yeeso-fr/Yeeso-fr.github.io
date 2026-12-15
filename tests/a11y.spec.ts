@@ -16,8 +16,7 @@ const staticPages = [
   { name: "faq page", path: "/faq" },
   { name: "membership page", path: "/nous-rejoindre" },
   { name: "events page", path: "/evenements" },
-  // /mentorat is not listed: its violations all come from the Huoltu
-  // booking widget (injected by app.huoltu.com, outside our code).
+  { name: "mentoring page", path: "/mentorat" },
   { name: "sitemap page", path: "/plan-du-site" },
 ];
 
