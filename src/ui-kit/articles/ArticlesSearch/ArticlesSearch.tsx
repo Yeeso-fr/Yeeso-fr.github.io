@@ -1,12 +1,12 @@
 "use client";
 
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { ReactNode } from "react";
 import { useId, useMemo, useState } from "react";
 import type { Article } from "@/entities/articles/articles";
 import type { Author } from "@/entities/authors/authors";
 import { ArticlesList } from "@/ui-kit/articles/ArticlesList/ArticlesList";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import "./ArticlesSearch.css";
 
 const normalize = (value: string) =>
@@ -47,7 +47,7 @@ export const ArticlesSearch = ({
   return (
     <div className="articles-search">
       <div className="articles-search__field">
-        <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden />
+        <Icon icon={faMagnifyingGlass} />
         <label htmlFor={inputId} className="sr-only">
           Rechercher un article par nom ou par titre
         </label>

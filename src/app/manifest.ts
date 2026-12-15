@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
+import { basePath } from "@/config/site";
 
 export const dynamic = "force-static";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

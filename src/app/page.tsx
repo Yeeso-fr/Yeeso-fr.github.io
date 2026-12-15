@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { toAbsoluteUrl, toJsonLd } from "@/config/seo";
+import { basePath, siteUrl } from "@/config/site";
 import {
   CONTACT_EMAIL,
   INSTAGRAM_URL,
@@ -11,9 +12,6 @@ import {
 import { HomePage } from "@/ui-kit/pages/Home/HomePage";
 import { getLastArticles } from "@/usecases/articles";
 import { getAllAuthors } from "@/usecases/authors";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
-const siteUrl = process.env.PUBLIC_SITE_URL ?? "http://localhost:3000/";
 
 export const metadata: Metadata = {
   alternates: {

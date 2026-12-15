@@ -12,6 +12,16 @@ const dirname =
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   test: {
+    // `pnpm test:coverage`: the layers holding the logic must stay covered.
+    // The UI is covered by component tests where it has behavior (forms,
+    // dialogs, filters), and by Storybook and Playwright for the rest.
+    coverage: {
+      provider: "v8",
+      include: ["src/{entities,usecases,infrastructure}/**/*.ts"],
+      exclude: ["**/__tests__/**"],
+      reporter: ["text-summary", "html"],
+      thresholds: { lines: 80, branches: 80, functions: 80, statements: 80 },
+    },
     projects: [
       {
         resolve: {

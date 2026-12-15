@@ -5,12 +5,13 @@ import {
   faTiktok,
   faYoutube,
 } from "@fortawesome/free-brands-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import "./Footer.css";
 import {
   INSTAGRAM_URL,
   LINKEDIN_URL,
   MEETUP_URL,
+  NEWSLETTER_URL,
   TIKTOK_URL,
   YOUTUBE_URL,
 } from "@/config/social-links";
@@ -19,7 +20,7 @@ import { Badge } from "@/ui-kit/components/molecules/Badge/Badge";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 
 type FooterProps = {
-  qaScores?: QaScores | null;
+  qaScores?: QaScores;
 };
 
 export const Footer = ({ qaScores }: FooterProps) => {
@@ -55,37 +56,47 @@ export const Footer = ({ qaScores }: FooterProps) => {
               iconOnly={true}
               ariaLabel="Voir la page LinkedIn de Yeeso"
             >
-              <FontAwesomeIcon icon={faLinkedin} aria-hidden />
+              <Icon icon={faLinkedin} />
             </StyledLink>
             <StyledLink
               href={INSTAGRAM_URL}
               iconOnly={true}
               ariaLabel="Voir la page Instagram de Yeeso"
             >
-              <FontAwesomeIcon icon={faInstagram} aria-hidden />
+              <Icon icon={faInstagram} />
             </StyledLink>
             <StyledLink
               href={YOUTUBE_URL}
               iconOnly={true}
               ariaLabel="Voir la chaîne YouTube de Yeeso"
             >
-              <FontAwesomeIcon icon={faYoutube} aria-hidden />
+              <Icon icon={faYoutube} />
             </StyledLink>
             <StyledLink
               href={TIKTOK_URL}
               iconOnly={true}
               ariaLabel="Voir la page TikTok de Yeeso"
             >
-              <FontAwesomeIcon icon={faTiktok} aria-hidden />
+              <Icon icon={faTiktok} />
             </StyledLink>
             <StyledLink
               href={MEETUP_URL}
               iconOnly={true}
               ariaLabel="Voir la page Meetup de Yeeso"
             >
-              <FontAwesomeIcon icon={faMeetup} aria-hidden />
+              <Icon icon={faMeetup} />
             </StyledLink>
           </div>
+        </div>
+
+        <div className={"footer__section"}>
+          <h2 className={"footer__title"}>Newsletter</h2>
+          <p className={"footer__newsletter-text"}>
+            Nos événements et nos actualités dans votre boîte mail.
+          </p>
+          <StyledLink href={NEWSLETTER_URL} bordered={true}>
+            S'inscrire à la newsletter
+          </StyledLink>
         </div>
 
         <div className={"footer__section"}>
@@ -102,7 +113,7 @@ export const Footer = ({ qaScores }: FooterProps) => {
             className="footer__legal-link"
             prefetch={false}
           >
-            Mentions Légales
+            Mentions légales
           </StyledLink>
           <StyledLink
             href="/faq"

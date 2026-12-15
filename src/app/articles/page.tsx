@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/config/seo";
+import { basePath } from "@/config/site";
+import { FIRST_PAGE } from "@/entities/shared/values";
 import { ArticlesListPage } from "@/ui-kit/pages/Articles/ArticlesListPage";
 import { getAllArticles, getPaginatedArticles } from "@/usecases/articles";
 import { getAllAuthors } from "@/usecases/authors";
 
-const basePath = process.env.PAGES_BASE_PATH ?? "";
-
 export default function Page() {
-  const { articles, totalPages } = getPaginatedArticles(1);
+  const { articles, totalPages } = getPaginatedArticles(FIRST_PAGE);
   const authors = getAllAuthors();
 
   return (

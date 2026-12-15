@@ -6,8 +6,10 @@
   color: var(--font-reverse);
 }
 
+/* On the reverse background: the green failed in dark theme (white
+   background, 1.9:1). This token is the eyebrow color made for it. */
 .join-conviction-section .section-eyebrow {
-  color: var(--color-lightgreen);
+  color: var(--color-primary-strong-reverse);
 }
 
 .join-conviction-section__number {
@@ -68,13 +70,6 @@
     line-height: 1.6;
   }
 }
-
-.join-conviction-section__tagline {
-  font-weight: 800;
-  color: var(--color-lightgreen);
-  margin: 0 0 1.5rem;
-}
-
 .join-conviction-section__cta {
   display: flex;
   flex-wrap: wrap;

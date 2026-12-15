@@ -1,10 +1,9 @@
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { HELLOASSO_URL, MEMBERSHIP_URL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./JoinMentorshipSection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const POINTS = [
   "Bénéficier du mentorat Yeeso.",
@@ -34,17 +33,11 @@ export const JoinMentorshipSection = () => {
           <ul className="join-mentorship-section__list">
             {POINTS.map((point) => (
               <li key={point}>
-                <FontAwesomeIcon icon={faCheck} aria-hidden />
+                <Icon icon={faCheck} />
                 {point}
               </li>
             ))}
           </ul>
-          <p className="join-mentorship-section__formats" aria-hidden="true">
-            Mentorat • Masterclass • Partage d'expertise
-          </p>
-          <p className="join-mentorship-section__tagline">
-            Apprendre • Partager • Progresser
-          </p>
           <div className="join-mentorship-section__cta">
             <StyledLink href={MEMBERSHIP_URL} filled brandColor="mint">
               J'adhère à Yeeso

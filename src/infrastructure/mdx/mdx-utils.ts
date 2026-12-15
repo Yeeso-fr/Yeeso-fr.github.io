@@ -1,3 +1,4 @@
+import type { PluggableList } from "unified";
 import { myRemarkDirectivePlugin } from "./plugins/my-remark-directive";
 import { rehypeAutolinkHeadingsPlugin } from "./plugins/rehype-autolink-headings";
 import { rehypeShikiPlugin } from "./plugins/rehype-shiki";
@@ -16,8 +17,7 @@ import { remarkSmartypants } from "./plugins/remark-smartypants";
 import { remarkSupersub } from "./plugins/remark-supersub";
 import { remarkTypographyPlugin } from "./plugins/remark-typography";
 
-/* biome-ignore lint/suspicious/noExplicitAny: unified plugin types are complex to unify across different remark/rehype versions */
-export const remarkPlugins: any[] = [
+export const remarkPlugins: PluggableList = [
   remarkGfm,
   remarkEmoji,
   remarkDeflist,
@@ -33,8 +33,7 @@ export const remarkPlugins: any[] = [
   remarkGifPlayer,
 ];
 
-/* biome-ignore lint/suspicious/noExplicitAny: unified plugin types are complex to unify across different remark/rehype versions */
-export const rehypePlugins: any[] = [
+export const rehypePlugins: PluggableList = [
   rehypeTableAccessibility,
   rehypeSlug,
   rehypeAutolinkHeadingsPlugin,

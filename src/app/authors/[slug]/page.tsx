@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { resolveImageUrl, toAbsoluteUrl, toJsonLd } from "@/config/seo";
+import { basePath, siteUrl } from "@/config/site";
 import type { Author } from "@/entities/authors/authors";
 import { AuthorPage } from "@/ui-kit/pages/Author/AuthorPage";
 import { getAllArticles } from "@/usecases/articles";
 import { getAllAuthors } from "@/usecases/authors";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
-const siteUrl = process.env.PUBLIC_SITE_URL ?? "http://localhost:3000/";
 
 const resolveAuthorDescription = (author: Author) => {
   const de = /^[aeiouhàâéèêëîïôùû]/i.test(author.name) ? "d'" : "de ";

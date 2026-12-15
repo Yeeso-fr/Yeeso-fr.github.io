@@ -12,3 +12,8 @@ onlyBuiltDependencies:
   - lefthook
   - protobufjs
   - sharp
+# Security fixes in dev-only transitive dependencies (pnpm audit), kept
+# within compatible versions. Remove when the parent packages catch up.
+overrides:
+  "@joshwooding/vite-plugin-react-docgen-typescript>glob": ^14.0.9
+  "typed-rest-client>qs": ^6.16.1

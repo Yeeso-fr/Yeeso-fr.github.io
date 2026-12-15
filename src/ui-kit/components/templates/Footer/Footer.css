@@ -50,6 +50,10 @@
     &:nth-child(4) {
       animation-delay: 0.55s;
     }
+
+    &:nth-child(5) {
+      animation-delay: 0.7s;
+    }
   }
 
   .footer__section:first-child {
@@ -76,7 +80,8 @@
     white-space: nowrap;
   }
 
-  .footer__description {
+  .footer__description,
+  .footer__newsletter-text {
     font-size: 0.9rem;
     line-height: 1.5;
     color: var(--font-color-muted);

@@ -2,7 +2,7 @@ import type { QaScores } from "@/entities/qa-scores/qa-scores";
 import "./QaScoresDetails.css";
 
 type QaScoresDetailsProps = {
-  qaScores: QaScores | null;
+  qaScores?: QaScores;
 };
 
 export const QaScoresDetails = ({ qaScores }: QaScoresDetailsProps) => {

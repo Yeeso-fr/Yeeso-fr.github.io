@@ -246,4 +246,22 @@
       }
     }
   }
+
+  /* Six links + the CTA only fit on one line with tighter gaps between the
+     burger breakpoint and 1200px. */
+  @media screen and (min-width: 992px) and (max-width: 1199px) {
+    .nav ul {
+      gap: 1.25rem;
+    }
+  }
+
+  @media screen and (min-width: 992px) and (max-width: 1059px) {
+    .container {
+      padding: 0 1.25rem;
+    }
+
+    .nav ul {
+      gap: 1rem;
+    }
+  }
 }

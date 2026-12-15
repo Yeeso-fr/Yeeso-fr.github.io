@@ -36,13 +36,12 @@ export const ContextSection = () => {
         <span className="section-eyebrow">Le constat</span>
         <h2 className="context-section__title">Pourquoi agir maintenant ?</h2>
         <p className="context-section__lead">
-          La révolution du numérique est en marche, mais la tech manque
-          cruellement de femmes : seulement 24&nbsp;% en France, et moins de
-          10&nbsp;% dans les postes techniques. Pourtant, les besoins sont
-          immenses : 115&nbsp;000 talents manqueront d'ici 2030, et la mixité
-          pourrait générer +10&nbsp;% de PIB et +25&nbsp;% d'innovation. On ne
-          peut plus se permettre de laisser la moitié des talents sur le banc de
-          touche.
+          La tech manque cruellement de femmes : seulement 24&nbsp;% en France,
+          et moins de 10&nbsp;% dans les postes techniques. Pourtant, les
+          besoins sont immenses : 115&nbsp;000 talents manqueront d'ici 2030, et
+          la mixité pourrait générer +10&nbsp;% de PIB et +25&nbsp;%
+          d'innovation. On ne peut plus se permettre de laisser la moitié des
+          talents sur le banc de touche.
         </p>
 
         <div className="context-section__stats">

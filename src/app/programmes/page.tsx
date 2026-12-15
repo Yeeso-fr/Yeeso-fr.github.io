@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/config/seo";
+import { basePath } from "@/config/site";
 import { ProgramsPage } from "@/ui-kit/pages/Programs/ProgramsPage";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Programmes",

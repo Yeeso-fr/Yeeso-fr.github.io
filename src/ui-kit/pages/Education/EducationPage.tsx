@@ -1,11 +1,21 @@
-import { CONTACT_EMAIL } from "@/config/social-links";
+import {
+  CONTACT_EMAIL,
+  YOUTUBE_PITCH_MON_JOB_PLAYLIST_ID,
+} from "@/config/social-links";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { EducationSection } from "@/ui-kit/components/templates/EducationSection/EducationSection";
 import { EducationToolsSection } from "@/ui-kit/components/templates/EducationToolsSection/EducationToolsSection";
 import { PageHeader } from "@/ui-kit/components/templates/PageHeader/PageHeader";
+import { VideoPlaylistSection } from "@/ui-kit/components/templates/VideoPlaylistSection/VideoPlaylistSection";
+import type { VideoWithThumbnail } from "@/usecases/events";
 import "./EducationPage.css";
 
-export const EducationPage = () => {
+type EducationPageProps = {
+  /** Latest videos of the "Pitch mon job" playlist. */
+  pitchVideos?: VideoWithThumbnail[];
+};
+
+export const EducationPage = ({ pitchVideos = [] }: EducationPageProps) => {
   return (
     <>
       <PageHeader title="Éducation" />
@@ -26,6 +36,16 @@ export const EducationPage = () => {
 
         <EducationSection />
         <EducationToolsSection />
+        <VideoPlaylistSection
+          id="pitch-mon-job"
+          eyebrow="Pitch mon job"
+          title="Les métiers du numérique en vidéo"
+          lead="Des femmes de la tech présentent leur métier en quelques minutes : de quoi découvrir des parcours variés et s'y projeter."
+          playlistId={YOUTUBE_PITCH_MON_JOB_PLAYLIST_ID}
+          videos={pitchVideos}
+          othersTitle="Autres métiers"
+          linkLabel="Voir toutes les vidéos Pitch mon job"
+        />
       </main>
     </>
   );

@@ -1,13 +1,9 @@
 .mentorat-page__intro {
-  padding-top: 2rem;
+  padding: 2rem 0 4rem;
 
   p {
     max-width: 70ch;
     color: var(--font-color-muted);
-    margin: 0;
+    margin: 0 0 1.5rem;
   }
-}
-
-.mentorat-page__widget {
-  padding: 2rem 0 4rem;
 }

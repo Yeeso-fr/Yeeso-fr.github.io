@@ -1,6 +1,5 @@
+import { basePath } from "@/config/site";
 import "./Logo.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 export const Logo = () => {
   return (

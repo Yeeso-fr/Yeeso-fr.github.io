@@ -8,13 +8,13 @@ const STAGES: { title: string; description: string; tone: TimelineTone }[] = [
   {
     title: "Maternelle",
     description:
-      "Ateliers de sensibilisation à l'égalité filles-garçons à travers des échanges ludiques : jeux, activités et projections.",
+      "Ateliers de sensibilisation à l'équité filles-garçons à travers des échanges ludiques : jeux, activités et projections.",
     tone: "green",
   },
   {
     title: "Primaire",
     description:
-      "Ateliers de sensibilisation à l'égalité filles-garçons et notions du monde du travail, à travers des échanges ludiques.",
+      "Ateliers de sensibilisation à l'équité filles-garçons et notions du monde du travail, à travers des échanges ludiques.",
     tone: "purple",
   },
   {

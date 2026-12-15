@@ -1,37 +1,26 @@
-import type React from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import { CopyButton } from "@/ui-kit/components/atoms/CopyButton/CopyButton";
 
-function getCodeBlockText(code: string, children: React.ReactNode) {
-  let finalCode = code;
-  if (!finalCode && children) {
-    /* biome-ignore lint/suspicious/noExplicitAny: recursive extraction from React children */
-    const extractText = (node: any): string => {
-      if (typeof node === "string") return node;
-      if (typeof node === "number") return node.toString();
-      if (node?.props?.children) {
-        if (Array.isArray(node.props.children)) {
-          return node.props.children.map(extractText).join("");
-        }
-        return extractText(node.props.children);
-      }
-      return "";
-    };
-    finalCode = extractText(children).trim();
-  }
-  return finalCode;
-}
+/** The text of a React tree, for code blocks rendered without `data-code`. */
+const textOf = (node: ReactNode): string =>
+  Children.toArray(node)
+    .map((child) =>
+      isValidElement<{ children?: ReactNode }>(child)
+        ? textOf(child.props.children)
+        : String(child),
+    )
+    .join("");
 
 export const MdxPre = ({
   children,
   ...props
 }: React.HTMLAttributes<HTMLPreElement> & { "data-code"?: string }) => {
-  const code = props["data-code"] || "";
-  const finalCode = getCodeBlockText(code, children);
+  const code = props["data-code"] || textOf(children).trim();
 
   return (
     <div className="pre-wrapper">
       <pre {...props}>{children}</pre>
-      {finalCode && <CopyButton code={finalCode} className="pre-copy-button" />}
+      {code && <CopyButton code={code} className="pre-copy-button" />}
     </div>
   );
 };

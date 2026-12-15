@@ -1,7 +1,7 @@
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import type { Pluggable } from "unified";
 
-// biome-ignore lint/suspicious/noExplicitAny: plugin hard to type
-export const rehypeAutolinkHeadingsPlugin: any = [
+export const rehypeAutolinkHeadingsPlugin: Pluggable = [
   rehypeAutolinkHeadings,
   {
     behavior: "append",

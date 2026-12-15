@@ -1,7 +1,10 @@
-import { MentoratWidget } from "@/ui-kit/components/organisms/MentoratWidget/MentoratWidget";
+import { CONTACT_EMAIL } from "@/config/social-links";
+import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { PageHeader } from "@/ui-kit/components/templates/PageHeader/PageHeader";
 import "./MentoratPage.css";
 
+// The booking tool is being replaced (Huoltu removed on 15 December 2026):
+// meanwhile, mentoring appointments go through the contact email.
 export const MentoratPage = () => {
   return (
     <>
@@ -10,14 +13,17 @@ export const MentoratPage = () => {
         <section className="mentorat-page__intro">
           <div className="container">
             <p>
-              Choisissez votre mentor·e et réservez directement un créneau de
-              mentorat grâce au calendrier ci-dessous.
+              Notre nouvel outil de réservation de mentorat arrive bientôt. En
+              attendant, écrivez-nous pour prendre rendez-vous avec votre
+              mentor·e : nous vous proposons un créneau.
             </p>
-          </div>
-        </section>
-        <section className="mentorat-page__widget">
-          <div className="container">
-            <MentoratWidget />
+            <StyledLink
+              href={`mailto:${CONTACT_EMAIL}?subject=Rendez-vous%20de%20mentorat`}
+              filled
+              brandColor="mint"
+            >
+              Demander un rendez-vous de mentorat
+            </StyledLink>
           </div>
         </section>
       </main>

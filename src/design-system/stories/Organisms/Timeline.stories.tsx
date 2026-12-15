@@ -38,7 +38,7 @@ export const Flat: Story = {
         tone: "green",
         content: (
           <p className="timeline-item__description">
-            Ateliers de sensibilisation à l'égalité filles-garçons à travers des
+            Ateliers de sensibilisation à l'équité filles-garçons à travers des
             échanges ludiques : jeux, activités et projections.
           </p>
         ),
@@ -48,7 +48,7 @@ export const Flat: Story = {
         tone: "purple",
         content: (
           <p className="timeline-item__description">
-            Ateliers de sensibilisation à l'égalité filles-garçons et notions du
+            Ateliers de sensibilisation à l'équité filles-garçons et notions du
             monde du travail.
           </p>
         ),

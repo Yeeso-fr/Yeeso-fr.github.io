@@ -14,6 +14,10 @@ const staticPages = [
   { name: "conferences page", path: "/conferences" },
   { name: "contact page", path: "/contact" },
   { name: "faq page", path: "/faq" },
+  { name: "membership page", path: "/nous-rejoindre" },
+  { name: "events page", path: "/evenements" },
+  { name: "mentoring page", path: "/mentorat" },
+  { name: "sitemap page", path: "/plan-du-site" },
 ];
 
 const entityListPages = [

@@ -25,11 +25,6 @@ export const ANTENNA_LEADERS = [
     linkedin: "https://www.linkedin.com/in/manon-carbonnel/",
   },
   {
-    city: "Poitiers",
-    name: "Felana",
-    linkedin: "https://www.linkedin.com/in/felana-letrange/",
-  },
-  {
     city: "Toulouse",
     name: "Marie",
     linkedin: "https://www.linkedin.com/in/malandel/",

@@ -1,24 +1,23 @@
 import { faArrowRightLong } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { basePath } from "@/config/site";
 import { LINKEDIN_URL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./AboutHistorySection.css";
-
-const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const TIMELINE = [
   {
     step: "Le point de départ",
     title: "Un parcours qui devient une mission",
     description:
-      "Née dans un petit village du nord de la Guinée, Houleymatou Baldé se construit face à l'excision, au patriarcat, aux inégalités sociales, au racisme et au sexisme, sans jamais douter d'elle-même. Un rôle modèle croisé à l'écran (Chloé, dans la série 24 h Chrono) oriente sa vocation vers l'informatique.",
+      "Née dans un petit village du nord de la Guinée, Houleymatou Baldé se construit face à l'excision, au patriarcat, aux inégalités sociales, au racisme et au sexisme, sans jamais douter d'elle-même. Un rôle modèle croisé à l'écran (Chloé, dans la série 24 heures chrono) oriente sa vocation vers l'informatique.",
     tone: "green",
   },
   {
     step: "La conviction",
     title: "Le déclic « si elle peut le faire, je peux le faire »",
     description:
-      "Baccalauréat scientifique, puis études d'informatique, puis une carrière d'ingénieure études et développement logiciel. Le constat s'impose : ce qui a manqué, ce n'était pas la capacité, c'était la représentation.",
+      "Baccalauréat scientifique, puis études d'informatique, puis une carrière d'ingénieure études et développement logiciel. Ce qui lui a manqué, ce sont des modèles, pas des capacités.",
     tone: "purple",
   },
   {
@@ -78,6 +77,14 @@ export const AboutHistorySection = () => {
                 width={840}
                 height={1120}
               />
+              {/* Decorative: shown on hover only, so hidden from assistive
+                  tech. Same pronunciation as the footer. */}
+              <span
+                className="about-history-section__bubble"
+                aria-hidden="true"
+              >
+                On dit /yéːso/&nbsp;!
+              </span>
             </figure>
             <div className="about-history-section__bio">
               <h3>Houleymatou Baldé</h3>
@@ -87,7 +94,7 @@ export const AboutHistorySection = () => {
                 l'annuaire 2024 « Le top 100 acteurs du numérique ».
               </p>
               <StyledLink href={LINKEDIN_URL} filled={true}>
-                Suivre sur LinkedIn <FontAwesomeIcon icon={faArrowRightLong} />
+                Suivre sur LinkedIn <Icon icon={faArrowRightLong} />
               </StyledLink>
             </div>
           </div>

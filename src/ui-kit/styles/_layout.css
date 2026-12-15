@@ -1,14 +1,6 @@
-@media (prefers-color-scheme: light) {
-  html {
-    color-scheme: light;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}
+/* color-scheme (scrollbars, form controls) follows the site theme, not the
+   device setting: it is set by [data-theme] in theme/_light.css and
+   theme/_dark.css, and <html> always carries data-theme (see layout.tsx). */
 
 *,
 ::after,

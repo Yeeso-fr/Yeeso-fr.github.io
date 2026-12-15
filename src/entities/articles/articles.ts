@@ -1,17 +1,27 @@
 import { z } from "zod";
-import { AuthorSchema } from "../authors/authors";
+import {
+  ArticleSlugSchema,
+  AuthorSlugSchema,
+  ImageSourceSchema,
+  IsoDateSchema,
+} from "../shared/values";
+
+/** Categories of the blog. Add one here before using it in an article. */
+export const ARTICLE_CATEGORIES = ["Nos rôles modèles"] as const;
+export const CategorySchema = z.enum(ARTICLE_CATEGORIES);
+export type Category = z.infer<typeof CategorySchema>;
 
 export const ArticleSchema = z.object({
   title: z.string(),
-  slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
-  author: AuthorSchema.shape.slug,
+  slug: ArticleSlugSchema,
+  author: AuthorSlugSchema,
+  /** Slug of a known author, or the name of a guest co-author. */
   coAuthor: z.string().optional(),
-  publishedAt: z.iso.date(),
-  categories: z.array(z.string()),
-  originalUrl: z.url().optional(),
+  publishedAt: IsoDateSchema,
+  categories: z.array(CategorySchema).nonempty(),
   coverImage: z
     .object({
-      src: z.union([z.url(), z.string().startsWith("/")]),
+      src: ImageSourceSchema,
       alt: z.string(),
     })
     .optional(),

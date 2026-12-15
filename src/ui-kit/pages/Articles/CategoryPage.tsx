@@ -1,14 +1,19 @@
+import { YOUTUBE_INTERVIEWS_PLAYLIST_ID } from "@/config/social-links";
 import type { Article } from "@/entities/articles/articles";
 import type { Author } from "@/entities/authors/authors";
 import { ArticlesList } from "@/ui-kit/articles/ArticlesList/ArticlesList";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { PageHeader } from "@/ui-kit/components/templates/PageHeader/PageHeader";
+import { VideoPlaylistSection } from "@/ui-kit/components/templates/VideoPlaylistSection/VideoPlaylistSection";
+import type { VideoWithThumbnail } from "@/usecases/events";
 import "./CategoryPage.css";
 
 interface CategoryPageProps {
   category: string;
   articles: Article[];
   authors: Author[];
+  /** "Interviews IT Women" videos, on the role models category only. */
+  interviews?: VideoWithThumbnail[];
 }
 
 /** Article titles here follow a "Name – Role" convention (e.g. "Carole
@@ -25,6 +30,7 @@ export const CategoryPage = ({
   category,
   articles,
   authors,
+  interviews = [],
 }: CategoryPageProps) => {
   const sortedByTitle = [...articles].sort((a, b) =>
     a.title.localeCompare(b.title, "fr"),
@@ -70,6 +76,17 @@ export const CategoryPage = ({
                 })}
               </ul>
             </nav>
+
+            <VideoPlaylistSection
+              id="interviews"
+              eyebrow="En vidéo"
+              title="Interviews IT Women"
+              lead="Nos rôles modèles racontent leur parcours, leurs obstacles et leurs conseils, face caméra."
+              playlistId={YOUTUBE_INTERVIEWS_PLAYLIST_ID}
+              videos={interviews}
+              othersTitle="Autres interviews"
+              linkLabel="Voir toutes les interviews"
+            />
 
             <section>
               <h2 className="category-page__section-title">Articles</h2>

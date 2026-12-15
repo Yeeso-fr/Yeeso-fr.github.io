@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/config/site";
 
 export const dynamic = "force-static";
 
-const siteUrl = process.env.PUBLIC_SITE_URL ?? "http://localhost:3000/";
 const disallowIndexing = process.env.DISALLOW_ROBOTS === "true";
 
 export default function robots(): MetadataRoute.Robots {

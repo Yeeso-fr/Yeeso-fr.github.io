@@ -1,42 +1,30 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildPageMetadata } from "@/config/seo";
+import { basePath } from "@/config/site";
+import { YOUTUBE_INTERVIEWS_PLAYLIST_ID } from "@/config/social-links";
 import { CategoryPage } from "@/ui-kit/pages/Articles/CategoryPage";
-import { getAllArticles, slugifyCategory } from "@/usecases/articles";
+import { getCategoryBySlug, getUsedCategorySlugs } from "@/usecases/articles";
 import { getAllAuthors } from "@/usecases/authors";
+import { getPlaylistVideos } from "@/usecases/events";
 
-const basePath = process.env.PAGES_BASE_PATH ?? "";
+/** The "Interviews IT Women" videos go with the role model articles. */
+const ROLE_MODELS_CATEGORY_SLUG = "nos-roles-modeles";
 
 type PageProps = {
   params: Promise<{ category: string }>;
-};
-
-const findArticlesForCategory = (categorySlug: string) =>
-  getAllArticles().filter((article) =>
-    article.categories.some((c) => slugifyCategory(c) === categorySlug),
-  );
-
-const findDisplayCategory = (categorySlug: string) => {
-  const articles = findArticlesForCategory(categorySlug);
-  if (articles.length === 0) return undefined;
-
-  const displayCategory = articles[0].categories.find(
-    (c) => slugifyCategory(c) === categorySlug,
-  );
-
-  return { articles, displayCategory: displayCategory ?? categorySlug };
 };
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { category: categorySlug } = await params;
-  const found = findDisplayCategory(categorySlug);
+  const found = getCategoryBySlug(categorySlug);
   if (!found) return {};
 
   return buildPageMetadata({
-    title: `Articles : ${found.displayCategory}`,
-    description: `Retrouvez tous les articles Yeeso publiés dans la catégorie ${found.displayCategory}.`,
+    title: `Articles : ${found.category}`,
+    description: `Retrouvez tous les articles Yeeso publiés dans la catégorie ${found.category}.`,
     path: `/articles/category/${categorySlug}`,
     basePath,
   });
@@ -44,31 +32,28 @@ export async function generateMetadata({
 
 export default async function Page({ params }: PageProps) {
   const { category: categorySlug } = await params;
-  const found = findDisplayCategory(categorySlug);
+  const found = getCategoryBySlug(categorySlug);
 
   if (!found) {
     notFound();
   }
 
   const authors = getAllAuthors();
+  const interviews =
+    categorySlug === ROLE_MODELS_CATEGORY_SLUG
+      ? await getPlaylistVideos(YOUTUBE_INTERVIEWS_PLAYLIST_ID, 6)
+      : [];
 
   return (
     <CategoryPage
-      category={found.displayCategory}
+      category={found.category}
       articles={found.articles}
       authors={authors}
+      interviews={interviews}
     />
   );
 }
 
 export function generateStaticParams() {
-  const categories = new Set<string>();
-
-  for (const article of getAllArticles()) {
-    for (const category of article.categories) {
-      categories.add(slugifyCategory(category));
-    }
-  }
-
-  return Array.from(categories).map((category) => ({ category }));
+  return getUsedCategorySlugs().map((category) => ({ category }));
 }

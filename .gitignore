@@ -59,3 +59,10 @@ next-env.d.ts
 *storybook.log
 storybook-static
 .vscode/settings.json
+
+# Third-party images downloaded at build time (see storeRemoteImage)
+/public/generated/
+
+# Mutation testing (pnpm test:mutation)
+/reports/
+/.stryker-tmp/

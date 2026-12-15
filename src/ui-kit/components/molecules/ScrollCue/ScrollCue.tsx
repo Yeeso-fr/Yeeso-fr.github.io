@@ -1,6 +1,6 @@
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import "./ScrollCue.css";
 
 type ScrollCueProps = {
@@ -14,6 +14,6 @@ type ScrollCueProps = {
  * actual link affordance does. */
 export const ScrollCue = ({ href, ariaLabel }: ScrollCueProps) => (
   <Link href={href} className="scroll-cue" aria-label={ariaLabel}>
-    <FontAwesomeIcon icon={faChevronDown} aria-hidden />
+    <Icon icon={faChevronDown} />
   </Link>
 );

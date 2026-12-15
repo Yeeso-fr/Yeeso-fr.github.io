@@ -13,19 +13,16 @@ export const MembershipSection = () => {
         <p className="membership-section__lead">
           Chaque nouvelle adhésion est un signal fort : vous montrez que vous
           croyez en ce que nous faisons, et que vous voulez que ça continue.
-          L'adhésion est libre, elle prend deux minutes, et elle change vraiment
-          les choses pour nous.
+          L'adhésion est libre, elle prend deux minutes, et elle nous aide
+          vraiment.
         </p>
 
         <p className="membership-section__body">
           Yeeso est une jeune association : elle doit encore gagner en taille et
           en légitimité, et cela ne se fera pas seulement avec des cœurs et de
-          bonnes intentions. Pour prétendre aux subventions et aux financements
-          essentiels à notre développement, nous devons d'abord être capables de
-          mesurer notre impact et notre légitimité auprès d'un public réel et
-          identifiable, et le nombre d'adhérent·es est justement l'un des
-          indicateurs les plus concrets de la vitalité, de la représentativité
-          et de la fiabilité d'une association.
+          bonnes intentions. Pour obtenir des subventions, nous devons montrer
+          que nous agissons pour un public réel. Le nombre d'adhérent·es est
+          l'un des premiers chiffres que regardent les financeurs.
         </p>
 
         <p className="membership-section__highlight">

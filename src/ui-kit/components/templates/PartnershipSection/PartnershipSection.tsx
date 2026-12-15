@@ -1,6 +1,6 @@
 import { faHandshake } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { PARTNERSHIP_EMAIL } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { OfferBlock } from "@/ui-kit/components/molecules/OfferBlock/OfferBlock";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import { Tabs } from "@/ui-kit/components/molecules/Tabs/Tabs";
@@ -17,8 +17,8 @@ export const PartnershipSection = () => {
         <span className="section-eyebrow">Partenariats</span>
         <h2 className="partnership-section__title">S'engager avec Yeeso</h2>
         <p className="partnership-section__lead">
-          <FontAwesomeIcon icon={faHandshake} aria-hidden /> Trois façons
-          d'engager votre entreprise aux côtés de Yeeso.
+          <Icon icon={faHandshake} /> Trois façons d'engager votre entreprise
+          aux côtés de Yeeso.
         </p>
 
         <Tabs

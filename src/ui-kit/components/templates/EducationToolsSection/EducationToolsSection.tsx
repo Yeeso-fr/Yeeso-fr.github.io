@@ -1,17 +1,17 @@
-import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import {
   faLinkedin,
   faTiktok,
   faYoutube,
 } from "@fortawesome/free-brands-svg-icons";
+import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { faBook, faChalkboardUser } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   CONTACT_EMAIL,
   LINKEDIN_URL,
   TIKTOK_URL,
   YOUTUBE_URL,
 } from "@/config/social-links";
+import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
 import "./EducationToolsSection.css";
 
@@ -48,7 +48,7 @@ const TOOLS: {
     icon: faYoutube,
     title: "Sensibilisation digitale",
     description:
-      "Notre chaîne YouTube et nos campagnes de rôles modèles sur LinkedIn et TikTok diffusent des contenus inspirants pour comprendre et agir en faveur d'une tech plus inclusive.",
+      "Notre chaîne YouTube et nos campagnes de rôles modèles sur LinkedIn et TikTok diffusent des portraits et des témoignages pour comprendre et agir en faveur d'une tech plus inclusive.",
     modifier: "education-tool-card--coral",
     links: [
       {
@@ -73,6 +73,25 @@ const TOOLS: {
   },
 ];
 
+const ToolLinks = ({ links = [] }: { links?: ToolLink[] }) =>
+  links.length > 0 ? (
+    <div className="education-tool-card__links">
+      {links.map((link) => (
+        <StyledLink
+          key={link.href}
+          href={link.href}
+          iconOnly={link.iconOnly}
+          ariaLabel={link.iconOnly ? link.label : undefined}
+        >
+          <ToolLinkContent link={link} />
+        </StyledLink>
+      ))}
+    </div>
+  ) : null;
+
+const ToolLinkContent = ({ link }: { link: ToolLink }) =>
+  link.icon ? <Icon icon={link.icon} /> : link.label;
+
 export const EducationToolsSection = () => {
   return (
     <section className="education-tools-section" id="outils">
@@ -88,33 +107,12 @@ export const EducationToolsSection = () => {
               className={`education-tool-card ${tool.modifier}`}
               key={tool.title}
             >
-              <FontAwesomeIcon
-                icon={tool.icon}
-                className="education-tool-card__icon"
-                aria-hidden
-              />
+              <Icon icon={tool.icon} className="education-tool-card__icon" />
               <h3 className="education-tool-card__title">{tool.title}</h3>
               <p className="education-tool-card__description">
                 {tool.description}
               </p>
-              {tool.links && (
-                <div className="education-tool-card__links">
-                  {tool.links.map((link) => (
-                    <StyledLink
-                      key={link.href}
-                      href={link.href}
-                      iconOnly={link.iconOnly}
-                      ariaLabel={link.iconOnly ? link.label : undefined}
-                    >
-                      {link.icon ? (
-                        <FontAwesomeIcon icon={link.icon} aria-hidden />
-                      ) : (
-                        link.label
-                      )}
-                    </StyledLink>
-                  ))}
-                </div>
-              )}
+              <ToolLinks links={tool.links} />
             </div>
           ))}
         </div>

@@ -1,8 +1,8 @@
 import { clsx } from "clsx";
 import type { Metadata } from "next";
 import { Arimo, Fira_Code } from "next/font/google";
+import { basePath, siteUrl } from "@/config/site";
 import "@/ui-kit/styles/theme.css";
-import { config } from "@fortawesome/fontawesome-svg-core";
 import type React from "react";
 import { DEFAULT_OG_IMAGE_PATH, SITE_DESCRIPTION } from "@/config/seo";
 import { Footer } from "@/ui-kit/components/templates/Footer/Footer";
@@ -11,8 +11,6 @@ import { RouteAnnouncer } from "@/ui-kit/components/templates/RouteAnnouncer/Rou
 import { ScrollToTop } from "@/ui-kit/components/templates/ScrollToTop/ScrollToTop";
 import { getAllArticles } from "@/usecases/articles";
 import { getQaScores } from "@/usecases/qa-scores";
-
-config.autoAddCss = false;
 
 const primaryFont = Arimo({
   weight: ["400", "500", "600", "700"],
@@ -24,20 +22,15 @@ const monospaceFont = Fira_Code({
   variable: "--font-mono",
 });
 
-const basePath = process.env.PAGES_BASE_PATH ?? "";
-const siteUrl = process.env.PUBLIC_SITE_URL ?? "http://localhost:3000";
-
 const themeInitScript = `
 (function () {
-  var theme = "dark";
+  // Light by default, for accessibility: dark only when the visitor chose it
+  // (toggle, stored in localStorage) or when their system asks for it.
+  var theme = "light";
   try {
     var stored = localStorage.getItem("theme");
     if (stored === "light" || stored === "dark") {
       theme = stored;
-    } else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
-      // No stored choice: honor an explicit system preference either way,
-      // but default to dark when the browser can't report one at all.
-      theme = "light";
     } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
       theme = "dark";
     }
@@ -122,6 +115,8 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
+      // Light theme without JavaScript too; themeInitScript overrides it.
+      data-theme="light"
       className={clsx(primaryFont.className, monospaceFont.variable)}
       suppressHydrationWarning
     >
