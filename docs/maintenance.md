@@ -34,7 +34,7 @@ Une fiche invalide ou sans consentement est écartée sans casser le build.
 | Contenu | Où |
 |---|---|
 | Articles du blog et auteur·ices | `src/content/` (voir [CONTRIBUTING.md](../CONTRIBUTING.md)) |
-| Leaders et villes des antennes | [`src/config/antenna-leaders.ts`](../src/config/antenna-leaders.ts) |
+| Leaders et villes des antennes | [`src/config/antenna-leaders.ts`](../src/config/antenna-leaders.ts). Le nombre d'antennes affiché sur le site en découle. **La carte de France est une image** (`public/img/carte-antennes.webp` et `carte-antennes-sm.webp`, 840 et 744 px de large) avec le nom des villes dessiné dedans, sans fichier source : la retoucher aussi quand une antenne ouvre ou ferme. |
 | Bureau, leaders de squads, leaders en photo sur l'accueil | [`src/config/team.ts`](../src/config/team.ts), photos dans `public/img/photos/team/` |
 | Logos du bandeau « Ils collaborent avec Yeeso » | [`src/config/partners.ts`](../src/config/partners.ts), logos dans `public/img/logos/` |
 | Signataire du livre (Élisabeth Moreno) | [`src/config/book-endorsement.ts`](../src/config/book-endorsement.ts) |
