@@ -35,6 +35,9 @@ export const MEETUP_ICAL_URL =
 export const YOUTUBE_REPLAYS_PLAYLIST_ID = "PLBf4DLqRuNNA";
 export const YOUTUBE_REPLAYS_URL = `https://www.youtube.com/playlist?list=${YOUTUBE_REPLAYS_PLAYLIST_ID}`;
 export const YOUTUBE_REPLAYS_FEED_URL = `https://www.youtube.com/feeds/videos.xml?playlist_id=${YOUTUBE_REPLAYS_PLAYLIST_ID}`;
+/** Newsletter sign-up form (Brevo), the link behind the newsletter QR code. */
+export const NEWSLETTER_URL =
+  "https://5f5e05f3.sibforms.com/serve/MUIFAIsbAVXbna3O1PUOM0LhAUUfM6W6NvHjfg1G16i0ZTu5GnwPm6Dk96ApEdrfyW9e3ML8JOcOO1BC_553LiMKmOd1srLJq86vNau8S5m0qVC-crcAIBJVX4XDGW6hdJQjy9wg0inzD5epamSmBIgg7ZgedRBZDiDJrcjUfsC9CN_nctywMYwkI-INcpIauovpgov8kz9RH4A7";
 export const CONFERENCE_HALL_URL = "https://conference-hall.io/?query=yeeso";
 /** Masterclass proposals go through an issue on the Animation squad repo. */
 export const MASTERCLASS_PROPOSAL_URL =

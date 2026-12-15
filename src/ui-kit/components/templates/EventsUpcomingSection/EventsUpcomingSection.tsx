@@ -7,7 +7,7 @@ import {
 import { format, parseISO } from "date-fns";
 import { fr } from "date-fns/locale";
 import { basePath } from "@/config/site";
-import { MEETUP_URL } from "@/config/social-links";
+import { MEETUP_URL, NEWSLETTER_URL } from "@/config/social-links";
 import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import { Badge } from "@/ui-kit/components/molecules/Badge/Badge";
 import { StyledLink } from "@/ui-kit/components/molecules/StyledLink/StyledLink";
@@ -175,9 +175,12 @@ export const EventsUpcomingSection = ({
           </p>
         )}
 
-        <footer>
+        <footer className="events-upcoming-section__actions">
           <StyledLink href={MEETUP_URL} filled brandColor="mint">
             Voir tous nos événements sur Meetup <Icon icon={faArrowRightLong} />
+          </StyledLink>
+          <StyledLink href={NEWSLETTER_URL} bordered>
+            Recevoir la newsletter
           </StyledLink>
         </footer>
       </div>

@@ -11,6 +11,7 @@ import {
   INSTAGRAM_URL,
   LINKEDIN_URL,
   MEETUP_URL,
+  NEWSLETTER_URL,
   TIKTOK_URL,
   YOUTUBE_URL,
 } from "@/config/social-links";
@@ -86,6 +87,16 @@ export const Footer = ({ qaScores }: FooterProps) => {
               <Icon icon={faMeetup} />
             </StyledLink>
           </div>
+        </div>
+
+        <div className={"footer__section"}>
+          <h2 className={"footer__title"}>Newsletter</h2>
+          <p className={"footer__newsletter-text"}>
+            Nos événements et nos actualités dans votre boîte mail.
+          </p>
+          <StyledLink href={NEWSLETTER_URL} bordered={true}>
+            S'inscrire à la newsletter
+          </StyledLink>
         </div>
 
         <div className={"footer__section"}>

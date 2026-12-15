@@ -40,7 +40,7 @@ Une fiche invalide ou sans consentement est écartée sans casser le build.
 | Signataire du livre (Élisabeth Moreno) | [`src/config/book-endorsement.ts`](../src/config/book-endorsement.ts) |
 | Questions de la FAQ | [`faq-items.tsx`](../src/ui-kit/components/templates/FaqSection/faq-items.tsx) |
 | Catégories du blog | `ARTICLE_CATEGORIES` dans [`src/entities/articles/articles.ts`](../src/entities/articles/articles.ts) |
-| Liens externes (HelloAsso, Meetup, YouTube, Conference Hall…) | [`src/config/social-links.ts`](../src/config/social-links.ts) |
+| Liens externes (HelloAsso, Meetup, YouTube, Conference Hall, formulaire Brevo de la newsletter…) | [`src/config/social-links.ts`](../src/config/social-links.ts) |
 | Scores qualité (Lighthouse, axe, EcoIndex) | Workflow *QA on demand*, lancé à la main : il ouvre une PR avec `src/content/qa-scores.json` |
 
 ## Secrets et jetons à surveiller
