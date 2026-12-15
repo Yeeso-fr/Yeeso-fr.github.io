@@ -34,7 +34,7 @@ export const EventsSpeakSection = () => {
               icon={faMicrophoneLines}
               className="events-speak-card__icon"
             />
-            <h3 className="events-speak-card__title">Devenir speakeuse</h3>
+            <h3 className="events-speak-card__title">Devenir speaker</h3>
             <p className="events-speak-card__description">
               Nos appels à oratrices et orateurs sont publiés sur Conference
               Hall : proposez un sujet pour nos prochains IT Women Talks.

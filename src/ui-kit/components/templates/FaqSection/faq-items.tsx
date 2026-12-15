@@ -80,12 +80,11 @@ export const FAQ_ITEMS: { question: string; answer: ReactNode }[] = [
     answer: (
       <>
         <p>
-          <strong>Pour être speakeuse :</strong> vous êtes une femme de la tech
-          et souhaitez informer, instruire, témoigner, sensibiliser... Les IT
-          Women Talks de Yeeso constituent un lieu privilégié pour la prise de
-          parole, à Lyon, Nantes, Rennes, Lille, Paris, Toulouse et bientôt
-          Poitiers et Strasbourg : nos responsables d'antennes vous réservent le
-          meilleur accueil !
+          <strong>Pour être speaker :</strong> vous êtes une femme de la tech et
+          souhaitez informer, instruire, témoigner, sensibiliser... Les IT Women
+          Talks de Yeeso constituent un lieu privilégié pour la prise de parole,
+          dans chacune de nos antennes : nos responsables d'antennes vous
+          réservent le meilleur accueil !
         </p>
         <p>
           <strong>Pour assister à nos conférences</strong> IT Women Talks,
@@ -94,7 +93,7 @@ export const FAQ_ITEMS: { question: string; answer: ReactNode }[] = [
         </p>
         <div className="faq-item__actions">
           <StyledLink href={`mailto:${CONTACT_EMAIL}`} bordered>
-            Candidater comme speakeuse
+            Candidater comme speaker
           </StyledLink>
           <StyledLink href={MEETUP_URL} filled brandColor="mint">
             Voir nos événements sur Meetup
