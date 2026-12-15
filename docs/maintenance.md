@@ -7,19 +7,22 @@ Le site est statique : chaque page est générée au moment du build (`pnpm buil
 | Déclencheur | Quand | Pourquoi |
 |---|---|---|
 | Push sur `main` | À chaque merge | Code, textes, articles |
-| Reconstruction de nuit | Tous les jours à 4 h UTC (5 h en hiver, 6 h en été, heure de Paris) | Nouveaux événements Meetup et replays YouTube |
+| Reconstruction de nuit | Tous les jours à 4 h UTC (5 h en hiver, 6 h en été, heure de Paris) | Nouveaux événements Meetup et nouvelles vidéos des playlists YouTube |
 | Dépôt de l'annuaire | À chaque modification d'une fiche sur sa branche `main` | Annuaire à jour sans attendre la nuit ([ADR 0003](adr/0003-reconstruction-par-le-depot-de-l-annuaire.md)) |
 | À la main | Onglet *Actions* > *Deploy Yeeso to GitHub Pages* > *Run workflow* | Forcer une mise à jour tout de suite |
 
 ## Ce qui se met à jour tout seul
 
-### Page Événements
+### Événements et vidéos
 
 Lue au build, sans clé d'API ([ADR 0001](adr/0001-evenements-generes-au-build.md)) :
 
 - **Prochains meetups** : flux iCal public du groupe Meetup (`MEETUP_ICAL_URL`). Le lieu, le format (en ligne ou sur place) et l'image viennent de la page de chaque événement. Pour ajouter un meetup, il suffit de le publier sur Meetup.
 - **Replays** : flux RSS de la playlist YouTube « Conférences & Masterclass » (`YOUTUBE_REPLAYS_PLAYLIST_ID`). Pour ajouter un replay, il suffit de l'ajouter à la playlist. Les miniatures sont copiées dans le site au build.
-- Si Meetup ou YouTube ne répond pas, le build continue : la page affiche alors de simples liens vers Meetup et YouTube.
+- **Interviews IT Women** : playlist YouTube du même nom (`YOUTUBE_INTERVIEWS_PLAYLIST_ID`), affichée sur la catégorie « Nos rôles modèles » du blog (`/articles/category/nos-roles-modeles`).
+- **Pitch mon job** : playlist YouTube du même nom (`YOUTUBE_PITCH_MON_JOB_PLAYLIST_ID`), affichée sur la page Éducation.
+- Pour ces deux playlists aussi, il suffit d'ajouter une vidéo sur YouTube : le site montre les 6 plus récentes. Le flux RSS de YouTube ne donne que les 15 dernières vidéos d'une playlist.
+- Si Meetup ou YouTube ne répond pas, le build continue : la page affiche alors de simples liens vers Meetup et YouTube, et les sections de vidéos disparaissent.
 
 Les adresses sont dans [`src/config/social-links.ts`](../src/config/social-links.ts).
 

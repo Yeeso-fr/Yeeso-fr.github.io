@@ -15,13 +15,13 @@ const at = (value: string) => ParisDateTimeSchema.parse(value);
 const source = {
   readMeetupEvents: vi.fn<EventSource["readMeetupEvents"]>(),
   readMeetupEventDetails: vi.fn<EventSource["readMeetupEventDetails"]>(),
-  readReplays: vi.fn<EventSource["readReplays"]>(),
+  readPlaylist: vi.fn<EventSource["readPlaylist"]>(),
   storeVideoThumbnail: async (video: Video) =>
     PublicPathSchema.parse(`/thumb-${video.id}.jpg`),
   storeVideoPoster: async (video: Video) =>
     PublicPathSchema.parse(`/poster-${video.id}.jpg`),
 };
-const { getUpcomingEvents, getLatestReplays } = createEventUseCases(source);
+const { getUpcomingEvents, getPlaylistVideos } = createEventUseCases(source);
 
 const meetup = (id: string, title: string): MeetupEvent =>
   MeetupEventSchema.parse({
@@ -98,15 +98,15 @@ describe("getUpcomingEvents", () => {
   });
 });
 
-describe("getLatestReplays", () => {
+describe("getPlaylistVideos", () => {
   it("keeps the most recent videos, with a poster for the first one only", async () => {
-    source.readReplays.mockResolvedValue([
+    source.readPlaylist.mockResolvedValue([
       video("old", "2026-01-01T00:00:00+00:00"),
       video("new", "2026-09-01T00:00:00+00:00"),
       video("mid", "2026-05-01T00:00:00+00:00"),
     ]);
 
-    const replays = await getLatestReplays(2);
+    const replays = await getPlaylistVideos("PL123", 2);
 
     expect(
       replays.map(({ id, poster, thumbnail }) => ({ id, poster, thumbnail })),

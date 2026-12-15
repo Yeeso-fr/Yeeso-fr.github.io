@@ -7,12 +7,15 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import { basePath } from "@/config/site";
 import { Icon } from "@/ui-kit/components/atoms/Icon/Icon";
 import type { VideoWithThumbnail } from "@/usecases/events";
+import "./VideoGallery.css";
 
 const formatDate = (date: string) =>
   format(parseISO(date), "d MMMM yyyy", { locale: fr });
 
-type ReplayGalleryProps = {
+type VideoGalleryProps = {
   videos: VideoWithThumbnail[];
+  /** Heading of the list next to the featured video. */
+  othersTitle: string;
 };
 
 const selectedVideo = (videos: VideoWithThumbnail[], id?: string) =>
@@ -115,15 +118,17 @@ const ReplayCard = ({
   </button>
 );
 
-const OtherReplays = ({
+const OtherVideos = ({
+  title,
   videos,
   onPlay,
 }: {
+  title: string;
   videos: VideoWithThumbnail[];
   onPlay: (video: VideoWithThumbnail) => void;
 }) => (
   <div className="replay-gallery__others">
-    <h3 className="replay-gallery__others-title">Replays précédents</h3>
+    <h3 className="replay-gallery__others-title">{title}</h3>
     <ul className="replay-gallery__list">
       {videos.map((video) => (
         <li key={video.id}>
@@ -135,12 +140,12 @@ const OtherReplays = ({
 );
 
 /**
- * Featured replay plus the previous ones. Click-to-load: nothing is
+ * Featured video plus the other ones. Click-to-load: nothing is
  * requested from YouTube (thumbnails are stored on our own domain at build
  * time) until the visitor plays a video, which then loads from
  * youtube-nocookie.com.
  */
-export const ReplayGallery = ({ videos }: ReplayGalleryProps) => {
+export const VideoGallery = ({ videos, othersTitle }: VideoGalleryProps) => {
   const [selectedId, setSelectedId] = useState(videos[0]?.id);
   const [isPlaying, setIsPlaying] = useState(false);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -175,7 +180,9 @@ export const ReplayGallery = ({ videos }: ReplayGalleryProps) => {
         </p>
       </div>
 
-      {others.length > 0 && <OtherReplays videos={others} onPlay={play} />}
+      {others.length > 0 && (
+        <OtherVideos title={othersTitle} videos={others} onPlay={play} />
+      )}
     </div>
   );
 };

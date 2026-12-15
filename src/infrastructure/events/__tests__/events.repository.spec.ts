@@ -3,7 +3,7 @@ import { MeetupEventSchema } from "@/entities/events/events";
 import {
   readMeetupEventDetails,
   readMeetupEvents,
-  readReplays,
+  readPlaylist,
   storeVideoPoster,
 } from "@/infrastructure/events/events.repository";
 import { storeRemoteImage } from "@/infrastructure/shared/remote-image";
@@ -96,10 +96,10 @@ describe("readMeetupEventDetails", () => {
   });
 });
 
-describe("readReplays", () => {
+describe("readPlaylist", () => {
   it("returns no video when YouTube cannot be reached", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
-    expect(await readReplays()).toEqual([]);
+    expect(await readPlaylist("PL123")).toEqual([]);
   });
 });
 

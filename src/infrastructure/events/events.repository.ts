@@ -1,7 +1,4 @@
-import {
-  MEETUP_ICAL_URL,
-  YOUTUBE_REPLAYS_FEED_URL,
-} from "@/config/social-links";
+import { MEETUP_ICAL_URL, youtubePlaylistFeedUrl } from "@/config/social-links";
 import type {
   MeetupEvent,
   MeetupEventDetails,
@@ -74,8 +71,8 @@ function storeEventImage(
   return storeRemoteImage(details.imageUrl, `meetup-${eventId}`);
 }
 
-export async function readReplays(): Promise<Video[]> {
-  const xml = await fetchText(YOUTUBE_REPLAYS_FEED_URL);
+export async function readPlaylist(playlistId: string): Promise<Video[]> {
+  const xml = await fetchText(youtubePlaylistFeedUrl(playlistId));
   return xml ? parseYoutubeFeed(xml) : [];
 }
 

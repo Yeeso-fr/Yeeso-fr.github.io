@@ -1,8 +1,9 @@
+import { YOUTUBE_REPLAYS_PLAYLIST_ID } from "@/config/social-links";
 import { AnchorTags } from "@/ui-kit/components/molecules/AnchorTags/AnchorTags";
-import { EventsReplaySection } from "@/ui-kit/components/templates/EventsReplaySection/EventsReplaySection";
 import { EventsSpeakSection } from "@/ui-kit/components/templates/EventsSpeakSection/EventsSpeakSection";
 import { EventsUpcomingSection } from "@/ui-kit/components/templates/EventsUpcomingSection/EventsUpcomingSection";
 import { PageHeader } from "@/ui-kit/components/templates/PageHeader/PageHeader";
+import { VideoPlaylistSection } from "@/ui-kit/components/templates/VideoPlaylistSection/VideoPlaylistSection";
 import type { UpcomingEvent, VideoWithThumbnail } from "@/usecases/events";
 
 const SECTIONS = [
@@ -26,7 +27,16 @@ export const EventsPage = ({ events, replays }: EventsPageProps) => {
           ariaLabel="Sections de la page Événements"
         />
         <EventsUpcomingSection events={events} />
-        <EventsReplaySection replays={replays} />
+        <VideoPlaylistSection
+          id="replays"
+          eyebrow="YouTube"
+          title="Nos replays"
+          lead="Vous avez manqué une conférence ou une masterclass ? Retrouvez-les en vidéo sur notre chaîne YouTube."
+          playlistId={YOUTUBE_REPLAYS_PLAYLIST_ID}
+          videos={replays}
+          othersTitle="Replays précédents"
+          linkLabel="Voir tous nos replays"
+        />
         <EventsSpeakSection />
       </main>
     </>

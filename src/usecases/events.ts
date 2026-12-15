@@ -11,7 +11,7 @@ import {
 import {
   readMeetupEventDetails,
   readMeetupEvents,
-  readReplays,
+  readPlaylist,
   storeVideoPoster,
   storeVideoThumbnail,
 } from "@/infrastructure/events/events.repository";
@@ -121,7 +121,7 @@ export type EventSource = {
   readMeetupEventDetails(
     event: MeetupEvent,
   ): Promise<(MeetupEventDetails & { image?: PublicPath }) | undefined>;
-  readReplays(): Promise<Video[]>;
+  readPlaylist(playlistId: string): Promise<Video[]>;
   storeVideoThumbnail(video: Video): Promise<PublicPath | undefined>;
   storeVideoPoster(video: Video): Promise<PublicPath | undefined>;
 };
@@ -149,11 +149,12 @@ export function createEventUseCases(source: EventSource) {
     );
   }
 
-  /** Most recent replays first, with locally stored thumbnails. */
-  async function getLatestReplays(
+  /** A playlist's most recent videos first, with locally stored thumbnails. */
+  async function getPlaylistVideos(
+    playlistId: string,
     count: number,
   ): Promise<VideoWithThumbnail[]> {
-    const latest = [...(await source.readReplays())]
+    const latest = [...(await source.readPlaylist(playlistId))]
       .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
       .slice(0, count);
     return Promise.all(
@@ -167,13 +168,13 @@ export function createEventUseCases(source: EventSource) {
     );
   }
 
-  return { getUpcomingEvents, getLatestReplays };
+  return { getUpcomingEvents, getPlaylistVideos };
 }
 
-export const { getUpcomingEvents, getLatestReplays } = createEventUseCases({
+export const { getUpcomingEvents, getPlaylistVideos } = createEventUseCases({
   readMeetupEvents,
   readMeetupEventDetails,
-  readReplays,
+  readPlaylist,
   storeVideoThumbnail,
   storeVideoPoster,
 });
