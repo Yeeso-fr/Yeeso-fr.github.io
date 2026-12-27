@@ -18,6 +18,7 @@ const staticPages = [
   { name: "events page", path: "/evenements" },
   { name: "mentoring page", path: "/mentorat" },
   { name: "sitemap page", path: "/plan-du-site" },
+  { name: "directory page", path: "/annuaire" },
 ];
 
 const entityListPages = [

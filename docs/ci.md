@@ -24,7 +24,7 @@ Une seule tâche, dans cet ordre. La première étape en échec arrête les suiv
 | Lint | `pnpm lint` | Format, règle Biome, fonction trop complexe (complexité > 4) | `pnpm format`, puis découper la fonction signalée |
 | Failles connues | `pnpm check:audit` | Une dépendance du site publié a une faille haute ou critique | `pnpm update <paquet>`, ou merger la PR de Dependabot |
 | Tests unitaires, d'architecture et de composants | `pnpm test:coverage` | Un test échoue, ou la couverture d'`entities`, `usecases`, `infrastructure` passe sous 80 % | Lire le test en échec ; ajouter les tests manquants |
-| Accessibilité et Storybook | `pnpm test:ui` (avec `pnpm dev` lancé) | Une violation axe-core (WCAG 2.2 AA, RGAA 4, bonnes pratiques) sur une page ou une story, ou une story cassée | Rapport Playwright, téléchargeable dans l'onglet *Summary* du run |
+| Accessibilité et Storybook | `pnpm test:ui` (avec `pnpm dev` lancé) | Une violation axe-core (WCAG 2.2 AA, RGAA 4, bonnes pratiques) sur une page ou une story, une story cassée, ou la fiche de l'annuaire qui ne se ferme plus avec Échap | Rapport Playwright, téléchargeable dans l'onglet *Summary* du run |
 | Build | `pnpm build` | Erreur de type, contenu invalide, page qui ne se génère pas | `pnpm build` |
 | Poids du JavaScript | `pnpm check:bundle` (après `pnpm build`) | Une page charge plus de 600 Ko de JavaScript | Voir ci-dessous |
 | Content-Security-Policy | `pnpm test:csp` (avec `pnpm start` lancé) | Le navigateur bloque une ressource du site | Voir ci-dessous |
@@ -62,6 +62,8 @@ Quand une pull request ajoute ou modifie un article ou une fiche auteur·ice dan
 ## Déploiement
 
 Le workflow de déploiement relance le lint et les tests rapides (`test:arch-unit`, `test:component`) pour qu'une publication de nuit ne parte pas sur un code cassé, puis construit le site et Storybook (publié sous `/storybook`). Le build reçoit l'adresse du site (`PUBLIC_SITE_URL`), le sous-chemin GitHub Pages (`PAGES_BASE_PATH`) et la clé du formulaire de contact (secret `WEB3FORMS_ACCESS_KEY`). Les vérifications longues (accessibilité, poids, CSP) ont déjà été faites par la CI de la pull request.
+
+Avant le build, il récupère aussi les fiches du dépôt public [Yeeso-fr/annuaire](https://github.com/Yeeso-fr/annuaire), sans jeton. S'il n'y arrive pas, le déploiement continue et la page Annuaire est publiée sans fiche, jamais avec les fiches d'exemple. Ce dépôt relance le déploiement quand une fiche change (événement `annuaire-updated`, voir [ADR 0003](adr/0003-reconstruction-par-le-depot-de-l-annuaire.md)).
 
 Deux déploiements ne tournent jamais en même temps : un nouveau annule celui en cours.
 

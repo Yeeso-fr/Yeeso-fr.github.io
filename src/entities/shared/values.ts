@@ -21,6 +21,16 @@ export const CategorySlugSchema = z
   .brand<"CategorySlug">();
 export type CategorySlug = z.infer<typeof CategorySlugSchema>;
 
+/**
+ * File name of a directory profile, without extension. Looser than the
+ * other slugs: the directory repository already names its files.
+ */
+export const DirectorySlugSchema = z
+  .string()
+  .regex(/^[a-z0-9-]+$/)
+  .brand<"DirectorySlug">();
+export type DirectorySlug = z.infer<typeof DirectorySlugSchema>;
+
 /** Path of a file served by the site itself: `/img/photo.webp`. */
 export const PublicPathSchema = z
   .string()

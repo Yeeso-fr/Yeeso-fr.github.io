@@ -26,7 +26,7 @@
     "test:coverage": "vitest run --project unit --project component --coverage",
     "test:mutation": "stryker run",
     "test:storybook": "vitest run --project storybook",
-    "test:ui": "vitest run --project storybook --reporter=default --reporter=json --outputFile=storybook-report.json && playwright test tests/a11y.spec.ts",
+    "test:ui": "vitest run --project storybook --reporter=default --reporter=json --outputFile=storybook-report.json && playwright test tests/a11y.spec.ts tests/directory.spec.ts",
     "test:a11y:content": "playwright test tests/a11y-content.spec.ts",
     "test:lighthouse": "playwright test tests/lighthouse.spec.ts",
     "test:csp": "playwright test tests/csp.spec.ts",
@@ -59,6 +59,7 @@
     "remark-smartypants": "^3.1.0",
     "remark-supersub": "^1.0.0",
     "unist-util-visit": "^5.2.0",
+    "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

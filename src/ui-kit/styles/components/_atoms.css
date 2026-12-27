@@ -1,6 +1,7 @@
 @import "atoms/_titles.css";
 @import "atoms/_text.css";
 @import "atoms/_blockquote.css";
+@import "atoms/_select.css";
 @import "atoms/_lists.css";
 @import "atoms/_definitions.css";
 @import "atoms/_abbreviations.css";
